@@ -1,0 +1,330 @@
+"""API behaviour: list, detail and the three audited mutations."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.domain.enums import OrderStatus, RoleCode
+from app.domain.state_machine import PENDING_DELIVERY_STATUSES, is_read_only
+from app.repositories.store import STORE
+from app.seed.lifecycle import DEMO_TODAY
+from tests.conftest import headers_for
+
+DEFAULT_ADVISOR = "Zhang Li"
+NEW_DATE = "2026-09-20"
+
+
+def _editable_order():
+    return next(
+        order
+        for order in STORE.orders
+        if order.delivery_advisor == DEFAULT_ADVISOR
+        and not is_read_only(order.order_status)
+        and order.estimated_delivery_date
+    )
+
+
+def _delivered_order():
+    return next(
+        order
+        for order in STORE.orders
+        if order.delivery_advisor == DEFAULT_ADVISOR
+        and order.order_status is OrderStatus.DELIVERED
+    )
+
+
+# --- session and dictionaries ------------------------------------------------
+
+
+def test_session_defaults_to_the_zhang_li_persona(client):
+    body = client.get("/api/session").json()
+    assert body["user"]["name"] == DEFAULT_ADVISOR
+    assert body["user"]["role"] == "DELIVERY_ADVISOR"
+    assert body["permissions"]["changeDeliveryDate"] is True
+    assert body["permissions"]["createOrder"] is False
+    assert len(body["availableRoles"]) == 6
+
+
+def test_unknown_role_header_is_rejected_with_the_error_envelope(client):
+    response = client.get("/api/session", headers={"X-Demo-Role": "CHIEF_OF_VIBES"})
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "UNKNOWN_ROLE"
+
+
+def test_dictionaries_are_narrowed_to_the_callers_scope(client):
+    mine = client.get("/api/dictionaries").json()
+    assert [store["storeId"] for store in mine["stores"]] == ["ST-SHA-01"]
+    assert mine["deliveryAdvisors"] == [DEFAULT_ADVISOR]
+    assert len(mine["models"]) == 8
+    assert {"code": "LOGISTICS_DELAY", "label": "Logistics Delay"} in mine["changeReasons"]
+
+    admin = client.get("/api/dictionaries", headers=headers_for(RoleCode.SYSTEM_ADMIN)).json()
+    assert len(admin["stores"]) == 6
+    assert len(admin["deliveryAdvisors"]) == 7
+
+
+# --- list --------------------------------------------------------------------
+
+
+def test_list_pages_at_twenty_per_page(client):
+    first = client.get("/api/orders?page=1").json()
+    assert len(first["items"]) == 20
+    assert first["pageSize"] == 20
+    fourth = client.get("/api/orders?page=4").json()
+    assert fourth["items"]
+    assert {item["orderNo"] for item in first["items"]}.isdisjoint(
+        item["orderNo"] for item in fourth["items"]
+    )
+
+
+def test_quick_filter_counts_agree_with_the_filtered_totals(client):
+    counts = client.get("/api/orders").json()["quickFilterCounts"]
+    for quick_filter, expected in counts.items():
+        assert client.get(f"/api/orders?quickFilter={quick_filter}").json()["total"] == expected
+    assert counts["all"] >= counts["pending_delivery"] >= counts["overdue"]
+    assert counts["overdue"] >= 4
+
+
+def test_overdue_filter_returns_only_late_undelivered_orders(client):
+    items = client.get("/api/orders?quickFilter=overdue&pageSize=100").json()["items"]
+    assert items
+    for item in items:
+        assert item["estimatedDeliveryDate"] < DEMO_TODAY
+        assert OrderStatus(item["orderStatus"]) in PENDING_DELIVERY_STATUSES
+
+
+def test_search_matches_order_number_name_and_phone_tail(client):
+    order = _editable_order()
+    by_number = client.get(f"/api/orders?orderNo={order.order_no[-6:]}").json()
+    assert order.order_no in [item["orderNo"] for item in by_number["items"]]
+
+    by_tail = client.get(f"/api/orders?customerPhone={order.customer_phone[-4:]}").json()
+    assert order.order_no in [item["orderNo"] for item in by_tail["items"]]
+
+    by_name = client.get(f"/api/orders?customerName={order.customer_name.lower()}").json()
+    assert by_name["total"] >= 1
+
+
+def test_every_search_panel_field_narrows_the_result_set(client):
+    admin = headers_for(RoleCode.SYSTEM_ADMIN)
+
+    by_model = client.get("/api/orders?modelCodes=XC7-LR&pageSize=100", headers=admin).json()
+    assert by_model["total"] and all(
+        item["modelName"] == "XC-7 Long Range" for item in by_model["items"]
+    )
+
+    by_status = client.get("/api/orders?statuses=IN_TRANSIT&statuses=OFF_LINE", headers=admin).json()
+    assert {item["orderStatus"] for item in by_status["items"]} <= {"IN_TRANSIT", "OFF_LINE"}
+
+    by_store = client.get("/api/orders?storeId=ST-MUC-01&pageSize=100", headers=admin).json()
+    assert by_store["total"] == 32
+    assert all(item["dealerName"].startswith("Munich") for item in by_store["items"])
+
+    by_advisor = client.get("/api/orders?advisorId=Annika%20Vogt&pageSize=100", headers=admin).json()
+    assert by_advisor["total"] == 32
+
+
+def test_date_range_filters_apply_to_both_ordered_and_eta_columns(client):
+    admin = headers_for(RoleCode.SYSTEM_ADMIN)
+
+    ordered = client.get(
+        "/api/orders?orderedFrom=2026-07-01&orderedTo=2026-07-31&pageSize=100", headers=admin
+    ).json()
+    assert ordered["total"]
+    assert all("2026-07-01" <= item["createdAt"][:10] <= "2026-07-31" for item in ordered["items"])
+
+    eta = client.get(
+        "/api/orders?etaFrom=2026-09-01&etaTo=2026-09-30&pageSize=100", headers=admin
+    ).json()
+    assert all("2026-09-01" <= item["estimatedDeliveryDate"] <= "2026-09-30" for item in eta["items"])
+
+
+def test_an_unrecognised_quick_filter_falls_back_to_all(client):
+    fallback = client.get("/api/orders?quickFilter=yesterdays_vibes").json()
+    assert fallback["total"] == client.get("/api/orders?quickFilter=all").json()["total"]
+
+
+def test_a_phone_search_with_no_digits_matches_nothing(client):
+    assert client.get("/api/orders?customerPhone=abc").json()["total"] == 0
+
+
+def test_filters_combine_and_can_return_an_empty_page(client):
+    body = client.get("/api/orders?statuses=DRAFT&modelCodes=XC7-LR&customerName=zzzz").json()
+    assert body["total"] == 0
+    assert body["items"] == []
+
+
+def test_sorting_by_delivery_date_puts_blank_dates_last(client):
+    items = client.get("/api/orders?sortBy=estimatedDeliveryDate&sortDir=asc&pageSize=100").json()["items"]
+    dates = [item["estimatedDeliveryDate"] for item in items]
+    populated = [value for value in dates if value is not None]
+    assert populated == sorted(populated)
+    assert dates.index(None) > len(populated) - 1 if None in dates else True
+
+
+# --- detail ------------------------------------------------------------------
+
+
+def test_detail_returns_the_full_bundle(client):
+    order = _editable_order()
+    body = client.get(f"/api/orders/{order.order_no}").json()
+    assert body["order"]["orderNo"] == order.order_no
+    assert body["payments"]
+    assert body["logs"]
+    assert body["permissions"] == {
+        "changeDeliveryDate": True,
+        "addRemark": True,
+        "viewFullPhone": True,
+        "viewAuditTrail": True,
+    }
+    timestamps = [log["operatedAt"] for log in body["logs"]]
+    assert timestamps == sorted(timestamps, reverse=True)
+
+
+def test_audit_trail_is_withheld_from_roles_that_may_not_read_it(client):
+    order = next(
+        candidate
+        for candidate in STORE.orders
+        if candidate.sales_consultant == "Wu Jiaming" and candidate.store_id == "ST-SHA-01"
+    )
+    body = client.get(
+        f"/api/orders/{order.order_no}", headers=headers_for(RoleCode.SALES_CONSULTANT)
+    ).json()
+    assert body["permissions"]["viewAuditTrail"] is False
+    assert body["logs"] == []
+
+
+def test_unknown_order_returns_the_error_envelope(client):
+    response = client.get("/api/orders/SO-2026-999999")
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "ORDER_NOT_FOUND"
+
+
+# --- change delivery date ----------------------------------------------------
+
+
+def test_change_delivery_date_updates_flags_and_writes_the_old_and_new_values(client):
+    order = _editable_order()
+    previous = order.estimated_delivery_date
+
+    body = client.patch(
+        f"/api/orders/{order.order_no}/delivery-date",
+        json={"newDate": NEW_DATE, "reason": "LOGISTICS_DELAY", "remark": "Vessel held at transhipment."},
+    ).json()
+
+    assert body["order"]["estimatedDeliveryDate"] == NEW_DATE
+    assert body["order"]["manualOverride"] is True  # PRD §7.2 R3
+    assert body["order"]["updatedBy"] == DEFAULT_ADVISOR
+
+    entry = body["logs"][0]
+    assert entry["operationType"] == "DELIVERY_DATE_CHANGED"
+    assert entry["fieldName"] == "estimatedDeliveryDate"
+    assert entry["oldValue"] == previous
+    assert entry["newValue"] == NEW_DATE
+    assert "Logistics Delay" in entry["remark"]
+    assert entry["operatorName"] == DEFAULT_ADVISOR
+
+
+def test_change_delivery_date_emits_no_notification(client):
+    """V1.0-LIMITATION (PRD §7.2 R6). The absence is the feature."""
+    order = _editable_order()
+    body = client.patch(
+        f"/api/orders/{order.order_no}/delivery-date",
+        json={"newDate": NEW_DATE, "reason": "CUSTOMER_REQUEST"},
+    ).json()
+    operations = {log["operationType"] for log in body["logs"]}
+    assert not {operation for operation in operations if "NOTIF" in operation}
+
+
+def test_change_delivery_date_requires_a_reason(client):
+    order = _editable_order()
+    response = client.patch(
+        f"/api/orders/{order.order_no}/delivery-date", json={"newDate": NEW_DATE, "reason": ""}
+    )
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_change_delivery_date_rejects_an_unknown_reason(client):
+    order = _editable_order()
+    response = client.patch(
+        f"/api/orders/{order.order_no}/delivery-date",
+        json={"newDate": NEW_DATE, "reason": "BECAUSE_I_SAID_SO"},
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("value", ["20-09-2026", "2026/09/20", "2026-13-01", "2026-09-XX"])
+def test_change_delivery_date_rejects_malformed_dates(client, value):
+    order = _editable_order()
+    response = client.patch(
+        f"/api/orders/{order.order_no}/delivery-date",
+        json={"newDate": value, "reason": "DEALER_ADJUST"},
+    )
+    assert response.status_code == 422
+
+
+def test_change_delivery_date_is_refused_once_the_car_is_delivered(client):
+    order = _delivered_order()
+    response = client.patch(
+        f"/api/orders/{order.order_no}/delivery-date",
+        json={"newDate": NEW_DATE, "reason": "CUSTOMS_HOLD"},
+    )
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "ORDER_LOCKED_FOR_EDIT"
+    assert STORE.order_by_no(order.order_no).estimated_delivery_date != NEW_DATE
+
+
+def test_change_delivery_date_is_refused_for_roles_without_the_permission(client):
+    order = next(
+        candidate
+        for candidate in STORE.orders
+        if candidate.sales_consultant == "Wu Jiaming" and not is_read_only(candidate.order_status)
+    )
+    response = client.patch(
+        f"/api/orders/{order.order_no}/delivery-date",
+        json={"newDate": NEW_DATE, "reason": "DEALER_ADJUST"},
+        headers=headers_for(RoleCode.SALES_CONSULTANT),
+    )
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "PERMISSION_DENIED"
+
+
+# --- remarks and phone reveal -------------------------------------------------
+
+
+def test_add_remark_is_audited_and_allowed_on_a_delivered_order(client):
+    order = _delivered_order()
+    body = client.post(
+        f"/api/orders/{order.order_no}/remarks", json={"text": "Customer collected the plates."}
+    ).json()
+    assert body["order"]["remark"] == "Customer collected the plates."
+    assert body["logs"][0]["operationType"] == "REMARK_ADDED"
+
+
+def test_add_remark_rejects_blank_text(client):
+    order = _editable_order()
+    response = client.post(f"/api/orders/{order.order_no}/remarks", json={"text": "   "})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_add_remark_rejects_an_oversized_remark(client):
+    order = _editable_order()
+    response = client.post(f"/api/orders/{order.order_no}/remarks", json={"text": "x" * 501})
+    assert response.status_code == 422
+
+
+def test_reveal_phone_returns_the_raw_number_and_logs_the_view(client):
+    order = _editable_order()
+    body = client.post(f"/api/orders/{order.order_no}/reveal-phone").json()
+    assert body == {"phone": order.customer_phone}
+
+    logs = client.get(f"/api/orders/{order.order_no}").json()["logs"]
+    assert logs[0]["operationType"] == "SENSITIVE_FIELD_VIEWED"
+    assert logs[0]["fieldName"] == "customerPhone"
+    assert logs[0]["operatorName"] == DEFAULT_ADVISOR
+
+
+def test_health_endpoint_is_available(client):
+    assert client.get("/api/health").json() == {"status": "ok"}

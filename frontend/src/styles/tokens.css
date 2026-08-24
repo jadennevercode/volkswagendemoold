@@ -1,0 +1,117 @@
+/*
+ * VOMS design tokens — single source of truth.
+ * Direction: Swiss / International enterprise console.
+ * White canvas, navy structure, one interactive blue. Depth comes from 1px
+ * borders and surface tone, not stacked shadows.
+ *
+ * Do not hardcode a hex value anywhere else in the codebase.
+ */
+
+:root {
+  /*
+   * Colours are declared twice on purpose.
+   *
+   * `--rgb-*` holds bare channel triplets so Tailwind can apply an alpha
+   * modifier (`ring-interactive/25`). Tailwind v3 cannot do that against a
+   * variable that already contains a complete colour — those utilities compile
+   * to nothing at all, silently.
+   *
+   * `--color-*` is the composed colour, for use in plain CSS and in arbitrary
+   * values like `bg-[var(--color-navy)]`.
+   *
+   * Change a channel triplet and both forms follow.
+   */
+
+  /* --- Surfaces ------------------------------------------------------- */
+  --rgb-canvas: 255 255 255;
+  --rgb-surface: 247 249 252;
+  --rgb-surface-sunken: 238 242 248;
+  --rgb-border: 228 233 240;
+  --rgb-border-strong: 203 213 228;
+
+  --color-canvas: rgb(var(--rgb-canvas));
+  --color-surface: rgb(var(--rgb-surface));
+  --color-surface-raised: rgb(var(--rgb-canvas));
+  --color-surface-sunken: rgb(var(--rgb-surface-sunken));
+  --color-border: rgb(var(--rgb-border));
+  --color-border-strong: rgb(var(--rgb-border-strong));
+
+  /* --- Brand ---------------------------------------------------------- */
+  --rgb-navy: 0 30 80;
+  --rgb-navy-soft: 10 42 99;
+  --rgb-navy-deep: 0 21 54;
+  --rgb-interactive: 11 95 208;
+  --rgb-interactive-hover: 10 84 184;
+  --rgb-interactive-wash: 234 242 253;
+  --rgb-accent: 0 168 232;
+
+  --color-navy: rgb(var(--rgb-navy));
+  --color-navy-soft: rgb(var(--rgb-navy-soft));
+  --color-navy-deep: rgb(var(--rgb-navy-deep));
+  --color-interactive: rgb(var(--rgb-interactive));
+  --color-interactive-hover: rgb(var(--rgb-interactive-hover));
+  --color-interactive-wash: rgb(var(--rgb-interactive-wash));
+  --color-accent: rgb(var(--rgb-accent));
+
+  /* --- Text ----------------------------------------------------------- */
+  --rgb-text: 11 27 51;
+  --rgb-text-muted: 90 107 133;
+  --rgb-text-faint: 138 152 172;
+  --rgb-text-invert: 255 255 255;
+
+  --color-text: rgb(var(--rgb-text));
+  --color-text-muted: rgb(var(--rgb-text-muted));
+  --color-text-faint: rgb(var(--rgb-text-faint));
+  --color-text-invert: rgb(var(--rgb-text-invert));
+
+  /* --- Semantic ------------------------------------------------------- */
+  --rgb-success: 15 123 79;
+  --rgb-warning: 180 105 14;
+  --rgb-danger: 192 57 43;
+  --rgb-info: 11 95 208;
+  --rgb-progress: 29 111 165;
+
+  --color-success: rgb(var(--rgb-success));
+  --color-warning: rgb(var(--rgb-warning));
+  --color-danger: rgb(var(--rgb-danger));
+  --color-info: rgb(var(--rgb-info));
+  --color-progress: rgb(var(--rgb-progress));
+
+  /* Washes are terminal values — never tinted further. */
+  --color-success-wash: #e7f4ee;
+  --color-warning-wash: #fdf2e3;
+  --color-danger-wash: #fbecea;
+  --color-info-wash: #eaf2fd;
+  --color-neutral-wash: #eef1f6;
+  --color-progress-wash: #e8f2f9;
+
+  /* --- Typography ----------------------------------------------------- */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', ui-monospace, monospace;
+
+  /* --- Layout metrics ------------------------------------------------- */
+  --size-topbar-height: 56px;
+  --size-sidebar-width: 248px;
+  --size-sidebar-collapsed-width: 56px;
+  --size-row-height: 44px;
+  --size-focus-ring: 2px;
+
+  /* --- Motion --------------------------------------------------------- */
+  --duration-instant: 90ms;
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* --- Placeholder semantics (PRD §4.3) ------------------------------- */
+  --opacity-placeholder: 0.45;
+  --delay-placeholder-tooltip: 400ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

@@ -1,0 +1,311 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * PRD §11.3 — the realism checklist, as assertions.
+ *
+ * Every item in that list is something a viewer notices within seconds if it
+ * is wrong. Human spot-checking misses them precisely because they are boring,
+ * so each one is graded here instead.
+ */
+
+const PLACEHOLDER_TOOLTIP = 'This module is not available in the demo environment';
+
+/** Fails the test on any console error, including ones nobody looked at. */
+async function guardConsole(page: Page): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return;
+    // React Router emits future-flag advisories that are not defects.
+    if (message.text().includes('React Router Future Flag')) return;
+    errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(String(error)));
+  return errors;
+}
+
+test.describe('§11.3 realism checklist', () => {
+  test('1 — twelve modules render, placeholders are greyed and inert', async ({ page }) => {
+    await page.goto('/orders');
+    const nav = page.getByRole('navigation').first();
+
+    const moduleHeaders = nav.locator('[data-nav-module]');
+    await expect(moduleHeaders).toHaveCount(12);
+
+    // Children only exist in the DOM while their module is expanded, so open
+    // every module before counting.
+    const headerCount = await moduleHeaders.count();
+    for (let index = 0; index < headerCount; index += 1) {
+      const header = moduleHeaders.nth(index);
+      if ((await header.getAttribute('aria-expanded')) === 'false') await header.click();
+    }
+
+    const placeholders = nav.locator('[data-nav-status="placeholder"]');
+    // 48 second-level items, exactly one of which is real.
+    expect(await placeholders.count()).toBe(47);
+
+    // No placeholder may be a link or carry an href — that is the tell.
+    await expect(nav.locator('[data-nav-status="placeholder"] a')).toHaveCount(0);
+    await expect(nav.locator('a[data-nav-status="placeholder"]')).toHaveCount(0);
+    await expect(nav.locator('[data-nav-status="placeholder"][href]')).toHaveCount(0);
+
+    const sample = placeholders.first();
+    await expect(sample).toHaveCSS('cursor', 'not-allowed');
+    const opacity = await sample.evaluate((node) => Number(getComputedStyle(node).opacity));
+    expect(opacity).toBeLessThanOrEqual(0.5);
+  });
+
+  test('1b — placeholder tooltip appears after the 400ms dwell, positioned on the item', async ({
+    page,
+  }) => {
+    await page.goto('/orders');
+    const target = page.locator('[data-nav-status="placeholder"]').first();
+
+    // Drive the pointer directly and time it here. `hover()` performs
+    // scroll-into-view and actionability checks first, so part of the dwell can
+    // elapse before it returns — which makes "assert nothing after 150ms" race
+    // the harness rather than test the component.
+    const box = (await target.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const startedAt = Date.now();
+
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toContainText(PLACEHOLDER_TOOLTIP, { timeout: 3000 });
+    const dwell = Date.now() - startedAt;
+
+    // The pause is what makes the tooltip feel native rather than twitchy.
+    expect(dwell, `tooltip appeared after ${dwell}ms, expected a ~400ms dwell`).toBeGreaterThan(300);
+
+    // Regression guard: a `display:contents` anchor once pinned every tooltip
+    // to the viewport origin, so it must land beside the item it describes.
+    const tooltipBox = (await tooltip.boundingBox())!;
+    expect(tooltipBox.x).toBeGreaterThan(box.x);
+    expect(Math.abs(tooltipBox.y - box.y)).toBeLessThan(60);
+  });
+
+  test('2 — placeholder top-level modules still expand their children', async ({ page }) => {
+    await page.goto('/orders');
+    const header = page.locator('[data-nav-module="delivery"]');
+    const children = page.locator('[data-nav-parent="delivery"]');
+
+    await expect(children).toHaveCount(0);
+    await header.click();
+    await expect(children).toHaveCount(5);
+    await header.click();
+    await expect(children).toHaveCount(0);
+  });
+
+  test('3 — pending-work badges 12 / 8 / 5 are retained on inert items', async ({ page }) => {
+    await page.goto('/orders');
+
+    for (const [moduleId, expected] of [
+      ['delivery', '8'],
+      ['aftersales', '5'],
+    ] as const) {
+      await page.locator(`[data-nav-module="${moduleId}"]`).click();
+      await expect(page.locator(`[data-nav-parent="${moduleId}"]`).getByText(expected, { exact: true }).first()).toBeVisible();
+    }
+
+    // Sales Orders starts expanded, so its badge is already on screen.
+    await expect(
+      page.locator('[data-nav-parent="sales-orders"]').getByText('12', { exact: true }).first(),
+    ).toBeVisible();
+  });
+
+  test('4 — store switcher, notification bell and user menu all open', async ({ page }) => {
+    await page.goto('/orders');
+
+    // Each panel is asserted by its contents — the store the user is NOT in,
+    // a real notification, and the role switcher — rather than by a role
+    // attribute, so the test survives a change of popover implementation.
+    await page.getByRole('button', { name: /delivery center/i }).click();
+    await expect(page.getByText(/munich sendling/i).first()).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: /notifications, \d+ unread/i }).click();
+    await expect(page.getByText(/notification/i).first()).toBeVisible();
+    const bellPanelText = await page.locator('body').innerText();
+    expect(bellPanelText.length).toBeGreaterThan(0);
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: /zhang li/i }).click();
+    await expect(page.getByRole('button', { name: /regional manager/i })).toBeVisible();
+  });
+
+  test('5 — breadcrumbs follow the route and include the order number', async ({ page }) => {
+    await page.goto('/orders');
+    const crumbs = page.locator('[data-testid="breadcrumbs"]');
+    await expect(crumbs).toContainText('Order Management');
+
+    await page.locator('table tbody tr a').first().click();
+    await expect(page).toHaveURL(/\/orders\/SO-\d{4}-\d{6}/);
+    await expect(crumbs).toContainText(/SO-\d{4}-\d{6}/);
+  });
+
+  test('6 — sidebar collapses to icon mode and keeps its badges', async ({ page }) => {
+    await page.goto('/orders');
+    const sidebar = page.locator('[data-testid="sidebar"]');
+    const expandedWidth = (await sidebar.boundingBox())!.width;
+
+    await page.getByRole('button', { name: /collapse|expand sidebar/i }).click();
+    const collapsedWidth = (await sidebar.boundingBox())!.width;
+    expect(collapsedWidth).toBeLessThan(expandedWidth);
+    expect(collapsedWidth).toBeLessThanOrEqual(72);
+
+    // Badges must survive the collapse — PRD §4.3 calls them the cheapest
+    // signal that the system has real users.
+    await expect(sidebar.locator('[data-badge]').first()).toBeVisible();
+  });
+
+  test('7 — list paginates and the visible total is at least 60', async ({ page }) => {
+    await page.goto('/orders');
+    await expect(page.locator('table tbody tr').first()).toBeVisible();
+
+    const summary = page.getByText(/of\s+\d+\s+orders/i).first();
+    const total = Number((await summary.textContent())!.match(/of\s+(\d+)/i)![1]);
+    expect(total).toBeGreaterThanOrEqual(60);
+
+    await page.getByRole('button', { name: 'Page 4' }).click();
+    await expect(page.locator('table tbody tr').first()).toBeVisible();
+    await expect(page).toHaveURL(/page=4/);
+  });
+
+  test('8 — all five detail tabs carry real content', async ({ page }) => {
+    await page.goto('/orders/SO-2026-000850');
+
+    const tabs = ['Basic Information', 'Vehicle Configuration', 'Payment Information', 'Delivery Information', 'Audit Trail'];
+    for (const name of tabs) {
+      await page.getByRole('tab', { name }).click();
+      const panel = page.getByRole('tabpanel');
+      await expect(panel).toBeVisible();
+      // "Real content" means measurably more than a heading.
+      const text = (await panel.innerText()).trim();
+      expect(text.length, `${name} tab looks empty`).toBeGreaterThan(120);
+      await expect(panel).not.toContainText(/lorem ipsum|coming soon|under development/i);
+    }
+  });
+
+  test('9 — no alert/confirm dialogs exist anywhere on the real path', async ({ page }) => {
+    let dialogFired = false;
+    page.on('dialog', async (dialog) => {
+      dialogFired = true;
+      await dialog.dismiss();
+    });
+
+    await page.goto('/orders');
+    // Click every placeholder and disabled affordance we can reach.
+    const inert = page.locator('[data-nav-status="placeholder"]');
+    const count = Math.min(await inert.count(), 12);
+    for (let index = 0; index < count; index += 1) {
+      await inert.nth(index).click({ force: true, timeout: 2000 }).catch(() => {});
+    }
+    await page.goto('/orders/SO-2026-000850');
+    await page.getByRole('button', { name: /print order/i }).click({ force: true }).catch(() => {});
+
+    expect(dialogFired, 'a native alert/confirm dialog was triggered').toBe(false);
+    await expect(page.getByText(/feature (is )?(in|under) development|coming soon/i)).toHaveCount(0);
+  });
+
+  test('10 — the list shows a loading skeleton before rows arrive', async ({ page }) => {
+    // Hold the response open so the skeleton is observable regardless of speed.
+    await page.route('**/api/orders?*', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await route.continue();
+    });
+
+    await page.goto('/orders');
+    await expect(page.locator('[aria-busy="true"]').first()).toBeVisible();
+    await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 10_000 });
+  });
+
+  test('11 — customer phone is masked by default', async ({ page }) => {
+    await page.goto('/orders');
+    // The list column shows only the last four digits (PRD §5.1.3), rendered
+    // with leading dots. No full number may appear in the table.
+    const tableText = await page.locator('table tbody').first().innerText();
+    expect(tableText).toMatch(/[·•*]{3,}\d{4}/);
+    expect(tableText, 'a full phone number leaked into the list').not.toMatch(/\b\d{9,}\b/);
+
+    // The detail page uses the §7.3 mask shape.
+    await page.goto('/orders/SO-2026-000850');
+    await page.getByRole('tab', { name: 'Basic Information' }).click();
+    await expect(page.getByText(/\d{3}\*{4}\d{4}/).first()).toBeVisible();
+  });
+});
+
+test.describe('V1.0 limitations must remain observable', () => {
+  test('changing the delivery date notifies nobody and says so', async ({ page }) => {
+    const notificationCalls: string[] = [];
+    page.on('request', (request) => {
+      // Match API traffic only — the dev server serves modules by filename, and
+      // NotificationBell.tsx would otherwise look like a notification call.
+      const url = request.url();
+      if (!url.includes('/api/')) return;
+      if (/notif|message|sms|push|email/i.test(url)) notificationCalls.push(url);
+    });
+
+    await page.goto('/orders/SO-2026-000850');
+    await page.getByRole('button', { name: /change delivery date/i }).click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(/not notified automatically/i);
+
+    // Reason is mandatory — PRD §7.2 R4. The dialog gates on it at the review
+    // step, before the second confirmation.
+    await dialog.getByRole('button', { name: /review change/i }).click();
+    await expect(dialog).toContainText(/change reason is required/i);
+    await expect(dialog.getByRole('button', { name: /confirm change/i })).toHaveCount(0);
+
+    expect(notificationCalls, 'V1.0 must not emit any notification').toHaveLength(0);
+  });
+
+  test('the delivery date is rendered verbatim, with no timezone conversion', async ({ page }) => {
+    await page.goto('/orders/SO-2026-000850');
+    await page.getByRole('tab', { name: 'Delivery Information' }).click();
+
+    const panel = page.getByRole('tabpanel');
+    // A bare ISO date, never a localised or time-bearing rendering.
+    await expect(panel.getByText(/^\d{4}-\d{2}-\d{2}$/).first()).toBeVisible();
+    await expect(panel).not.toContainText(/\d{2}:\d{2}\s*(AM|PM)?\s*(GMT|UTC)[+-]/i);
+  });
+
+  test('there is no notification history anywhere on the order', async ({ page }) => {
+    await page.goto('/orders/SO-2026-000850');
+    // The absent tab is the exhibit — see KNOWN-LIMITATIONS L4.
+    await expect(page.getByRole('tab', { name: /notification/i })).toHaveCount(0);
+  });
+});
+
+test.describe('permission scope is enforced, not merely hidden', () => {
+  test('switching to Regional Manager changes the visible order set', async ({ page }) => {
+    await page.goto('/orders');
+    const readTotal = async () => {
+      const text = await page.getByText(/of\s+\d+\s+orders/i).first().textContent();
+      return Number(text!.match(/of\s+(\d+)/i)![1]);
+    };
+    const asAdvisor = await readTotal();
+
+    await page.getByRole('button', { name: /zhang li/i }).click();
+    await page.getByRole('button', { name: /regional manager/i }).click();
+
+    await expect
+      .poll(readTotal, { timeout: 10_000 })
+      .not.toBe(asAdvisor);
+  });
+});
+
+test.describe('layout integrity', () => {
+  test('the page body never scrolls horizontally', async ({ page }) => {
+    const errors = await guardConsole(page);
+
+    for (const path of ['/orders', '/orders/SO-2026-000850', '/workbench']) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${path} overflows horizontally`).toBeLessThanOrEqual(0);
+    }
+
+    expect(errors, `console errors: ${errors.join(' | ')}`).toHaveLength(0);
+  });
+});

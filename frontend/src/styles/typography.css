@@ -1,0 +1,53 @@
+/*
+ * Typography.
+ *
+ * Two families only (web/performance.md): a UI sans and a tabular mono.
+ * Both resolve from locally installed faces first and fall back to strong
+ * system stacks, so the demo ships zero webfont bytes and cannot be blocked by
+ * a missing network. Inter / JetBrains Mono are used when present.
+ */
+
+.heading-page {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.heading-section {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Definition lists carry most of the order detail. Field labels stay quiet so
+   values lead — hierarchy through weight and colour, not size alone. */
+.field-label {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.field-value {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.field-value-empty {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-faint);
+  font-weight: 400;
+}
+
+.money {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}

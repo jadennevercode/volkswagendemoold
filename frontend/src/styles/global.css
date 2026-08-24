@@ -1,0 +1,123 @@
+@import './tokens.css';
+@import './typography.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  /* One focus treatment for the whole app. */
+  :focus-visible {
+    outline: var(--size-focus-ring) solid var(--color-interactive);
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--color-interactive-wash);
+    color: var(--color-navy);
+  }
+
+  /* Slim scrollbars — consoles with chunky scrollbars read as prototypes. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 6px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-faint);
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* Flat enterprise panel: border + tone, no shadow. */
+  .panel {
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* Numeric identity: order numbers, VIN, money, dates. */
+  .tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .label-micro {
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+    font-weight: 600;
+  }
+
+  /* PRD §4.3 — placeholder items are visibly inert, never clickable. */
+  .is-placeholder {
+    opacity: var(--opacity-placeholder);
+    cursor: not-allowed;
+    user-select: none;
+  }
+}
+
+@layer utilities {
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface-sunken) 0%,
+      #f3f6fb 40%,
+      var(--color-surface-sunken) 80%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-sweep 1.4s var(--ease-standard) infinite;
+    border-radius: 3px;
+  }
+
+  @keyframes skeleton-sweep {
+    0% {
+      background-position: 160% 0;
+    }
+    100% {
+      background-position: -60% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
+  }
+}
