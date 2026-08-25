@@ -1,0 +1,121 @@
+diff --git a/sdlc-core/scripts/render_review.py b/sdlc-core/scripts/render_review.py
+index e52982c..6cc3ae8 100644
+--- a/sdlc-core/scripts/render_review.py
++++ b/sdlc-core/scripts/render_review.py
+@@ -313,9 +313,43 @@ def render_qa(wi_dir):
+     return document(f"QA Report — {wi_dir.name}", f"contract v{plan.get('based_on_contract_version', '?')}", blocks)
+ 
+ 
++def _release_evidence_sections(text):
++    """Return Evidence Case sections 4–8 without reinterpreting their prose."""
++    sections = {}
++    current = None
++    for line in str(text or "").splitlines():
++        if line.startswith("## "):
++            heading = line[3:].strip()
++            number = heading.split(".", 1)[0]
++            current = int(number) if number.isdigit() else None
++            if 4 <= (current or 0) <= 8:
++                sections[current] = {"heading": heading, "lines": []}
++            continue
++        if current in sections:
++            sections[current]["lines"].append(line)
++    return {n: (s["heading"], "\n".join(s["lines"]).strip()) for n, s in sections.items()}
++
++
++def _markdown_table_rows(text):
++    """Extract data rows from a simple Markdown table."""
++    rows = []
++    for line in str(text or "").splitlines():
++        if not line.strip().startswith("|"):
++            continue
++        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
++        if not cells or cells[0] in {"", "问题"}:
++            continue
++        if all(not cell or set(cell) <= set("-: ") for cell in cells):
++            continue
++        rows.append(cells)
++    return rows
++
++
+ def render_release(wi_dir):
+     c = load_yaml(wi_dir / "contract.yaml", required=True)
+     plan = load_yaml(wi_dir / "test-plan.yaml", required=False) or {}
++    evidence_text = read_text(wi_dir / "evidence-case.md", required=False)
++    evidence_sections = _release_evidence_sections(evidence_text)
+     criteria = c.get("criteria") or []
+     release = c.get("release") or {}
+     results = {str(r.get("case")): str(r.get("status")) for r in (plan.get("results") or [])}
+@@ -341,6 +375,8 @@ def render_release(wi_dir):
+                      "refs": {"结果": st}})
+ 
+     problems = []
++    concerns = []
++    regression_results = plan.get("regression_set", {}).get("results") or []
+     if not str(release.get("rollback", "") or "").strip():
+         problems.append({"text": "回退方案为空——没有回退路径的发布是单向门", "anchor": "s-rb"})
+     missing_cov = [r["id"] for r in rows if r["cells"]["结果"] in ("missing", "unknown")]
+@@ -353,16 +389,45 @@ def render_release(wi_dir):
+         if not who or who.lower() in {"ai", "claude", "system"}:
+             problems.append({"text": f"{g.name} 没有具名批准人", "anchor": "s-gates"})
+ 
++    if not evidence_text.strip():
++        problems.append({"text": "evidence-case.md 缺失——Release Human View 没有风险输入", "anchor": "s-evidence"})
++    else:
++        missing_sections = [str(n) for n in range(4, 9) if n not in evidence_sections]
++        if missing_sections:
++            problems.append({
++                "text": f"Evidence Case 缺少 §{'、§'.join(missing_sections)}，无法完整呈报 Release 风险",
++                "anchor": "s-evidence",
++            })
++
++    security_text = evidence_sections.get(4, ("", ""))[1]
++    if any(flag in security_text for flag in ("是否触及认证：是", "是否触及权限：是", "是否触及个人数据：是")):
++        concerns.append({"text": "安全与隐私段包含触及项，需要 Release Authority 确认", "anchor": "s-evidence-4"})
++
++    non_pass_regression = [r for r in regression_results if str(r.get("status", "")).lower() != "pass"]
++    if non_pass_regression:
++        labels = "、".join(f"{r.get('case')}={r.get('status')}" for r in non_pass_regression)
++        concerns.append({"text": f"回归集含 {len(non_pass_regression)} 项非 pass：{labels}", "anchor": "s-evidence-5"})
++
++    known_exceptions = _markdown_table_rows(evidence_sections.get(6, ("", ""))[1])
++    if known_exceptions:
++        concerns.append({"text": f"Evidence Case 列出 {len(known_exceptions)} 项已知例外", "anchor": "s-evidence-6"})
++
++    monitoring_text = evidence_sections.get(8, ("", ""))[1]
++    if any(flag in monitoring_text for flag in ("未量化", "待定", "未明确")):
++        concerns.append({"text": "监控与支持准备仍有未量化或未明确项", "anchor": "s-evidence-8"})
++
+     blocks = [
+-        verdict_banner("block" if problems else "pass",
+-                       f"{wi_dir.name} · {len(criteria)} 条验收标准", problems),
++        verdict_banner("block" if problems else "conditional" if concerns else "pass",
++                       f"{wi_dir.name} · {len(criteria)} 条验收标准", problems + concerns),
+         kpi_cards([
+             {"label": "标准总数", "value": len(criteria), "state": "info"},
+             {"label": "已验证通过", "value": sum(1 for r in rows if r["cells"]["结果"] == "full"),
+              "of": len(criteria), "max": len(criteria) or 1, "state": "ok"},
+             {"label": "缺结果", "value": len(missing_cov), "state": "bad" if missing_cov else "ok",
+              "show_bar": False},
+-            {"label": "阻塞项", "value": len(problems), "state": "bad" if problems else "ok",
++            {"label": "确定性阻塞", "value": len(problems), "state": "bad" if problems else "ok",
++             "show_bar": False},
++            {"label": "风险事项", "value": len(concerns), "state": "warn" if concerns else "ok",
+              "show_bar": False},
+         ]),
+         matrix(rows, ["验证方式", "结果"], "Contract 覆盖（逐条列全）",
+@@ -375,6 +440,14 @@ def render_release(wi_dir):
+                               ["监控", release.get("monitoring") or "—"],
+                               ["支持", release.get("support") or "—"]])),
+     ]
++    if not evidence_sections:
++        blocks.append(section("s-evidence", "Release 风险证据", "evidence-case.md 不存在或没有可呈报的 §4–§8。"))
++    for number in range(4, 9):
++        if number in evidence_sections:
++            heading, body = evidence_sections[number]
++            blocks.append(section(f"s-evidence-{number}", heading,
++                                  "以下内容直接来自 evidence-case.md，渲染器不改写。",
++                                  f'<pre class="evidence-source">{esc(body)}</pre>'))
+     return document(f"Release Evidence Case — {wi_dir.name}",
+                     "只展示做决定所需的信息", blocks)
+ 

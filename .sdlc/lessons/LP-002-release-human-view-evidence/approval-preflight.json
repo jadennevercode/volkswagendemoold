@@ -1,0 +1,42 @@
+{
+  "lesson": "LP-002",
+  "passed": 7,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "source evidence opens",
+      "pass": true,
+      "details": "four declared source artifacts exist"
+    },
+    {
+      "name": "Evidence Case sections 4-8 exist",
+      "pass": true,
+      "details": "risk source has every required section"
+    },
+    {
+      "name": "target version matches",
+      "pass": true,
+      "details": "target sha256=a0e5a7b143ba4d2a699bd547f4a5cfcec81095c7d887fc4dcfc3609c2ef18f25"
+    },
+    {
+      "name": "classification fields controlled",
+      "pass": true,
+      "details": "tool / existing asset / exact version / all"
+    },
+    {
+      "name": "validation fields complete",
+      "pass": true,
+      "details": "scope, counterexample and all six validation rows are present"
+    },
+    {
+      "name": "no conflicting Lesson",
+      "pass": true,
+      "details": "no other LP targets this renderer"
+    },
+    {
+      "name": "fixed regression and candidate integrity",
+      "pass": true,
+      "details": "baseline 4/4, candidate 5/5, candidate hash pinned"
+    }
+  ]
+}

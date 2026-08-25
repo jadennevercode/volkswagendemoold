@@ -1,0 +1,11 @@
+{
+  "expect": "baseline",
+  "passed": 4,
+  "total": 4,
+  "checks": [
+    {"name": "risk false-pass reproduced", "pass": true, "details": "baseline says pass"},
+    {"name": "risk evidence omitted", "pass": true, "details": "baseline omits Evidence Case risk text"},
+    {"name": "clean remains pass", "pass": true, "details": "clean fixture passes"},
+    {"name": "missing evidence false-pass reproduced", "pass": true, "details": "baseline does not depend on evidence-case.md"}
+  ]
+}

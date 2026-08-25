@@ -1,0 +1,12 @@
+{
+  "expect": "candidate",
+  "passed": 5,
+  "total": 5,
+  "checks": [
+    {"name": "risk becomes conditional", "pass": true, "details": "risk fixture has decision items, not a false pass"},
+    {"name": "risk evidence visible", "pass": true, "details": "Evidence Case §4–§8 is preserved in HTML"},
+    {"name": "regression debt visible", "pass": true, "details": "test-plan regression_set non-pass results are surfaced"},
+    {"name": "clean remains pass", "pass": true, "details": "clean evidence is not misclassified"},
+    {"name": "missing evidence blocks", "pass": true, "details": "missing risk input fails closed"}
+  ]
+}
