@@ -13,7 +13,7 @@ objective: "客户能在订单中看到可安排时间的交付时间窗；时�
 owner: "jaden"
 
 # Proposed | Exploring | Contracted | Planned | Executing | Verifying | Decision | Completed | Held | Cancelled
-status: Held
+status: Verifying
 
 # full = 完整八环节；quick = 小改动/热修，压缩篇幅但不省 Gate。
 lane: full
@@ -38,11 +38,7 @@ external_refs: []
   #   note: 原始需求单
 
 # 进入 Held 时必填全部三项。缺任何一项等于"卡住了但没人知道该干什么"。
-blocked_by:
-  what: "Contract v2 实施与 Build Evidence 已完成，等待 jaden 以开发角色给出新的 Build Review；v1 Gate 不复用"
-  who: "jaden"
-  since: 2026-08-25
-  unblocks_to: Verifying
+blocked_by: null
   # what: 需要 DBA 确认历史数据回填窗口
   # who: 李四
   # since: 2026-08-21
@@ -61,4 +57,5 @@ notes:
   - "2026-08-25 change-scope v2 已从 approved Contract v2 物化为 4 个 backend 文件的待批范围；v1 scope 完整归档，仅等待 jaden 具名批准，未修改业务代码。"
   - "2026-08-25 change-scope v2 经 jaden 以开发、架构角色具名批准；Build 只允许在 4 个 backend 文件内做 Contract v2 criteria 3.5/3.6 的最小修订，并生成新的 v2 Build artifacts/output_refs；不得复用 v1 Gate 或旧 QA 结论。"
   - "2026-08-25 Contract v2 Build 完成：现有三个业务实现文件已满足 3.5/3.6 且保持不变；仅修订 backend 契约测试，17/17 Build coverage 与新的原始 artifacts 全绿。等待新的具名 Build Review，不进入 QA/Release。"
+  - "2026-08-25 Build Review v2 经 jaden 以开发角色具名 PASS，批准 fac06e3..4e52022 的最小变更与新 v2 Evidence；Gate 校验有效，WI 进入 Verifying。生产持久化、真实通知基础设施、500/<1s 与 99.9% 不属于本 Gate 已交付声明；QA 必须等待该本地 Gate/状态提交被持久化为精确远端 ref，并从 Contract v2 独立重冻 Test Intent。"
   - "本次无 Lesson 候选。"

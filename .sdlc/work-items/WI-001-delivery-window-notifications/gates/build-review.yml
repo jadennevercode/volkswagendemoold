@@ -3,25 +3,29 @@
 
 gate: PASS
 approved_by: "jaden"
-decided_at: 2026-08-25T18:37:11Z
+decided_at: 2026-08-25T19:58:54Z
 
 approvals:
   - by: "jaden"
     roles: [开发]
-    at: 2026-08-25T18:37:11Z
+    at: 2026-08-25T19:58:54Z
 
 scope: build-review
-merged_revision: "8b525f0..20c5fd4"
+merged_revision: "fac06e3..4e52022"
 publish_scope: task
 reentry_conditions: null
 
-status_reason: "jaden 以开发角色具名确认当前实现、测试与 Build Evidence 的方向符合 approved Contract v1，可进入独立 QA；批准不覆盖真实供应商、跨重启持久化、机器身份或外部集成，criteria 4.1/4.2 仍须由 QA/Release 独立验证。"
+status_reason: "jaden 以开发角色具名批准 Contract v2 的最小变更方向与新 Build Evidence：三个既有业务实现文件保持不变，仅替换 AMD-001 supersede 的跨初始化断言并补齐 criteria 3.5/3.6 契约测试；批准不覆盖生产持久化、真实通知基础设施、500 用户首屏目标或 99.9% 可用性。"
 
 deterministic_checks:
-  passed: 8
+  passed: 6
   failed: 0
-  details: "最终预检：check_scope.py 0 violations；coverage_stats.py --phase build 18/18 mapped、0 failures；后端 103 passed；前端 25 passed 且 build 成功；两组串行 Playwright 共 4 passed；git diff --check 通过。"
+  details: "Contract v2 定向 2 passed；后端 107 passed；前端单元 25 passed；受影响浏览器 4 passed；check_scope.py 为 1 个业务文件、0 violations、0 boundary findings；coverage_stats.py --phase build 为 17/17、0 failures。"
 
 top_issues: []
 waiver: null
-history: []
+history:
+  - decided_at: 2026-08-25T18:37:11Z
+    gate: PASS
+    approved_by: "jaden"
+    status_reason: "jaden 以开发角色具名确认当前实现、测试与 Build Evidence 的方向符合 approved Contract v1，可进入独立 QA；批准不覆盖真实供应商、跨重启持久化、机器身份或外部集成，criteria 4.1/4.2 仍须由 QA/Release 独立验证。"

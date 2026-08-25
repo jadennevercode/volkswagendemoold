@@ -14,10 +14,10 @@
 - [x] T02 核验不可变/append-only/`retainedUntil` 现有实现，替换已被 Amendment supersede 的跨重启 Build 测试。_Criteria: 3.5, 3.6_（commits: `e57aaab`）
   - 技术要点：不得修改 `store.py`；更新/删除请求须被拒绝且原快照不变；`retainedUntil` 不早于 `sentAt` 三周年。
   - 来源：`contract.yaml#criteria-3.5-3.6`、`backend/app/domain/models.py`、`backend/app/repositories/notification_repo.py`、`backend/app/services/notification_service.py`、`backend/tests/test_orders_api.py`。
-- [x] T03 对 approved Contract v2 的 17 条 criteria 执行 Build 全量自测并生成新的原始 artifacts。_Criteria: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_（commits: 本轮 Build Evidence 提交）
+- [x] T03 对 approved Contract v2 的 17 条 criteria 执行 Build 全量自测并生成新的原始 artifacts。_Criteria: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_（commits: `4e52022`）
   - 技术要点：后端全量、前端单元与受影响浏览器回归；每条命令保留本轮 output_ref；不把 Build 自测视为 QA。
   - 来源：`contract.yaml#criteria`、`backend/tests/test_orders_api.py`、`frontend/tests/e2e/realism-checklist.spec.ts`。
-- [x] T04 组装 Build Evidence v2 并请求独立 Build Review。_Criteria: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_（commits: 本轮 Build Evidence 提交）
+- [x] T04 组装 Build Evidence v2 并请求独立 Build Review。_Criteria: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_（commits: `4e52022`）
   - 技术要点：显式列出 17 条映射、风险、未执行项与新的原始证据；旧 v1 Gate/QA 只保留为历史。
   - 来源：`contract.yaml#criteria`、`change-scope.yaml#v2`、本轮测试 artifacts。
 
@@ -25,8 +25,9 @@
 
 - 2026-08-25：change-scope v2 获 jaden（开发/架构）具名批准，Build 从 Held 恢复到 Executing。
 - 2026-08-25：基线业务实现已满足 criteria 3.5/3.6，未修改三个业务文件；仅修订 `backend/tests/test_orders_api.py` 并生成全新的 v2 原始 artifacts。
+- 2026-08-25：jaden（开发）对 `fac06e3..4e52022` 给出 Build Review v2 PASS；新 Gate 校验通过，WI 进入 Verifying。
 
 ## 阻塞与决定
 
-- 当前阻塞：等待 jaden（开发）对 Contract v2 的实现、17 条 coverage 与新 Build Evidence 作独立 Build Review；v1 Gate 不复用。
+- 当前无 Build 阻塞；QA 启动前须等待 jaden 将本地 Gate/状态提交持久化为精确远端 ref，本轮不自行 push 或触发 QA。
 - Contract v2 明确排除生产持久化/迁移、跨重启留存与幂等、权限调整、Kafka、供应商及真实外部集成。
