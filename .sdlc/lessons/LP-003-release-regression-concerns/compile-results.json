@@ -1,0 +1,6 @@
+{
+  "passed": 1,
+  "failed": 0,
+  "check": "compile(source, filename, exec)",
+  "candidate_sha256": "8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6"
+}

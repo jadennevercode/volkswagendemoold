@@ -1,0 +1,10 @@
+--- sdlc-core/scripts/render_review.py@634e5e9f1dc79510993a2d3e38219fea52886c7d
++++ sdlc-core/scripts/render_review.py@LP-003-candidate
+@@
+-    if not concerns:
+-        for result in regression_non_pass:
+-            concerns.append({"text": f"回归 {result.get('case')} = {result.get('status')}",
+-                             "anchor": "s-qa"})
++    for result in regression_non_pass:
++        concerns.append({"text": f"回归 {result.get('case')} = {result.get('status')}",
++                         "anchor": "s-qa"})
