@@ -12,6 +12,11 @@
 - [ ] T03 更新内部订单详情交付窗口和通知记录 UI：展示带偏移起止时间及门店 IANA 时区，历史旧日期显示“日期已知、时段待定”；沿用 viewAuditTrail 控制通知记录读取，不新建权限；页面展示逐渠道、发送时间与内容快照。 [Source: contract.yaml#criteria-1.3,1.4,3.3,3.4] [Source: frontend/src/lib/types.ts#OrderDetailResponse] [Source: frontend/src/pages/OrderDetailPage.tsx#TABS] [Source: frontend/src/components/orders/tabs/DeliveryInformationTab.tsx#DeliveryInformationTab] [Source: frontend/src/components/orders/tabs/AuditTrailTab.tsx#AuditTrailTab] _Criteria: 1.3, 1.4, 3.3, 3.4_
 - [ ] T04 补充后端 API 与浏览器回归自测，覆盖偏移/IANA 校验、人工优先、首次/no-op/重复抑制、原新窗口内容、权限拒绝、三年不可删改契约，以及订单详情首屏在既有 500 在线用户基线下仍保持 1 秒目标；Build 只自证，不替代 QA 对可用性与容量的独立验证。 [Source: contract.yaml#criteria-1.1-4.2] [Source: backend/tests/test_orders_api.py#change-delivery-date] [Source: frontend/tests/e2e/realism-checklist.spec.ts#limitations] [Source: .sdlc/config.yaml#test_policy] _Criteria: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2_
 
+- [x] T01 完成：交付窗口契约、偏移/IANA 校验、人工权威与旧日期兼容已实现。 _Criteria: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5_ (commits 5094476^..5094476) 结果：通过后端全量与定向自测。
+- [x] T02 完成：幂等变更处理、确定性 EMAIL/SMS 模拟与 append-only 逐渠道记录已实现。 _Criteria: 2.2, 2.3, 2.6, 3.1, 3.2, 3.5_ (commits 5094476^..5094476) 结果：重复 changeId 不产生第二组记录。
+- [x] T03 完成：交付窗口、历史时段待定与 viewAuditTrail 控制的通知记录标签页已实现。 _Criteria: 1.3, 1.4, 3.3, 3.4_ (commits 85db205^..85db205) 结果：前端构建与浏览器定向用例通过。
+- [x] T04 完成：后端 API、前端单元/构建及 V1.1 浏览器回归已补齐；500 并发性能与工作时段可用性留给 QA/Release 独立验证。 _Criteria: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2_ (commits 5a58d2f^..5a58d2f) 结果：103 后端、25 前端、4 浏览器用例通过。
+
 ## 裁决（Ruling）
 
 Ruling: 保留既有 `/delivery-date` 兼容端点，同时新增 `/delivery-window` 作为明确时间窗写入契约 — criteria 1.5 要求旧日期兼容，新端点避免把可选窗口字段塞进旧日期语义；当前仓库没有既定窗口端点指引 — 如果错了，消费方需迁移一个端点映射，但存储与领域行为不变，代价约一处 API/前端绑定调整。
