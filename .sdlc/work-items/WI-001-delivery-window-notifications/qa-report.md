@@ -1,5 +1,15 @@
 # QA Report — WI-001 交付时间窗与变更通知
 
+- 对应 contract 版本：2（approved by jaden；当前规范入口）
+- Test Intent 冻结时间：2026-08-25T20:07:50Z
+- 报告时间：2026-08-25T20:30:56Z；QA 阶段评审：2026-08-25T20:36:47Z `ok`
+- 被测 revision：`55ecda6a1d5818090f89e1a84665984516f78e8c`
+- 当前规范结论：见下文 `QA Round v2 — AMD-001 后独立全量复验`；17/17 criteria pass、0 product failure、0 blocked。`QA-DEBT-001/002` 与全部未验证边界仍为强制披露项；本报告不作 Release 决定。
+
+## 历史：QA Round v1（已被 AMD-001 / Contract v2 supersede）
+
+以下 v1 报告按原结论保留用于审计，不是当前规范 QA 入口，也不计入 Contract v2 的 17 条验收结论。
+
 - 对应 contract 版本：1
 - Test Intent 冻结时间：2026-08-25T18:43:08Z
 - 报告时间：2026-08-25T19:02:07Z

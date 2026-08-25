@@ -60,4 +60,5 @@ notes:
   - "2026-08-25 Build Review v2 经 jaden 以开发角色具名 PASS，批准 fac06e3..4e52022 的最小变更与新 v2 Evidence；Gate 校验有效，WI 进入 Verifying。生产持久化、真实通知基础设施、500/<1s 与 99.9% 不属于本 Gate 已交付声明；QA 必须等待该本地 Gate/状态提交被持久化为精确远端 ref，并从 Contract v2 独立重冻 Test Intent。"
   - "2026-08-25 独立 QA Round v2：仅从 approved Contract v2 重冻 17 条 Test Intent 后绑定并执行，17/17 criteria pass、0 product failure/blocked；Build Evidence 七项 assurance 通过。回归保留两个 test-only 遗留：共享内存 browser 默认并行 flaky、截图辅助 locator 仍为旧文案；WI 保持 Verifying 等待 jaden（QA）阶段评审，不构成 Release 决定。"
   - "2026-08-25 QA 阶段经 jaden（QA）具名评审 ok：接受 Contract v2 的 17/17 criteria、0 product failure/blocked 与七项 Evidence Assurance；QA-DEBT-001 fullyParallel 共享状态 flaky、QA-DEBT-002 截图辅助旧 locator 登记为非产品阻塞测试债务，Release Evidence Case 必须披露且不得表述 browser/screenshot 全绿。500/<1s、99.9%、生产跨重启持久化与留存执行、跨重启幂等、真实供应商/Kafka 未验证且不得外推；WI 保持 Verifying，本记录不构成 Release 决定。"
+  - "2026-08-25 Release 预检 E1 已由 QA 修正：qa-report.md 顶部规范入口明确对应 approved Contract v2 / QA Round v2，v1 报告作为 AMD-001 superseded 历史原结论保留；未改产品代码、17/17 结论、QA-DEBT-001/002 或未验证边界，WI 保持 Verifying，不构成 Release 决定。"
   - "本次无 Lesson 候选。"
