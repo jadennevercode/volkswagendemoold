@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixed pre/post regression for LP-002's Release Human View candidate."""
+"""Fixed three-scenario regression for LP-002's Release Human View versions."""
 
 import argparse
 import json
@@ -90,11 +90,19 @@ def check(name, condition, details):
     return {"name": name, "pass": bool(condition), "details": details}
 
 
+def decision_block(html):
+    marker = '<ol class="decisions">'
+    if marker not in html:
+        return ""
+    return html.split(marker, 1)[1].split("</ol>", 1)[0]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--renderer", type=Path, required=True)
     parser.add_argument("--candidate", type=Path)
-    parser.add_argument("--expect", choices=["baseline", "candidate"], required=True)
+    parser.add_argument("--expect", choices=["baseline", "candidate", "current"], required=True)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
     with tempfile.TemporaryDirectory(prefix="lp002-") as temp_name:
@@ -115,7 +123,7 @@ def main():
                 check("missing evidence false-pass reproduced", 'class="verdict v-pass"' in missing,
                       "baseline does not depend on evidence-case.md"),
             ]
-        else:
+        elif args.expect == "candidate":
             checks = [
                 check("risk becomes conditional", 'class="verdict v-conditional"' in risk,
                       "risk fixture has decision items, not a false pass"),
@@ -128,8 +136,30 @@ def main():
                 check("missing evidence blocks", 'class="verdict v-block"' in missing and "evidence-case.md 缺失" in missing,
                       "missing risk input fails closed"),
             ]
+        else:
+            risk_decisions = decision_block(risk)
+            checks = [
+                check("current renderer compiles", True,
+                      "renderer executed all three fixtures without a syntax/import error"),
+                check("risk becomes conditional", 'class="verdict v-conditional"' in risk,
+                      "risk fixture has decision items, not a false pass"),
+                check("risk evidence visible", "QA-DEBT-001" in risk and "跨重启幂等" in risk,
+                      "Evidence Case §4–§8 is preserved in HTML"),
+                check("known exceptions enter decision list",
+                      "QA-DEBT-001" in risk_decisions and "QA-DEBT-002" in risk_decisions,
+                      "both known-exception rows must be first-screen decision items"),
+                check("non-pass regressions enter decision list",
+                      "RG-V2-BROWSER" in risk_decisions and "RG-V2-SCREENSHOTS" in risk_decisions,
+                      "known exceptions and regression concerns must coexist in the decision list"),
+                check("clean remains pass", 'class="verdict v-pass"' in clean and "需要你决策的" not in clean,
+                      "clean evidence is not misclassified"),
+                check("missing evidence blocks", 'class="verdict v-block"' in missing and "evidence-case.md 缺失" in missing,
+                      "missing risk input fails closed"),
+            ]
 
     payload = {"expect": args.expect, "passed": sum(c["pass"] for c in checks), "total": len(checks), "checks": checks}
+    if args.output:
+        args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     raise SystemExit(0 if all(c["pass"] for c in checks) else 1)
 

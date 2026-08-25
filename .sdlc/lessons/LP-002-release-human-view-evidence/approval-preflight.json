@@ -1,42 +1,48 @@
 {
   "lesson": "LP-002",
-  "passed": 7,
+  "approval_ready": false,
+  "passed": 8,
   "failed": 0,
   "checks": [
     {
-      "name": "source evidence opens",
+      "name": "rejection evidence opens",
       "pass": true,
-      "details": "four declared source artifacts exist"
+      "details": "named rejection, current results and rejected candidate are preserved"
     },
     {
-      "name": "Evidence Case sections 4-8 exist",
+      "name": "current baseline matches",
       "pass": true,
-      "details": "risk source has every required section"
+      "details": "target sha256=e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a"
     },
     {
-      "name": "target version matches",
+      "name": "proposal is rejected and has no approval object",
       "pass": true,
-      "details": "target sha256=a0e5a7b143ba4d2a699bd547f4a5cfcec81095c7d887fc4dcfc3609c2ef18f25"
+      "details": "rejected status, null target version and named decision are recorded"
     },
     {
-      "name": "classification fields controlled",
+      "name": "rejected candidate integrity",
       "pass": true,
-      "details": "tool / existing asset / exact version / all"
+      "details": "old candidate remains immutable audit evidence"
     },
     {
-      "name": "validation fields complete",
+      "name": "same three scenarios expose combination failure",
       "pass": true,
-      "details": "scope, counterexample and all six validation rows are present"
+      "details": "current result is 6/7 with exactly the required coexistence assertion failing"
+    },
+    {
+      "name": "exact source refs pinned",
+      "pass": true,
+      "details": "source commit, file hash and Enact skill id are recorded"
+    },
+    {
+      "name": "no approval gate exists",
+      "pass": true,
+      "details": "rejection must not produce a PASS gate"
     },
     {
       "name": "no conflicting Lesson",
       "pass": true,
       "details": "no other LP targets this renderer"
-    },
-    {
-      "name": "fixed regression and candidate integrity",
-      "pass": true,
-      "details": "baseline 4/4, candidate 5/5, candidate hash pinned"
     }
   ]
 }
