@@ -283,6 +283,58 @@ test.describe('V1.1 delivery windows and notification records', () => {
   });
 });
 
+test.describe('QA Contract v1 acceptance', () => {
+  test('authorized order detail shows actual per-channel notification snapshots', async ({ page }) => {
+    const orderNo = 'SO-2026-000850';
+    const unique = Date.now();
+    const initial = {
+      startAt: '2026-09-20T09:00:00+08:00',
+      endAt: '2026-09-20T11:00:00+08:00',
+      storeTimezone: 'Asia/Shanghai',
+      source: 'MANUAL',
+      changeId: `qa-browser-initial-${unique}`,
+      reason: 'CUSTOMER_REQUEST',
+    };
+    const changed = {
+      ...initial,
+      startAt: '2026-09-20T14:00:00+08:00',
+      endAt: '2026-09-20T16:00:00+08:00',
+      changeId: `qa-browser-change-${unique}`,
+    };
+
+    const first = await page.request.patch(`/api/orders/${orderNo}/delivery-window`, { data: initial });
+    expect(first.ok()).toBeTruthy();
+    const second = await page.request.patch(`/api/orders/${orderNo}/delivery-window`, { data: changed });
+    expect(second.ok()).toBeTruthy();
+
+    await page.goto(`/orders/${orderNo}`);
+    await page.getByRole('tab', { name: 'Notification Records' }).click();
+    const panel = page.getByRole('tabpanel');
+    await expect(panel.getByText('EMAIL', { exact: true })).toBeVisible();
+    await expect(panel.getByText('SMS', { exact: true })).toBeVisible();
+    await expect(panel).toContainText('2026-09-20T09:00+08:00');
+    await expect(panel).toContainText('2026-09-20T14:00+08:00');
+    await expect(panel).toContainText(/retained for 3 years/i);
+  });
+
+  test('historical date is shown without an invented time window', async ({ page }) => {
+    const listResponse = await page.request.get('/api/orders?page=1&pageSize=20');
+    expect(listResponse.ok()).toBeTruthy();
+    const list = await listResponse.json();
+    const historical = list.items.find(
+      (item: { orderNo: string; estimatedDeliveryDate: string | null }) =>
+        item.orderNo !== 'SO-2026-000850' && item.estimatedDeliveryDate !== null,
+    );
+    expect(historical).toBeTruthy();
+
+    await page.goto(`/orders/${historical.orderNo}`);
+    await page.getByRole('tab', { name: 'Delivery Information' }).click();
+    const panel = page.getByRole('tabpanel');
+    await expect(panel).toContainText(/date known, time pending/i);
+    await expect(panel).not.toContainText(/09:00\s*[–-]\s*17:00/);
+  });
+});
+
 test.describe('permission scope is enforced, not merely hidden', () => {
   test('switching to Regional Manager changes the visible order set', async ({ page }) => {
     await page.goto('/orders');

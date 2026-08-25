@@ -1,0 +1,8 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="31.412523999999998">
+<testsuite name="realism-checklist.spec.ts" timestamp="2026-08-25T18:58:12.948Z" hostname="desktop-1440" tests="2" failures="0" skipped="0" time="16.507" errors="0">
+<testcase name="QA Contract v1 acceptance › authorized order detail shows actual per-channel notification snapshots" classname="realism-checklist.spec.ts" time="6.662">
+</testcase>
+<testcase name="QA Contract v1 acceptance › historical date is shown without an invented time window" classname="realism-checklist.spec.ts" time="9.845">
+</testcase>
+</testsuite>
+</testsuites>

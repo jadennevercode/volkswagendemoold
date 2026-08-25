@@ -1,0 +1,58 @@
+<testsuites id="" name="" tests="2" failures="1" skipped="0" errors="0" time="45.726836">
+<testsuite name="realism-checklist.spec.ts" timestamp="2026-08-25T18:57:13.702Z" hostname="desktop-1440" tests="2" failures="1" skipped="0" time="15.453" errors="0">
+<testcase name="QA Contract v1 acceptance › authorized order detail shows actual per-channel notification snapshots" classname="realism-checklist.spec.ts" time="6.689">
+</testcase>
+<testcase name="QA Contract v1 acceptance › historical date is shown without an invented time window" classname="realism-checklist.spec.ts" time="8.764">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser-rerun/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/test-failed-1.png]]
+
+[[ATTACHMENT|browser-rerun/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/error-context.md]]
+
+[[ATTACHMENT|browser-rerun/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/trace.zip]]
+]]>
+</system-out>
+<failure message="expect(locator).toContainText(expected) failed" type="expect.toContainText">
+<![CDATA[  [desktop-1440] › realism-checklist.spec.ts:320:3 › QA Contract v1 acceptance › historical date is shown without an invented time window 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('tabpanel')
+    Expected pattern: /date known, time pending/i
+    Received string:  "Delivery ScheduleChange WindowDelivery Window—Not yet scheduledSourceAPS scheduling systemPushed by APS and refreshed on the nightly full sync.Delivery StoreShanghai Pudong Delivery CenterShanghai · GMT+8Legacy date retained for compatibility; no historical time is inferred.Actual DeliveryNot yet deliveredVehicle & ProductionVINAssigned when the vehicle leaves the production lineProduction StatusNot ScheduledOff-Line DateNot off the line yetLogisticsLogistics StatusNot ShippedCurrent LocationNot in transitEstimated ArrivalNot scheduledRegistration & InsuranceLicence Plate CityShanghaiInsurancePurchasedChina Pacific InsuranceTracking Nodes0 recordedNo production or logistics events have been reported for this order.A real change to an existing authoritative window produces one idempotent notification trigger. Review its per-channel content snapshot in Notification Records."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" with timeout 5000ms
+      - waiting for getByRole('tabpanel')
+        13 × locator resolved to <div tabindex="0" role="tabpanel" id="order-panel-delivery" aria-labelledby="order-tab-delivery" class="pt-4 focus-visible:outline-none">…</div>
+           - unexpected value "Delivery ScheduleChange WindowDelivery Window—Not yet scheduledSourceAPS scheduling systemPushed by APS and refreshed on the nightly full sync.Delivery StoreShanghai Pudong Delivery CenterShanghai · GMT+8Legacy date retained for compatibility; no historical time is inferred.Actual DeliveryNot yet deliveredVehicle & ProductionVINAssigned when the vehicle leaves the production lineProduction StatusNot ScheduledOff-Line DateNot off the line yetLogisticsLogistics StatusNot ShippedCurrent LocationNot in transitEstimated ArrivalNot scheduledRegistration & InsuranceLicence Plate CityShanghaiInsurancePurchasedChina Pacific InsuranceTracking Nodes0 recordedNo production or logistics events have been reported for this order.A real change to an existing authoritative window produces one idempotent notification trigger. Review its per-channel content snapshot in Notification Records."
+
+
+      328 |     await page.getByRole('tab', { name: 'Delivery Information' }).click();
+      329 |     const panel = page.getByRole('tabpanel');
+    > 330 |     await expect(panel).toContainText(/date known, time pending/i);
+          |                         ^
+      331 |     await expect(panel).not.toContainText(/09:00\s*[–-]\s*17:00/);
+      332 |   });
+      333 | });
+        at /Users/jaden/enact_workspaces_voms-local/02aaa24b-029f-461b-90f1-5a227c1d30e8/2994aebbf90d/workdir/volkswagendemoold/frontend/tests/e2e/realism-checklist.spec.ts:330:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/browser-rerun/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/browser-rerun/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/browser-rerun/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/browser-rerun/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+</testsuite>
+</testsuites>

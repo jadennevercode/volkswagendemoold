@@ -1,0 +1,471 @@
+# QA Test Plan — WI-001 delivery window notifications
+# Test Intent frozen from approved contract v1 before reading implementation.
+
+work_item: WI-001
+based_on_contract_version: 1
+
+risk_based_selection:
+  risk_profile:
+    - "数据破坏=中：公共订单结构扩展且新增通知记录，但本仓库无数据库迁移。"
+    - "资金=低：不涉及计费、结算或退款。"
+    - "权限=高：订单通知内容受 viewAuditTrail 授权边界保护。"
+    - "可逆性=高：客户通知一旦外发不可撤回，审计记录要求不可删改。"
+    - "影响面=高：共享订单 API、订单详情与兼容字段均受影响。"
+  covered:
+    - "正常：时间窗、通知、记录和订单详情主路径。"
+    - "异常：偏移/IANA 校验与未授权读取。"
+    - "边界：首次赋值、规范化 no-op、重复处理、500 用户/1 秒阈值。"
+    - "兼容：旧 estimated_delivery_date 与历史时段未知。"
+    - "性能：criterion 4.1；因目标负载环境与获批 runner 缺失而记录 blocked。"
+    - "安全：viewAuditTrail 否定路径。"
+    - "恢复：以存储重新初始化验证三年留存/跨重启边界。"
+    - "运维准备：criterion 4.2 交由具名运维责任人确认。"
+  skipped:
+    - "真实通知供应商/Kafka 故障与重试：Contract 明确排除真实外部集成，只验证确定性模拟。"
+    - "广泛多浏览器矩阵：本轮跑桌面 Chrome 关键路径；Contract 未规定跨浏览器矩阵，且核心风险由 API、授权和单浏览器 DOM 验证覆盖。"
+    - "生产数据库迁移验证：当前 approved scope 禁止 db-migrate 且没有持久存储方案；其缺口作为 criterion 3.5 的失败而非静默通过。"
+
+intents_frozen_at: 2026-08-25T18:43:08Z
+
+test_intents:
+  - id: TI-001
+    criterion: "1.1"
+    expected_behavior: "每个已确定的交付时间窗都以带显式 UTC 偏移的起止时刻表达。"
+    strategy: schema
+    execution_class: fast
+    rationale: "该标准定义时间窗数据契约的必备时间语义。"
+  - id: TI-002
+    criterion: "1.2"
+    expected_behavior: "每个已确定的交付时间窗都关联一个门店 IANA 时区。"
+    strategy: api-contract
+    execution_class: fast
+    rationale: "该标准要求消费方能够获得与窗口关联的门店时区语义。"
+  - id: TI-003
+    criterion: "1.3"
+    expected_behavior: "查询已确定窗口的订单时，客户侧消费方可获得足以展示具体日期及起止时间的窗口与门店时区。"
+    strategy: api-contract
+    execution_class: fast
+    rationale: "客户 App 不在本仓库，API 契约是获准的客户侧验证边界。"
+  - id: TI-004
+    criterion: "1.4"
+    expected_behavior: "只有旧交付日期且没有可信时段的历史订单显示日期已知、时段待定，并且不会出现推定的固定时段。"
+    strategy: integration
+    execution_class: integration
+    rationale: "需要验证旧数据经过读取和呈现链路后的兼容语义。"
+  - id: TI-005
+    criterion: "1.5"
+    expected_behavior: "兼容期内，同一订单契约同时保留旧交付日期与新交付时间窗能力。"
+    strategy: api-contract
+    execution_class: fast
+    rationale: "并存性属于公共接口兼容要求。"
+  - id: TI-006
+    criterion: "2.1"
+    expected_behavior: "人工交付窗口未明确解除时保持权威，APS 写入不能覆盖它。"
+    strategy: integration
+    execution_class: integration
+    rationale: "权威来源优先级需要跨状态变化验证。"
+  - id: TI-007
+    criterion: "2.2"
+    expected_behavior: "权威窗口从旧值真实变为不同新值时，恰好产生一个客户通知触发。"
+    strategy: integration
+    execution_class: integration
+    rationale: "真实变化和单次触发需要联合验证状态、比较与通知边界。"
+  - id: TI-008
+    criterion: "2.3"
+    expected_behavior: "每个交付窗口变更通知都包含原窗口与新窗口。"
+    strategy: api-contract
+    execution_class: fast
+    rationale: "通知载荷内容是明确的契约要求。"
+  - id: TI-009
+    criterion: "2.4"
+    expected_behavior: "订单首次获得交付时间窗时不会产生窗口变更通知。"
+    strategy: integration
+    execution_class: integration
+    rationale: "首次赋值是通知触发规则的业务边界。"
+  - id: TI-010
+    criterion: "2.5"
+    expected_behavior: "写入值规范化后与当前权威窗口相同时不会产生窗口变更通知。"
+    strategy: integration
+    execution_class: integration
+    rationale: "规范化等值是避免误通知的边界条件。"
+  - id: TI-011
+    criterion: "2.6"
+    expected_behavior: "同一次已接受的窗口变更被重复处理时不会产生第二个客户通知。"
+    strategy: integration
+    execution_class: integration
+    rationale: "恰好一次语义需要验证重复处理路径。"
+  - id: TI-012
+    criterion: "3.1"
+    expected_behavior: "确定性通知模拟处理窗口变更后返回逐渠道记录，每条都包含渠道、发送时间和实际发送内容快照。"
+    strategy: api-contract
+    execution_class: fast
+    rationale: "获准边界是确定性模拟的逐渠道结果契约。"
+  - id: TI-013
+    criterion: "3.2"
+    expected_behavior: "逐渠道发送记录按对应订单保存，且保留渠道、发送时间和实际发送内容快照。"
+    strategy: integration
+    execution_class: integration
+    rationale: "需要验证模拟结果到订单记录的关联与保存。"
+  - id: TI-014
+    criterion: "3.3"
+    expected_behavior: "具备 viewAuditTrail 权限的内部人员在订单详情中能看到该订单的逐渠道发送记录。"
+    strategy: browser
+    execution_class: browser
+    rationale: "标准同时要求权限满足与订单详情可见行为。"
+  - id: TI-015
+    criterion: "3.4"
+    expected_behavior: "不具备 viewAuditTrail 权限的内部人员无法读取订单通知记录。"
+    strategy: security
+    execution_class: release
+    rationale: "这是敏感审计内容的授权边界，需在发布前强制验证。"
+  - id: TI-016
+    criterion: "3.5"
+    expected_behavior: "订单通知记录及其实际内容快照不可删除或改写，并按三年留存口径保留；后续模板变化不会改写历史快照。"
+    strategy: integration
+    execution_class: release
+    rationale: "不可变性与长期留存是不可逆审计风险，需要验证写后行为及留存机制。"
+  - id: TI-017
+    criterion: "4.1"
+    expected_behavior: "500 名内部用户同时在线时，订单详情首屏在 1 秒内完成渲染。"
+    strategy: performance
+    execution_class: heavy
+    rationale: "该标准给出明确并发量与首屏时延阈值，必须进行容量验证。"
+  - id: TI-018
+    criterion: "4.2"
+    expected_behavior: "系统在工作时段的可用性不低于 99.9%。"
+    strategy: manual
+    execution_class: human
+    rationale: "Contract 指定由 jaden 依据既有运维可用性口径人工确认。"
+
+unverifiable: []
+
+test_cases:
+  - id: TC-001
+    intent: TI-001
+    preconditions: "可编辑订单，无现有交付窗口。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["写入带显式偏移的起止时刻并读取订单。"]
+    expected: "每个已确定的交付时间窗都以带显式 UTC 偏移的起止时刻表达。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "PATCH /api/orders/{orderNo}/delivery-window；QA acceptance test test_qa_contract_window_semantics_and_legacy_compatibility"
+  - id: TC-002
+    intent: TI-002
+    preconditions: "同 TC-001。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["写入 Asia/Shanghai 窗口并读取订单。"]
+    expected: "每个已确定的交付时间窗都关联一个门店 IANA 时区。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "PATCH /api/orders/{orderNo}/delivery-window；断言 storeTimezone"
+  - id: TC-003
+    intent: TI-003
+    preconditions: "订单已有确定交付窗口。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["通过订单 API 查询窗口。"]
+    expected: "查询已确定窗口的订单时，客户侧消费方可获得足以展示具体日期及起止时间的窗口与门店时区。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "GET /api/orders/{orderNo} 响应中的 deliveryWindow"
+  - id: TC-004
+    intent: TI-004
+    preconditions: "历史订单只有 estimated_delivery_date。"
+    environment: "本地 API + Chromium，合成 seed。"
+    steps: ["查询订单并打开 Delivery Information。"]
+    expected: "只有旧交付日期且没有可信时段的历史订单显示日期已知、时段待定，并且不会出现推定的固定时段。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: true
+    parallel_safe: false
+    human_dependency: ""
+    binding: "GET /api/orders/{orderNo}; role=tab,name=Delivery Information; role=tabpanel；QA Contract v1 acceptance browser test"
+  - id: TC-005
+    intent: TI-005
+    preconditions: "可编辑订单，无现有窗口。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["写入新窗口后读取旧日期字段与新窗口字段。"]
+    expected: "兼容期内，同一订单契约同时保留旧交付日期与新交付时间窗能力。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "PATCH /api/orders/{orderNo}/delivery-window；断言 estimatedDeliveryDate 与 deliveryWindow 并存"
+  - id: TC-006
+    intent: TI-006
+    preconditions: "订单已有未解除的人工窗口。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["尝试 APS 覆盖并再次读取权威窗口。"]
+    expected: "人工交付窗口未明确解除时保持权威，APS 写入不能覆盖它。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "PATCH delivery-window source=APS；test_qa_contract_authority_change_and_idempotency_boundaries"
+  - id: TC-007
+    intent: TI-007
+    preconditions: "订单已有旧权威窗口。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["写入不同的新权威窗口并按 changeId 汇总逐渠道记录。"]
+    expected: "权威窗口从旧值真实变为不同新值时，恰好产生一个客户通知触发。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "PATCH delivery-window；一个唯一 changeId 对应一组逐渠道结果"
+  - id: TC-008
+    intent: TI-008
+    preconditions: "同 TC-007。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["检查逐渠道内容快照。"]
+    expected: "每个交付窗口变更通知都包含原窗口与新窗口。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "通知 records[].content"
+  - id: TC-009
+    intent: TI-009
+    preconditions: "订单没有交付窗口。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["首次写入窗口并读取通知记录。"]
+    expected: "订单首次获得交付时间窗时不会产生窗口变更通知。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "test_qa_contract_authority_change_and_idempotency_boundaries 首次响应"
+  - id: TC-010
+    intent: TI-010
+    preconditions: "订单已有权威窗口。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["用不同文本精度写入规范化等值窗口。"]
+    expected: "写入值规范化后与当前权威窗口相同时不会产生窗口变更通知。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "startAt 秒精度与分钟精度等值；通知列表保持空"
+  - id: TC-011
+    intent: TI-011
+    preconditions: "同一 changeId 已成功处理。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["重复提交同一已接受变更。"]
+    expected: "同一次已接受的窗口变更被重复处理时不会产生第二个客户通知。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "重复 PATCH 后通知集合与首次完全相同"
+  - id: TC-012
+    intent: TI-012
+    preconditions: "确定性通知模拟接收真实窗口变更。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["检查模拟返回的全部逐渠道记录。"]
+    expected: "确定性通知模拟处理窗口变更后返回逐渠道记录，每条都包含渠道、发送时间和实际发送内容快照。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "notifications[].channel/sentAt/content"
+  - id: TC-013
+    intent: TI-013
+    preconditions: "订单窗口已真实变更。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["从订单详情重新读取逐渠道记录。"]
+    expected: "逐渠道发送记录按对应订单保存，且保留渠道、发送时间和实际发送内容快照。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "GET /api/orders/{orderNo} notifications[].orderId"
+  - id: TC-014
+    intent: TI-014
+    preconditions: "默认内部用户具备 viewAuditTrail；订单已有逐渠道记录。"
+    environment: "本地 API + Chromium，合成 seed。"
+    steps: ["打开订单详情并选择 Notification Records 标签。"]
+    expected: "具备 viewAuditTrail 权限的内部人员在订单详情中能看到该订单的逐渠道发送记录。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: true
+    parallel_safe: false
+    human_dependency: ""
+    binding: "role=tab,name=Notification Records; role=tabpanel；失败保留 Playwright trace/screenshot"
+  - id: TC-015
+    intent: TI-015
+    preconditions: "内部角色可访问该订单但没有 viewAuditTrail。"
+    environment: "本地 FastAPI TestClient，合成 seed。"
+    steps: ["以无审计权限角色读取订单详情。"]
+    expected: "不具备 viewAuditTrail 权限的内部人员无法读取订单通知记录。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "X-Demo-Role=SALES_CONSULTANT；notifications 为空且 viewAuditTrail=false"
+  - id: TC-016
+    intent: TI-016
+    preconditions: "订单已产生逐渠道通知记录。"
+    environment: "本地 FastAPI TestClient；通过 STORE.reset 模拟进程内存储重新初始化。"
+    steps: ["记录通知快照，重新初始化存储，再读取同一订单。"]
+    expected: "订单通知记录及其实际内容快照不可删除或改写，并按三年留存口径保留；后续模板变化不会改写历史快照。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: true
+    parallel_safe: false
+    human_dependency: ""
+    binding: "test_qa_contract_notification_history_survives_store_reinitialization"
+  - id: TC-017
+    intent: TI-017
+    preconditions: "具备代表目标环境的订单详情部署、500 并发会话负载工具与首屏观测。"
+    environment: "未提供；本地 demo 不能代表目标容量环境。"
+    steps: ["在 499 个并发在线会话持续施压时测量第 500 个会话订单详情首屏。"]
+    expected: "500 名内部用户同时在线时，订单详情首屏在 1 秒内完成渲染。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: true
+    parallel_safe: true
+    human_dependency: "需提供获批目标负载环境与性能 runner。"
+    binding: "blocked：change-scope 未批准 performance/tooling 动作，也无目标环境/首屏 trace 采集"
+  - id: TC-018
+    intent: TI-018
+    preconditions: "jaden 可访问既有工作时段可用性口径与监控窗口。"
+    environment: "运维监控环境。"
+    steps: ["按既有口径核对工作时段可用性。"]
+    expected: "系统在工作时段的可用性不低于 99.9%。"
+    criticality: high
+    data_sensitivity: masked
+    env_exclusive: false
+    parallel_safe: true
+    human_dependency: "jaden（运维）具名确认并提供观测区间/证据。"
+    binding: "manual；Contract verified_by=jaden，但尚无本轮实际确认记录"
+
+run_plan:
+  - execution_class: fast
+    cases: [TC-001, TC-002, TC-003, TC-005, TC-008, TC-012]
+    runner: "cd backend && uv run --extra dev pytest tests/test_orders_api.py -q -k 'test_qa_contract and not survives_store_reinitialization' --junitxml=../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml"
+    resource_profile: light
+    run_window: {when: "本次 QA 立即", not_before: null, deadline: null}
+    max_workers: 1
+    shards: 1
+    retry_policy: "不重试"
+    skippable: false
+  - execution_class: integration
+    cases: [TC-004, TC-006, TC-007, TC-009, TC-010, TC-011, TC-013]
+    runner: "与 fast 共用独立 QA API acceptance runner；按原始 JUnit 解释"
+    resource_profile: standard
+    run_window: {when: "本次 QA 立即", not_before: null, deadline: null}
+    max_workers: 1
+    shards: 1
+    retry_policy: "不重试"
+    skippable: false
+  - execution_class: browser
+    cases: [TC-004, TC-014]
+    runner: "cd frontend && npx playwright test tests/e2e/realism-checklist.spec.ts --grep 'QA Contract v1 acceptance' --project desktop-1440 --workers=1 --retries=0 --output=../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/browser"
+    resource_profile: standard
+    run_window: {when: "关键路径，本次 QA 立即", not_before: null, deadline: null}
+    max_workers: 1
+    shards: 1
+    retry_policy: "不重试；失败保留 trace/DOM/network/console"
+    skippable: false
+  - execution_class: release
+    cases: [TC-015, TC-016]
+    runner: "cd backend && uv run --extra dev pytest tests/test_orders_api.py -q -k 'test_qa_contract_notification_record_shape_linkage_and_authorization or test_qa_contract_notification_history_survives_store_reinitialization' --junitxml=../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-release.xml"
+    resource_profile: standard
+    run_window: {when: "本次 QA，Release Gate 前强制", not_before: null, deadline: null}
+    max_workers: 1
+    shards: 1
+    retry_policy: "不重试"
+    skippable: false
+  - execution_class: heavy
+    cases: [TC-017]
+    runner: "blocked：缺少获批目标负载环境、500 会话 runner 与首屏 trace 采集"
+    resource_profile: heavy
+    run_window: {when: "目标环境就绪后", not_before: null, deadline: "Release Gate 前"}
+    max_workers: 1
+    shards: 1
+    retry_policy: "不重试"
+    skippable: true
+  - execution_class: human
+    cases: [TC-018]
+    runner: "jaden 按既有工作时段可用性口径人工核验并回传具名结论"
+    resource_profile: light
+    run_window: {when: "QA/Release 评审", not_before: null, deadline: "Release Gate 前"}
+    max_workers: 1
+    shards: 1
+    retry_policy: "不适用"
+    skippable: true
+
+regression_set:
+  selection_basis: "变更触及共享订单模型、公共订单 API、订单详情 UI 与授权过滤；因此重跑全部后端测试、全部前端单元测试、生产构建及现有桌面浏览器回归。"
+  cases:
+    - "RG-API: backend 全量既有测试（排除新增 test_qa_contract*）"
+    - "RG-FE-UNIT: frontend npm test"
+    - "RG-FE-BUILD: frontend npm run build"
+    - "RG-BROWSER: realism-checklist 既有用例（排除 QA Contract v1 acceptance）"
+  results:
+    - case: RG-API
+      run_at: 2026-08-25T18:49:41Z
+      duration_sec: 58.069
+      status: pass
+      attribution: null
+      evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/regression-backend.xml"
+      follow_up: "无；103/103 passed。"
+    - case: RG-FE-UNIT
+      run_at: 2026-08-25T18:55:11Z
+      duration_sec: 13.571
+      status: pass
+      attribution: null
+      evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/regression-frontend-unit.xml"
+      follow_up: "首次因 node_modules 未物化而 blocked；npm ci 按 lockfile 准备环境后 25/25 passed，不判 flaky。"
+    - case: RG-FE-BUILD
+      run_at: 2026-08-25T18:55:35Z
+      duration_sec: 26.529
+      status: pass
+      attribution: null
+      evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/regression-frontend-build.log"
+      follow_up: "92 modules transformed；生成的 tsconfig.tsbuildinfo 已移出被测 worktree，未纳入交付。"
+    - case: RG-BROWSER
+      run_at: 2026-08-25T18:59:10Z
+      duration_sec: 126.546
+      status: pass
+      attribution: null
+      evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/regression-browser.xml"
+      follow_up: "desktop-1440 / 1 worker / 17 passed。"
+
+results:
+  - {case: TC-001, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-002, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-003, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-004, run_at: 2026-08-25T18:58:12Z, duration_sec: 31.413, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-browser-rerun2.xml", follow_up: "两次 binding 修正后通过；冻结预期未改，首两次失败归因 test。"}
+  - {case: TC-005, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-006, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-007, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-008, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-009, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-010, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-011, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "无"}
+  - {case: TC-012, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "仅证明确定性模拟，不外推真实供应商。"}
+  - {case: TC-013, run_at: 2026-08-25T18:49:41Z, duration_sec: 5.047, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-api.xml", follow_up: "仅证明当前进程内关联保存。"}
+  - {case: TC-014, run_at: 2026-08-25T18:58:12Z, duration_sec: 31.413, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-browser-rerun2.xml", follow_up: "实际 API 写入后由订单详情显示 EMAIL/SMS 内容快照。"}
+  - {case: TC-015, run_at: 2026-08-25T18:49:41Z, duration_sec: 4.050, status: pass, attribution: null, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-release.xml", follow_up: "无审计权限角色收到空通知集合。"}
+  - {case: TC-016, run_at: 2026-08-25T18:49:41Z, duration_sec: 4.050, status: fail, attribution: design, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/qa-release.xml", follow_up: "DEF-001；存储重新初始化后记录由 2 条变为 0。"}
+  - {case: TC-017, run_at: 2026-08-25T19:02:07Z, duration_sec: 0, status: blocked, attribution: environment, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-report.md#criteria-4.1", follow_up: "需目标负载环境、500 会话 runner 和首屏 trace；Release 前不得视为通过。"}
+  - {case: TC-018, run_at: 2026-08-25T19:02:07Z, duration_sec: 0, status: blocked, attribution: environment, evidence_ref: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-report.md#criteria-4.2", follow_up: "等待 jaden（运维）提供本轮观测区间与 99.9% 具名确认。"}

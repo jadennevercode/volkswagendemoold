@@ -37,3 +37,7 @@ Ruling: 订单一旦存在权威 delivery window，旧 `/delivery-date` 写端�
 | 时间 | 想做什么 | 为什么停 | 处置 |
 |---|---|---|---|
 | 2026-08-25T18:20:00Z | 运行前端生产构建 | `tsc -b` 自动生成的 `frontend/tsconfig.tsbuildinfo` 不在 write 白名单 | 删除未跟踪构建缓存；不扩大范围，后续构建后立即清理并复查 |
+
+## QA 缺陷
+
+- [ ] DEF-001 通知记录在存储重新初始化后由 2 条变为 0，无法证明 criterion 3.5 的三年不可变留存。归因：design；先批准持久存储设计/范围，再回 Build。 [Source: defects/DEF-001.md] [Source: qa-artifacts/qa-release.xml] _Criteria: 3.5_

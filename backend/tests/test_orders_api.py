@@ -420,6 +420,124 @@ def test_notification_records_are_withheld_without_view_audit_permission(client)
     assert body["notifications"] == []
 
 
+# --- independent QA acceptance checks (derived from approved Contract v1) ---
+
+
+def test_qa_contract_window_semantics_and_legacy_compatibility(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+
+    response = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**INITIAL_WINDOW, "changeId": "qa-window-initial"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["order"]["deliveryWindow"] == {
+        "startAt": "2026-09-20T09:00+08:00",
+        "endAt": "2026-09-20T11:00+08:00",
+        "storeTimezone": "Asia/Shanghai",
+    }
+    assert body["order"]["estimatedDeliveryDate"] == "2026-09-20"
+    assert body["notifications"] == []
+
+    historical = next(candidate for candidate in STORE.orders if candidate.delivery_window is None)
+    historical_body = client.get(f"/api/orders/{historical.order_no}").json()["order"]
+    assert historical_body["estimatedDeliveryDate"] is not None
+    assert historical_body["deliveryWindow"] is None
+
+
+def test_qa_contract_authority_change_and_idempotency_boundaries(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    initial = {**INITIAL_WINDOW, "changeId": "qa-authority-initial"}
+    changed = {**CHANGED_WINDOW, "changeId": "qa-authority-change"}
+
+    first = client.patch(f"/api/orders/{order.order_no}/delivery-window", json=initial)
+    assert first.status_code == 200
+    assert first.json()["notifications"] == []
+
+    noop = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**initial, "startAt": "2026-09-20T09:00+08:00", "changeId": "qa-noop"},
+    )
+    assert noop.status_code == 200
+    assert noop.json()["notifications"] == []
+
+    aps = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**changed, "source": "APS", "changeId": "qa-aps-rejected"},
+    )
+    assert aps.status_code == 422
+    unchanged = client.get(f"/api/orders/{order.order_no}").json()["order"]
+    assert unchanged["deliveryWindow"]["startAt"] == "2026-09-20T09:00+08:00"
+
+    accepted = client.patch(f"/api/orders/{order.order_no}/delivery-window", json=changed)
+    assert accepted.status_code == 200
+    records = accepted.json()["notifications"]
+    assert len(records) == 2
+    assert {record["changeId"] for record in records} == {"qa-authority-change"}
+    assert all("2026-09-20T09:00+08:00" in record["content"] for record in records)
+    assert all("2026-09-20T14:00+08:00" in record["content"] for record in records)
+
+    replay = client.patch(f"/api/orders/{order.order_no}/delivery-window", json=changed)
+    assert replay.status_code == 200
+    assert replay.json()["notifications"] == records
+
+
+def test_qa_contract_notification_record_shape_linkage_and_authorization(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    order.sales_consultant = "Wu Jiaming"
+
+    client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**INITIAL_WINDOW, "changeId": "qa-record-initial"},
+    )
+    visible = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**CHANGED_WINDOW, "changeId": "qa-record-change"},
+    ).json()["notifications"]
+
+    assert {record["channel"] for record in visible} == {"EMAIL", "SMS"}
+    assert all(record["orderId"] == order.order_id for record in visible)
+    assert all(record["sentAt"] and record["content"] for record in visible)
+    assert all(
+        int(record["retainedUntil"][:4]) == int(record["sentAt"][:4]) + 3
+        for record in visible
+    )
+
+    denied = client.get(
+        f"/api/orders/{order.order_no}", headers=headers_for(RoleCode.SALES_CONSULTANT)
+    ).json()
+    assert denied["permissions"]["viewAuditTrail"] is False
+    assert denied["notifications"] == []
+
+
+def test_qa_contract_notification_history_survives_store_reinitialization(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+
+    client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**INITIAL_WINDOW, "changeId": "qa-retention-initial"},
+    )
+    before = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**CHANGED_WINDOW, "changeId": "qa-retention-change"},
+    ).json()["notifications"]
+    assert before
+
+    STORE.reset()
+    after = client.get(f"/api/orders/{order.order_no}").json()["notifications"]
+    assert after == before
+
+
 # --- remarks and phone reveal -------------------------------------------------
 
 

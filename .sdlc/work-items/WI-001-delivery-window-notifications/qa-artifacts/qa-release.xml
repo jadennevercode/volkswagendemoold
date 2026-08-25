@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="4.050" timestamp="2026-08-25T11:49:41.667218-07:00" hostname="JadendeMacBook-Pro.local"><testcase classname="tests.test_orders_api" name="test_qa_contract_notification_record_shape_linkage_and_authorization" time="1.664" /><testcase classname="tests.test_orders_api" name="test_qa_contract_notification_history_survives_store_reinitialization" time="1.349"><failure message="AssertionError: assert [] == [{'recordId':...: 'SMS', ...}]&#10;  &#10;  Right contains 2 more items, first extra item: {'recordId': 'NOTIF-qa-retention-change-1', 'orderId': 'ORD-00073', 'changeId': 'qa-retention-change', 'channel': 'EMAIL', ...}&#10;  Use -v to get more diff">client = &lt;starlette.testclient.TestClient object at 0x10a0d08c0&gt;
+
+    def test_qa_contract_notification_history_survives_store_reinitialization(client):
+        order = _editable_order()
+        order.delivery_window = None
+        order.manual_override = False
+    
+        client.patch(
+            f"/api/orders/{order.order_no}/delivery-window",
+            json={**INITIAL_WINDOW, "changeId": "qa-retention-initial"},
+        )
+        before = client.patch(
+            f"/api/orders/{order.order_no}/delivery-window",
+            json={**CHANGED_WINDOW, "changeId": "qa-retention-change"},
+        ).json()["notifications"]
+        assert before
+    
+        STORE.reset()
+        after = client.get(f"/api/orders/{order.order_no}").json()["notifications"]
+&gt;       assert after == before
+E       AssertionError: assert [] == [{'recordId':...: 'SMS', ...}]
+E         
+E         Right contains 2 more items, first extra item: {'recordId': 'NOTIF-qa-retention-change-1', 'orderId': 'ORD-00073', 'changeId': 'qa-retention-change', 'channel': 'EMAIL', ...}
+E         Use -v to get more diff
+
+tests/test_orders_api.py:538: AssertionError</failure></testcase></testsuite></testsuites>

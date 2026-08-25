@@ -1,0 +1,10 @@
+^D
+> voms-frontend@1.0.0 build
+> tsc -b && vite build
+
+vite v5.4.21 building for production...
+[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G✓ 92 modules transformed.
+[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1G[2K[1Gdist/index.html                   0.52 kB │ gzip:  0.31 kB
+dist/assets/index-GlYMhJRn.css   32.03 kB │ gzip:  6.94 kB
+dist/assets/index-DGPYJvPz.js   271.04 kB │ gzip: 83.11 kB
+✓ built in 7.76s

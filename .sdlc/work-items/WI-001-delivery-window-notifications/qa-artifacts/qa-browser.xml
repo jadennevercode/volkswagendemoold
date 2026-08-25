@@ -1,0 +1,58 @@
+<testsuites id="" name="" tests="2" failures="1" skipped="0" errors="0" time="37.153159">
+<testsuite name="realism-checklist.spec.ts" timestamp="2026-08-25T18:56:09.088Z" hostname="desktop-1440" tests="2" failures="1" skipped="0" time="17.727" errors="0">
+<testcase name="QA Contract v1 acceptance › authorized order detail shows actual per-channel notification snapshots" classname="realism-checklist.spec.ts" time="8.189">
+</testcase>
+<testcase name="QA Contract v1 acceptance › historical date is shown without an invented time window" classname="realism-checklist.spec.ts" time="9.538">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|browser/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/test-failed-1.png]]
+
+[[ATTACHMENT|browser/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/error-context.md]]
+
+[[ATTACHMENT|browser/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/trace.zip]]
+]]>
+</system-out>
+<failure message="expect(locator).toContainText(expected) failed" type="expect.toContainText">
+<![CDATA[  [desktop-1440] › realism-checklist.spec.ts:320:3 › QA Contract v1 acceptance › historical date is shown without an invented time window 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('tabpanel')
+    Expected pattern: /date known, time pending/i
+    Received string:  "Delivery ScheduleChange WindowDelivery Window2026-09-20 14:00 – 2026-09-20 16:00Asia/Shanghai · explicit offsets retained in the API contractSourceManual overrideSet by a delivery advisor. APS cannot overwrite it until the manual window is explicitly released.Delivery StoreShanghai Pudong Delivery CenterShanghai · GMT+8The window is associated with Asia/Shanghai.Actual DeliveryNot yet deliveredVehicle & ProductionVINLSVAU2180S0551914Production StatusOff Production LineOff-Line Date2026-07-11LogisticsLogistics StatusArrived at StoreCurrent LocationShanghai Pudong Delivery CenterEstimated Arrival2026-07-31Registration & InsuranceLicence Plate CityShanghaiInsurancePurchasedPing AnTracking Nodes5 recordedOff Production Line2026-07-11 10:36 · Anting Assembly Plant · via VMSProduction Scheduled2026-07-11 15:42 · Anting Assembly Plant · via APSShipped2026-07-13 13:13 · Shanghai Pudong Delivery Center · via VMSArrived at Store2026-07-31 17:45 · Shanghai Pudong Delivery Center · via VMSPDI Completed2026-08-01 14:42 · Shanghai Pudong Delivery Center · via DMSA real change to an existing authoritative window produces one idempotent notification trigger. Review its per-channel content snapshot in Notification Records."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" with timeout 5000ms
+      - waiting for getByRole('tabpanel')
+        13 × locator resolved to <div tabindex="0" role="tabpanel" id="order-panel-delivery" aria-labelledby="order-tab-delivery" class="pt-4 focus-visible:outline-none">…</div>
+           - unexpected value "Delivery ScheduleChange WindowDelivery Window2026-09-20 14:00 – 2026-09-20 16:00Asia/Shanghai · explicit offsets retained in the API contractSourceManual overrideSet by a delivery advisor. APS cannot overwrite it until the manual window is explicitly released.Delivery StoreShanghai Pudong Delivery CenterShanghai · GMT+8The window is associated with Asia/Shanghai.Actual DeliveryNot yet deliveredVehicle & ProductionVINLSVAU2180S0551914Production StatusOff Production LineOff-Line Date2026-07-11LogisticsLogistics StatusArrived at StoreCurrent LocationShanghai Pudong Delivery CenterEstimated Arrival2026-07-31Registration & InsuranceLicence Plate CityShanghaiInsurancePurchasedPing AnTracking Nodes5 recordedOff Production Line2026-07-11 10:36 · Anting Assembly Plant · via VMSProduction Scheduled2026-07-11 15:42 · Anting Assembly Plant · via APSShipped2026-07-13 13:13 · Shanghai Pudong Delivery Center · via VMSArrived at Store2026-07-31 17:45 · Shanghai Pudong Delivery Center · via VMSPDI Completed2026-08-01 14:42 · Shanghai Pudong Delivery Center · via DMSA real change to an existing authoritative window produces one idempotent notification trigger. Review its per-channel content snapshot in Notification Records."
+
+
+      322 |     await page.getByRole('tab', { name: 'Delivery Information' }).click();
+      323 |     const panel = page.getByRole('tabpanel');
+    > 324 |     await expect(panel).toContainText(/date known, time pending/i);
+          |                         ^
+      325 |     await expect(panel).not.toContainText(/09:00\s*[–-]\s*17:00/);
+      326 |   });
+      327 | });
+        at /Users/jaden/enact_workspaces_voms-local/02aaa24b-029f-461b-90f1-5a227c1d30e8/2994aebbf90d/workdir/volkswagendemoold/frontend/tests/e2e/realism-checklist.spec.ts:324:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/browser/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/browser/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/browser/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/browser/realism-checklist-QA-Contr-e6e52-out-an-invented-time-window-desktop-1440/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+</testsuite>
+</testsuites>
