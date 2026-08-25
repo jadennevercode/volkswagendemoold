@@ -26,6 +26,7 @@
 - 2026-08-25：change-scope v2 获 jaden（开发/架构）具名批准，Build 从 Held 恢复到 Executing。
 - 2026-08-25：基线业务实现已满足 criteria 3.5/3.6，未修改三个业务文件；仅修订 `backend/tests/test_orders_api.py` 并生成全新的 v2 原始 artifacts。
 - 2026-08-25：jaden（开发）对 `fac06e3..4e52022` 给出 Build Review v2 PASS；新 Gate 校验通过，WI 进入 Verifying。
+- 2026-08-25：Release 预检 E7 治理补录：按标准动作词表追加既有 `contract_approved` 事件，沿用 Contract v2 Gate 中 jaden 的批准身份与 `2026-08-25T19:19:58Z` 批准时间；不构成重新审批或扩大授权，未改 Contract、Gate、产品代码、QA 结论或风险边界。
 
 ## 阻塞与决定
 
