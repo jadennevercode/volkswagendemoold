@@ -169,10 +169,10 @@ test.describe('§11.3 realism checklist', () => {
     await expect(page).toHaveURL(/page=4/);
   });
 
-  test('8 — all five detail tabs carry real content', async ({ page }) => {
+  test('8 — all six detail tabs carry real content', async ({ page }) => {
     await page.goto('/orders/SO-2026-000850');
 
-    const tabs = ['Basic Information', 'Vehicle Configuration', 'Payment Information', 'Delivery Information', 'Audit Trail'];
+    const tabs = ['Basic Information', 'Vehicle Configuration', 'Payment Information', 'Delivery Information', 'Notification Records', 'Audit Trail'];
     for (const name of tabs) {
       await page.getByRole('tab', { name }).click();
       const panel = page.getByRole('tabpanel');
@@ -232,46 +232,54 @@ test.describe('§11.3 realism checklist', () => {
   });
 });
 
-test.describe('V1.0 limitations must remain observable', () => {
-  test('changing the delivery date notifies nobody and says so', async ({ page }) => {
-    const notificationCalls: string[] = [];
-    page.on('request', (request) => {
-      // Match API traffic only — the dev server serves modules by filename, and
-      // NotificationBell.tsx would otherwise look like a notification call.
-      const url = request.url();
-      if (!url.includes('/api/')) return;
-      if (/notif|message|sms|push|email/i.test(url)) notificationCalls.push(url);
-    });
-
+test.describe('V1.1 delivery windows and notification records', () => {
+  test('window dialog requires explicit offsets, IANA zone and reason', async ({ page }) => {
     await page.goto('/orders/SO-2026-000850');
-    await page.getByRole('button', { name: /change delivery date/i }).click();
+    await page.getByRole('button', { name: /change delivery window/i }).click();
 
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText(/not notified automatically/i);
-
-    // Reason is mandatory — PRD §7.2 R4. The dialog gates on it at the review
-    // step, before the second confirmation.
     await dialog.getByRole('button', { name: /review change/i }).click();
+    await expect(dialog).toContainText(/explicit utc offset/i);
+    await expect(dialog).toContainText(/iana timezone/i);
     await expect(dialog).toContainText(/change reason is required/i);
     await expect(dialog.getByRole('button', { name: /confirm change/i })).toHaveCount(0);
-
-    expect(notificationCalls, 'V1.0 must not emit any notification').toHaveLength(0);
   });
 
-  test('the delivery date is rendered verbatim, with no timezone conversion', async ({ page }) => {
+  test('legacy date stays visible as date known and time pending', async ({ page }) => {
     await page.goto('/orders/SO-2026-000850');
     await page.getByRole('tab', { name: 'Delivery Information' }).click();
 
     const panel = page.getByRole('tabpanel');
-    // A bare ISO date, never a localised or time-bearing rendering.
     await expect(panel.getByText(/^\d{4}-\d{2}-\d{2}$/).first()).toBeVisible();
-    await expect(panel).not.toContainText(/\d{2}:\d{2}\s*(AM|PM)?\s*(GMT|UTC)[+-]/i);
+    await expect(panel).toContainText(/date known, time pending/i);
   });
 
-  test('there is no notification history anywhere on the order', async ({ page }) => {
+  test('notification tab renders immutable per-channel content snapshots', async ({ page }) => {
+    await page.route('**/api/orders/SO-2026-000850', async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      body.order.deliveryWindow = {
+        startAt: '2026-09-20T09:00+08:00',
+        endAt: '2026-09-20T11:00+08:00',
+        storeTimezone: 'Asia/Shanghai',
+      };
+      body.notifications = [{
+        recordId: 'NOTIF-e2e-1',
+        orderId: body.order.orderId,
+        changeId: 'e2e-change',
+        channel: 'EMAIL',
+        sentAt: '2026-08-25T18:00:00Z',
+        content: 'Order delivery window changed from morning to afternoon.',
+        retainedUntil: '2029-08-25T18:00:00Z',
+      }];
+      await route.fulfill({ response, json: body });
+    });
     await page.goto('/orders/SO-2026-000850');
-    // The absent tab is the exhibit — see KNOWN-LIMITATIONS L4.
-    await expect(page.getByRole('tab', { name: /notification/i })).toHaveCount(0);
+    await page.getByRole('tab', { name: /notification records/i }).click();
+    const panel = page.getByRole('tabpanel');
+    await expect(panel).toContainText('EMAIL');
+    await expect(panel).toContainText(/changed from morning to afternoon/i);
+    await expect(panel).toContainText(/retained for 3 years/i);
   });
 });
 

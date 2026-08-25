@@ -12,6 +12,20 @@ from tests.conftest import headers_for
 
 DEFAULT_ADVISOR = "Zhang Li"
 NEW_DATE = "2026-09-20"
+INITIAL_WINDOW = {
+    "startAt": "2026-09-20T09:00:00+08:00",
+    "endAt": "2026-09-20T11:00:00+08:00",
+    "storeTimezone": "Asia/Shanghai",
+    "source": "MANUAL",
+    "changeId": "window-initial",
+    "reason": "CUSTOMER_REQUEST",
+}
+CHANGED_WINDOW = {
+    **INITIAL_WINDOW,
+    "startAt": "2026-09-20T14:00:00+08:00",
+    "endAt": "2026-09-20T16:00:00+08:00",
+    "changeId": "window-change-1",
+}
 
 
 def _editable_order():
@@ -288,6 +302,122 @@ def test_change_delivery_date_is_refused_for_roles_without_the_permission(client
     )
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "PERMISSION_DENIED"
+
+
+# --- change delivery window --------------------------------------------------
+
+
+def test_first_window_assignment_keeps_date_compatibility_and_does_not_notify(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+
+    body = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window", json=INITIAL_WINDOW
+    ).json()
+
+    assert body["order"]["deliveryWindow"] == {
+        "startAt": "2026-09-20T09:00+08:00",
+        "endAt": "2026-09-20T11:00+08:00",
+        "storeTimezone": "Asia/Shanghai",
+    }
+    assert body["order"]["estimatedDeliveryDate"] == "2026-09-20"
+    assert body["order"]["manualOverride"] is True
+    assert body["notifications"] == []
+
+    legacy_write = client.patch(
+        f"/api/orders/{order.order_no}/delivery-date",
+        json={"newDate": "2026-09-21", "reason": "CUSTOMER_REQUEST"},
+    )
+    assert legacy_write.status_code == 422
+    assert "delivery-window endpoint" in legacy_write.json()["error"]["message"]
+
+
+def test_real_window_change_notifies_each_channel_once_with_old_and_new_snapshots(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    client.patch(f"/api/orders/{order.order_no}/delivery-window", json=INITIAL_WINDOW)
+
+    response = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window", json=CHANGED_WINDOW
+    )
+    assert response.status_code == 200
+    records = response.json()["notifications"]
+    assert {record["channel"] for record in records} == {"EMAIL", "SMS"}
+    assert {record["changeId"] for record in records} == {"window-change-1"}
+    assert all("2026-09-20T09:00" in record["content"] for record in records)
+    assert all("2026-09-20T14:00" in record["content"] for record in records)
+    assert all(
+        int(record["retainedUntil"][:4]) == int(record["sentAt"][:4]) + 3
+        for record in records
+    )
+
+    replay = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window", json=CHANGED_WINDOW
+    ).json()
+    assert len(replay["notifications"]) == 2
+
+
+def test_normalised_noop_does_not_notify(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    client.patch(f"/api/orders/{order.order_no}/delivery-window", json=INITIAL_WINDOW)
+
+    noop = {**INITIAL_WINDOW, "changeId": "window-noop", "startAt": "2026-09-20T09:00+08:00"}
+    body = client.patch(f"/api/orders/{order.order_no}/delivery-window", json=noop).json()
+    assert body["notifications"] == []
+
+
+def test_manual_window_rejects_aps_until_explicitly_released(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    client.patch(f"/api/orders/{order.order_no}/delivery-window", json=INITIAL_WINDOW)
+    aps = {**CHANGED_WINDOW, "source": "APS", "changeId": "aps-change"}
+
+    rejected = client.patch(f"/api/orders/{order.order_no}/delivery-window", json=aps)
+    assert rejected.status_code == 422
+    assert "explicitly released" in rejected.json()["error"]["message"]
+
+    accepted = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**aps, "releaseManualOverride": True},
+    ).json()
+    assert accepted["order"]["manualOverride"] is False
+    assert len(accepted["notifications"]) == 2
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"startAt": "2026-09-20T09:00:00", "changeId": "bad-offset"},
+        {"storeTimezone": "GMT+8", "changeId": "bad-zone"},
+        {"startAt": "2026-09-20T09:00:00+01:00", "changeId": "zone-mismatch"},
+        {"endAt": "2026-09-20T08:00:00+08:00", "changeId": "bad-order"},
+    ],
+)
+def test_delivery_window_requires_valid_offset_order_and_iana_zone(client, overrides):
+    order = _editable_order()
+    payload = {**INITIAL_WINDOW, **overrides}
+    response = client.patch(f"/api/orders/{order.order_no}/delivery-window", json=payload)
+    assert response.status_code == 422
+
+
+def test_notification_records_are_withheld_without_view_audit_permission(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    order.sales_consultant = "Wu Jiaming"
+    client.patch(f"/api/orders/{order.order_no}/delivery-window", json=INITIAL_WINDOW)
+    client.patch(f"/api/orders/{order.order_no}/delivery-window", json=CHANGED_WINDOW)
+
+    body = client.get(
+        f"/api/orders/{order.order_no}", headers=headers_for(RoleCode.SALES_CONSULTANT)
+    ).json()
+    assert body["permissions"]["viewAuditTrail"] is False
+    assert body["notifications"] == []
 
 
 # --- remarks and phone reveal -------------------------------------------------
