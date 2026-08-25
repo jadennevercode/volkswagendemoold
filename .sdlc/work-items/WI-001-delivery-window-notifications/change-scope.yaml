@@ -20,9 +20,9 @@ derived_from:
     - "兼容期内旧 estimated_delivery_date 的对外兼容语义，以及历史日期不伪造时段的规则。"
     - "基础设施、安全与密钥配置、CI 工作流及 config.yaml 的默认保护区。"
 
-# v2 触及共享 wire model；具名批准前保持为空，不构成生效范围。
-approved_by: ""
-approved_at: null
+# v2 触及共享 wire model；以下为 jaden 以开发/架构角色作出的具名批准。
+approved_by: "jaden"
+approved_at: 2026-08-25T19:44:10Z
 
 read:
   - ".sdlc/**"

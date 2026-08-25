@@ -1,0 +1,31 @@
+# Execution Ledger — WI-001
+
+## 上下文
+
+- Contract：approved v2，17 条 criteria，规范入口 `contract.yaml`。
+- Change Scope：approved v2，基线 `fac06e3e6f4b558cbbbdbeb8416d4a558618cf47`，4 个 backend 文件白名单。
+- 实施原则：先核验现有实现；若业务代码已满足 3.5/3.6，不为制造 diff 修改业务实现，只补契约对齐测试与独立可抽验输出。
+
+## 任务
+
+- [x] T01 固化 change-scope v2 与 Build 上下文。_Criteria: 3.5, 3.6_（commits: 待本轮治理提交）
+  - 技术要点：记录具名批准、模板指纹、精确基线与 4 文件边界。
+  - 来源：`contract.yaml#criteria-3.5-3.6`、`change-scope.yaml#v2`、批准评论 `01a03a73-9b4e-72cc-a3c2-82f4b01ba5a5`。
+- [ ] T02 核验不可变/append-only/`retainedUntil` 现有实现，替换已被 Amendment supersede 的跨重启 Build 测试。_Criteria: 3.5, 3.6_（commits: 待提交）
+  - 技术要点：不得修改 `store.py`；更新/删除请求须被拒绝且原快照不变；`retainedUntil` 不早于 `sentAt` 三周年。
+  - 来源：`contract.yaml#criteria-3.5-3.6`、`backend/app/domain/models.py`、`backend/app/repositories/notification_repo.py`、`backend/app/services/notification_service.py`、`backend/tests/test_orders_api.py`。
+- [ ] T03 对 approved Contract v2 的 17 条 criteria 执行 Build 全量自测并生成新的原始 artifacts。_Criteria: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_（commits: 待提交）
+  - 技术要点：后端全量、前端单元与受影响浏览器回归；每条命令保留本轮 output_ref；不把 Build 自测视为 QA。
+  - 来源：`contract.yaml#criteria`、`backend/tests/test_orders_api.py`、`frontend/tests/e2e/realism-checklist.spec.ts`。
+- [ ] T04 组装 Build Evidence v2 并请求独立 Build Review。_Criteria: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_（commits: 待提交）
+  - 技术要点：显式列出 17 条映射、风险、未执行项与新的原始证据；旧 v1 Gate/QA 只保留为历史。
+  - 来源：`contract.yaml#criteria`、`change-scope.yaml#v2`、本轮测试 artifacts。
+
+## 变更记录
+
+- 2026-08-25：change-scope v2 获 jaden（开发/架构）具名批准，Build 从 Held 恢复到 Executing。
+
+## 阻塞与决定
+
+- 无当前阻塞。
+- Contract v2 明确排除生产持久化/迁移、跨重启留存与幂等、权限调整、Kafka、供应商及真实外部集成。
