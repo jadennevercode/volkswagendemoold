@@ -1,0 +1,42 @@
+<testsuites id="" name="" tests="19" failures="0" skipped="0" errors="0" time="166.63140300000003">
+<testsuite name="realism-checklist.spec.ts" timestamp="2026-08-25T20:23:36.078Z" hostname="desktop-1440" tests="19" failures="0" skipped="0" time="148.655" errors="0">
+<testcase name="§11.3 realism checklist › 1 — twelve modules render, placeholders are greyed and inert" classname="realism-checklist.spec.ts" time="17.83">
+</testcase>
+<testcase name="§11.3 realism checklist › 1b — placeholder tooltip appears after the 400ms dwell, positioned on the item" classname="realism-checklist.spec.ts" time="5.469">
+</testcase>
+<testcase name="§11.3 realism checklist › 2 — placeholder top-level modules still expand their children" classname="realism-checklist.spec.ts" time="5.65">
+</testcase>
+<testcase name="§11.3 realism checklist › 3 — pending-work badges 12 / 8 / 5 are retained on inert items" classname="realism-checklist.spec.ts" time="5.143">
+</testcase>
+<testcase name="§11.3 realism checklist › 4 — store switcher, notification bell and user menu all open" classname="realism-checklist.spec.ts" time="6.691">
+</testcase>
+<testcase name="§11.3 realism checklist › 5 — breadcrumbs follow the route and include the order number" classname="realism-checklist.spec.ts" time="5.407">
+</testcase>
+<testcase name="§11.3 realism checklist › 6 — sidebar collapses to icon mode and keeps its badges" classname="realism-checklist.spec.ts" time="5.434">
+</testcase>
+<testcase name="§11.3 realism checklist › 7 — list paginates and the visible total is at least 60" classname="realism-checklist.spec.ts" time="5.315">
+</testcase>
+<testcase name="§11.3 realism checklist › 8 — all six detail tabs carry real content" classname="realism-checklist.spec.ts" time="6.456">
+</testcase>
+<testcase name="§11.3 realism checklist › 9 — no alert/confirm dialogs exist anywhere on the real path" classname="realism-checklist.spec.ts" time="7.881">
+</testcase>
+<testcase name="§11.3 realism checklist › 10 — the list shows a loading skeleton before rows arrive" classname="realism-checklist.spec.ts" time="5.106">
+</testcase>
+<testcase name="§11.3 realism checklist › 11 — customer phone is masked by default" classname="realism-checklist.spec.ts" time="10.717">
+</testcase>
+<testcase name="V1.1 delivery windows and notification records › window dialog requires explicit offsets, IANA zone and reason" classname="realism-checklist.spec.ts" time="14.776">
+</testcase>
+<testcase name="V1.1 delivery windows and notification records › legacy date stays visible as date known and time pending" classname="realism-checklist.spec.ts" time="13.95">
+</testcase>
+<testcase name="V1.1 delivery windows and notification records › notification tab renders immutable per-channel content snapshots" classname="realism-checklist.spec.ts" time="9.489">
+</testcase>
+<testcase name="QA Contract v1 acceptance › authorized order detail shows actual per-channel notification snapshots" classname="realism-checklist.spec.ts" time="5.532">
+</testcase>
+<testcase name="QA Contract v1 acceptance › historical date is shown without an invented time window" classname="realism-checklist.spec.ts" time="4.223">
+</testcase>
+<testcase name="permission scope is enforced, not merely hidden › switching to Regional Manager changes the visible order set" classname="realism-checklist.spec.ts" time="6.392">
+</testcase>
+<testcase name="layout integrity › the page body never scrolls horizontally" classname="realism-checklist.spec.ts" time="7.194">
+</testcase>
+</testsuite>
+</testsuites>

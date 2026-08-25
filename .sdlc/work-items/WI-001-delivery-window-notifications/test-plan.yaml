@@ -1,0 +1,429 @@
+# QA v2 Test Plan — expectations frozen from approved Contract v2 before reading
+# the v2 implementation or Build evidence. Binding and execution are populated later.
+
+work_item: WI-001
+based_on_contract_version: 2
+
+risk_based_selection:
+  risk_profile:
+    - "数据破坏：中；通知审计记录要求 append-only，更新或删除会破坏证据。"
+    - "资金：低；Contract 不涉及计费、支付或结算。"
+    - "权限：高；订单通知记录受 viewAuditTrail 授权边界约束。"
+    - "不可逆：高；已发送通知不可撤回，重复触发会造成不可逆外部影响。"
+    - "影响面：中；交付窗口 API、通知触发及内部订单详情共同受影响。"
+  covered:
+    - "正常：覆盖时间窗读取、真实变更、发送记录保存与授权展示。"
+    - "异常：覆盖无权限读取、审计记录更新/删除拒绝。"
+    - "边界：覆盖首次赋值、规范化 no-op、重复处理与三周年下限。"
+    - "兼容：覆盖旧 estimated_delivery_date 与新时间窗并存及历史时段未知。"
+    - "安全：覆盖 viewAuditTrail 的允许与拒绝分支。"
+  skipped:
+    - "性能：Contract v2 没有硬性性能 criterion；500 在线/<1s 明确为非阻断目标环境风险。"
+    - "恢复：生产跨重启持久化、留存执行和跨重启幂等明确排除；本轮只验证进程内语义。"
+    - "运维准备：>=99.9% 可用性仅为非阻断发布就绪风险，不是本 WI acceptance criterion。"
+
+intents_frozen_at: 2026-08-25T20:07:50Z
+
+test_intents:
+  - id: TI-V2-001
+    criterion: "1.1"
+    expected_behavior: "每个已确定的交付时间窗都提供 startAt 与 endAt，且两个时间值都带显式 UTC 偏移。"
+    strategy: schema
+    execution_class: fast
+    rationale: "字段完整性与偏移格式可在接口契约层直接证伪。"
+  - id: TI-V2-002
+    criterion: "1.2"
+    expected_behavior: "每个已确定的交付时间窗都关联一个门店 IANA 时区。"
+    strategy: schema
+    execution_class: fast
+    rationale: "时区关联是响应数据结构上的确定性约束。"
+  - id: TI-V2-003
+    criterion: "1.3"
+    expected_behavior: "客户侧查询已确定时间窗的订单时，VOMS API 返回 startAt、endAt 与门店 IANA 时区，足以展示某天几点到几点。"
+    strategy: api-contract
+    execution_class: fast
+    rationale: "客户 App 在范围外，API 契约是本仓库可观察的交付边界。"
+  - id: TI-V2-004
+    criterion: "1.4"
+    expected_behavior: "只有旧 estimated_delivery_date 且没有可信时段的历史订单显示日期已知、时段待定，并且不会出现伪造的固定时段。"
+    strategy: api-contract
+    execution_class: fast
+    rationale: "旧数据的兼容呈现与不得伪造时段可通过响应契约验证。"
+  - id: TI-V2-005
+    criterion: "1.5"
+    expected_behavior: "兼容期内，同一订单契约同时保留 estimated_delivery_date 与新交付时间窗能力。"
+    strategy: api-contract
+    execution_class: fast
+    rationale: "并存要求属于向后兼容的公共接口约束。"
+  - id: TI-V2-006
+    criterion: "2.1"
+    expected_behavior: "人工交付窗口未明确解除时保持权威，APS 输入不会覆盖该人工窗口。"
+    strategy: integration
+    execution_class: integration
+    rationale: "权威来源优先级涉及连续状态变化，需要验证组合行为。"
+  - id: TI-V2-007
+    criterion: "2.2"
+    expected_behavior: "权威源接受的窗口从旧值真实变为不同新值时，恰好产生一个客户通知触发。"
+    strategy: integration
+    execution_class: integration
+    rationale: "真实变化判定与单次触发跨越窗口状态和通知边界。"
+  - id: TI-V2-008
+    criterion: "2.3"
+    expected_behavior: "每个交付窗口变更通知触发都包含原窗口与新窗口。"
+    strategy: api-contract
+    execution_class: fast
+    rationale: "通知载荷的原窗与新窗是可直接校验的契约字段。"
+  - id: TI-V2-009
+    criterion: "2.4"
+    expected_behavior: "订单首次获得交付时间窗时，不产生交付窗口变更通知触发。"
+    strategy: integration
+    execution_class: integration
+    rationale: "首次赋值是通知状态机的关键否定分支。"
+  - id: TI-V2-010
+    criterion: "2.5"
+    expected_behavior: "写入值经规范化后与当前权威窗口相同时，不产生交付窗口变更通知触发。"
+    strategy: integration
+    execution_class: integration
+    rationale: "规范化后的相等边界必须连同触发副作用一起验证。"
+  - id: TI-V2-011
+    criterion: "2.6"
+    expected_behavior: "同一次已接受的窗口变更在当前进程内重复处理时，不产生第二个客户通知触发。"
+    strategy: integration
+    execution_class: integration
+    rationale: "重复处理只有通过第二次执行及副作用计数才能证伪；跨重启语义不在范围内。"
+  - id: TI-V2-012
+    criterion: "3.1"
+    expected_behavior: "确定性 Notification Service 模拟处理窗口变更后，返回逐渠道发送记录；每条都包含渠道、发送时间与实际发送内容快照。"
+    strategy: integration
+    execution_class: integration
+    rationale: "该行为跨越通知契约与确定性模拟边界。"
+  - id: TI-V2-013
+    criterion: "3.2"
+    expected_behavior: "VOMS 收到逐渠道发送记录后，将每条记录关联到对应订单，并保存渠道、发送时间与实际发送内容快照。"
+    strategy: integration
+    execution_class: integration
+    rationale: "记录关联与保存是跨服务结果到订单状态的组合语义。"
+  - id: TI-V2-014
+    criterion: "3.3"
+    expected_behavior: "具备 viewAuditTrail 权限的内部人员打开订单详情通知记录时，可以看到该订单的逐渠道发送记录。"
+    strategy: browser
+    execution_class: browser
+    rationale: "授权后的内部页面可见性需要在用户界面上验证。"
+  - id: TI-V2-015
+    criterion: "3.4"
+    expected_behavior: "不具备 viewAuditTrail 权限的内部人员读取订单通知记录时被拒绝，且不能取得记录内容。"
+    strategy: security
+    execution_class: fast
+    rationale: "权限否定分支必须直接验证拒绝与数据不泄露。"
+  - id: TI-V2-016
+    criterion: "3.5"
+    expected_behavior: "对已保存订单通知记录的更新或删除请求都被拒绝，原渠道、发送时间与实际发送内容快照保持不变。"
+    strategy: integration
+    execution_class: integration
+    rationale: "append-only 语义必须同时观察拒绝结果与已保存快照未改变；不外推跨重启持久化。"
+  - id: TI-V2-017
+    criterion: "3.6"
+    expected_behavior: "VOMS 保存的每条逐渠道发送记录，其 retainedUntil 不早于 sentAt 的三周年。"
+    strategy: unit
+    execution_class: fast
+    rationale: "三周年下限是可用确定性时间输入验证的边界规则，不证明生产留存执行。"
+
+unverifiable: []
+test_cases:
+  - id: TC-V2-001
+    intent: TI-V2-001
+    preconditions: "存在可编辑订单；使用合成时间窗。"
+    environment: "本地 FastAPI TestClient；每例重置确定性内存存储。"
+    steps: ["首次写入带偏移时间窗并读取订单详情。"]
+    expected: "每个已确定的交付时间窗都提供 startAt 与 endAt，且两个时间值都带显式 UTC 偏移。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "backend/tests/test_orders_api.py::test_qa_v2_window_contract_and_legacy_compatibility；解析 deliveryWindow.startAt/endAt 并断言 utcoffset 非空。"
+  - id: TC-V2-002
+    intent: TI-V2-002
+    preconditions: "同 TC-V2-001。"
+    environment: "同 TC-V2-001。"
+    steps: ["写入 Asia/Shanghai 时间窗并读取订单详情。"]
+    expected: "每个已确定的交付时间窗都关联一个门店 IANA 时区。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；断言 storeTimezone=Asia/Shanghai。"
+  - id: TC-V2-003
+    intent: TI-V2-003
+    preconditions: "同 TC-V2-001。"
+    environment: "同 TC-V2-001。"
+    steps: ["经 VOMS API 写入并读取已确定时间窗。"]
+    expected: "客户侧查询已确定时间窗的订单时，VOMS API 返回 startAt、endAt 与门店 IANA 时区，足以展示某天几点到几点。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；断言 deliveryWindow 恰含 startAt/endAt/storeTimezone。"
+  - id: TC-V2-004
+    intent: TI-V2-004
+    preconditions: "种子中存在只有 estimated_delivery_date、无可信时间窗的历史订单。"
+    environment: "同 TC-V2-001。"
+    steps: ["读取该历史订单详情。"]
+    expected: "只有旧 estimated_delivery_date 且没有可信时段的历史订单显示日期已知、时段待定，并且不会出现伪造的固定时段。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；断言 estimatedDeliveryDate 非空且 deliveryWindow 为 null。"
+  - id: TC-V2-005
+    intent: TI-V2-005
+    preconditions: "同 TC-V2-001。"
+    environment: "同 TC-V2-001。"
+    steps: ["写入新时间窗后读取订单详情。"]
+    expected: "兼容期内，同一订单契约同时保留 estimated_delivery_date 与新交付时间窗能力。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；同时断言 estimatedDeliveryDate 与 deliveryWindow。"
+  - id: TC-V2-006
+    intent: TI-V2-006
+    preconditions: "订单先获得人工时间窗，manual override 未解除。"
+    environment: "本地 FastAPI TestClient；每例重置确定性内存存储。"
+    steps: ["提交不同 APS 时间窗且不解除人工 override；再读订单。"]
+    expected: "人工交付窗口未明确解除时保持权威，APS 输入不会覆盖该人工窗口。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "backend/tests/test_orders_api.py::test_qa_v2_authority_change_and_idempotency_contract；断言 APS 422 且原 startAt 不变。"
+  - id: TC-V2-007
+    intent: TI-V2-007
+    preconditions: "订单已有权威旧窗口。"
+    environment: "同 TC-V2-006。"
+    steps: ["提交不同的新人工窗口；观察通知记录与 changeId。"]
+    expected: "权威源接受的窗口从旧值真实变为不同新值时，恰好产生一个客户通知触发。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；一个 changeId 仅产生一组 EMAIL/SMS 渠道记录。"
+  - id: TC-V2-008
+    intent: TI-V2-008
+    preconditions: "同 TC-V2-007。"
+    environment: "同 TC-V2-006。"
+    steps: ["读取真实变更产生的每条通知内容快照。"]
+    expected: "每个交付窗口变更通知触发都包含原窗口与新窗口。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；逐条断言 content 同时包含旧 startAt 与新 startAt。"
+  - id: TC-V2-009
+    intent: TI-V2-009
+    preconditions: "订单没有交付时间窗。"
+    environment: "同 TC-V2-006。"
+    steps: ["首次写入交付时间窗。"]
+    expected: "订单首次获得交付时间窗时，不产生交付窗口变更通知触发。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；断言首次响应 notifications 为空。"
+  - id: TC-V2-010
+    intent: TI-V2-010
+    preconditions: "订单已有权威时间窗。"
+    environment: "同 TC-V2-006。"
+    steps: ["提交语义相同但格式规范化不同的 startAt。"]
+    expected: "写入值经规范化后与当前权威窗口相同时，不产生交付窗口变更通知触发。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；断言规范化 no-op 响应 notifications 为空。"
+  - id: TC-V2-011
+    intent: TI-V2-011
+    preconditions: "同一 changeId 的真实窗口变更已经被接受。"
+    environment: "同 TC-V2-006。"
+    steps: ["在当前进程内重放完全相同的已接受变更。"]
+    expected: "同一次已接受的窗口变更在当前进程内重复处理时，不产生第二个客户通知触发。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；重放后通知集合不变且存储仍只有两条渠道记录。"
+  - id: TC-V2-012
+    intent: TI-V2-012
+    preconditions: "订单已有旧窗口，确定性通知模拟处理一次真实变更。"
+    environment: "本地 FastAPI TestClient；每例重置确定性内存存储。"
+    steps: ["读取变更响应中的逐渠道记录。"]
+    expected: "确定性 Notification Service 模拟处理窗口变更后，返回逐渠道发送记录；每条都包含渠道、发送时间与实际发送内容快照。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "backend/tests/test_orders_api.py::test_qa_v2_notification_records_are_linked_and_visible_to_authorized_users；断言 EMAIL/SMS 与 sentAt/content。"
+  - id: TC-V2-013
+    intent: TI-V2-013
+    preconditions: "同 TC-V2-012。"
+    environment: "同 TC-V2-012。"
+    steps: ["读取授权订单详情并比对变更响应记录。"]
+    expected: "VOMS 收到逐渠道发送记录后，将每条记录关联到对应订单，并保存渠道、发送时间与实际发送内容快照。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "同一独立 QA 用例；断言 orderId 关联并且订单详情 records 与变更响应一致。"
+  - id: TC-V2-014
+    intent: TI-V2-014
+    preconditions: "本地 FastAPI 与 Vite 服务就绪；默认内部角色具备 viewAuditTrail。"
+    environment: "Playwright Chromium desktop-1440；合成 demo 数据；串行独占服务端口。"
+    steps: ["通过 API 形成真实窗口变更记录。", "打开订单详情并选择 Notification Records 标签。"]
+    expected: "具备 viewAuditTrail 权限的内部人员打开订单详情通知记录时，可以看到该订单的逐渠道发送记录。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: true
+    parallel_safe: false
+    human_dependency: ""
+    binding: ".sdlc/work-items/WI-001-delivery-window-notifications/qa-tests-v2/qa-v2.spec.cjs；语义 locator role=tab/name=Notification Records、role=tabpanel，并断言 EMAIL/SMS 与实际内容快照。"
+  - id: TC-V2-015
+    intent: TI-V2-015
+    preconditions: "订单已保存通知记录；调用角色不具备 viewAuditTrail。"
+    environment: "本地 FastAPI TestClient；每例重置确定性内存存储。"
+    steps: ["以 SALES_CONSULTANT 读取该订单详情。"]
+    expected: "不具备 viewAuditTrail 权限的内部人员读取订单通知记录时被拒绝，且不能取得记录内容。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "backend/tests/test_orders_api.py::test_qa_v2_notification_records_are_withheld_without_permission；断言 permission=false 且 notifications 为空。"
+  - id: TC-V2-016
+    intent: TI-V2-016
+    preconditions: "订单已保存逐渠道通知记录。"
+    environment: "本地 FastAPI TestClient；每例重置确定性内存存储。"
+    steps: ["分别请求更新与删除记录。", "再次读取记录并尝试直接改变冻结快照。"]
+    expected: "对已保存订单通知记录的更新或删除请求都被拒绝，原渠道、发送时间与实际发送内容快照保持不变。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "backend/tests/test_orders_api.py::test_qa_v2_notification_records_reject_changes_and_preserve_snapshots；断言 404/405、前后相等及 frozen 模型拒绝赋值。"
+  - id: TC-V2-017
+    intent: TI-V2-017
+    preconditions: "订单发生真实窗口变更并保存逐渠道记录。"
+    environment: "本地 FastAPI TestClient；确定性时钟。"
+    steps: ["解析每条 sentAt 与 retainedUntil；计算日历三周年。"]
+    expected: "VOMS 保存的每条逐渠道发送记录，其 retainedUntil 不早于 sentAt 的三周年。"
+    criticality: high
+    data_sensitivity: synthetic
+    env_exclusive: false
+    parallel_safe: false
+    human_dependency: ""
+    binding: "backend/tests/test_orders_api.py::test_qa_v2_notification_retention_is_not_before_the_three_year_anniversary；逐条比较 retainedUntil >= anniversary。"
+
+run_plan:
+  - execution_class: fast
+    cases: [TC-V2-001, TC-V2-002, TC-V2-003, TC-V2-004, TC-V2-005, TC-V2-015, TC-V2-017]
+    runner: "cd backend && uv run --extra dev pytest tests/test_orders_api.py -k 'qa_v2_window_contract or qa_v2_notification_records_are_withheld or qa_v2_notification_retention' --junitxml=../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts-v2/qa-fast.xml"
+    resource_profile: light
+    run_window: {when: "绑定后立即", not_before: null, deadline: null}
+    max_workers: 1
+    shards: 1
+    retry_policy: "不重试"
+    skippable: false
+  - execution_class: integration
+    cases: [TC-V2-006, TC-V2-007, TC-V2-008, TC-V2-009, TC-V2-010, TC-V2-011, TC-V2-012, TC-V2-013, TC-V2-016]
+    runner: "cd backend && uv run --extra dev pytest tests/test_orders_api.py -k 'qa_v2_authority_change or qa_v2_notification_records_are_linked or qa_v2_notification_records_reject' --junitxml=../.sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts-v2/qa-integration.xml"
+    resource_profile: standard
+    run_window: {when: "受影响组件绑定后", not_before: null, deadline: null}
+    max_workers: 1
+    shards: 1
+    retry_policy: "至多 1 次；若重试通过标 flaky"
+    skippable: false
+  - execution_class: browser
+    cases: [TC-V2-014]
+    runner: "cd frontend && npx playwright test --config ../.sdlc/work-items/WI-001-delivery-window-notifications/qa-tests-v2/playwright.config.cjs"
+    resource_profile: standard
+    run_window: {when: "关键路径绑定后", not_before: null, deadline: null}
+    max_workers: 1
+    shards: 1
+    retry_policy: "至多 1 次；保留两次 trace；重试通过标 flaky"
+    skippable: false
+
+regression_set:
+  selection_basis: "相对 origin/main 的交付实现触及共享订单模型、公共 API、权限响应与订单详情 UI；用户要求 Contract v2 独立全量复验。因此重跑后端全量、前端单元、生产构建与 desktop-1440 全量浏览器，Build 自测结果不复用。"
+  cases:
+    - "RG-V2-BACKEND：backend 全量 pytest"
+    - "RG-V2-FRONTEND-UNIT：frontend 全量 Vitest"
+    - "RG-V2-FRONTEND-BUILD：frontend TypeScript + Vite production build"
+    - "RG-V2-BROWSER：frontend 功能性 Playwright desktop-1440"
+    - "RG-V2-SCREENSHOTS：frontend 截图辅助 Playwright desktop-1440"
+  results:
+    - case: RG-V2-BACKEND
+      run_at: 2026-08-25T20:14:39Z
+      duration_sec: 115.393
+      status: pass
+      attribution: null
+      evidence_ref: "qa-artifacts-v2/regression-backend.xml"
+      follow_up: "113 passed，0 failed"
+    - case: RG-V2-FRONTEND-UNIT
+      run_at: 2026-08-25T20:15:08Z
+      duration_sec: 40.997
+      status: pass
+      attribution: null
+      evidence_ref: "qa-artifacts-v2/regression-frontend-unit.xml"
+      follow_up: "25 passed，0 failed"
+    - case: RG-V2-FRONTEND-BUILD
+      run_at: 2026-08-25T20:28:00Z
+      duration_sec: 61.8
+      status: pass
+      attribution: null
+      evidence_ref: "qa-artifacts-v2/regression-frontend-build.json"
+      follow_up: "TypeScript + Vite production build 成功；生成的 tsbuildinfo 已清理"
+    - case: RG-V2-BROWSER
+      run_at: 2026-08-25T20:23:36Z
+      duration_sec: 166.631
+      status: flaky
+      attribution: test
+      evidence_ref: "qa-artifacts-v2/regression-browser-first-summary.json；qa-artifacts-v2/regression-browser-first/；qa-artifacts-v2/regression-browser-rerun.xml"
+      follow_up: "默认 fullyParallel 首跑因共享内存服务的并行状态污染/资源竞争出现 13 个功能错误；唯一允许的串行重跑 19/19 通过。按规则记 flaky，不改判 pass。"
+    - case: RG-V2-SCREENSHOTS
+      run_at: 2026-08-25T20:29:04Z
+      duration_sec: 73.925
+      status: fail
+      attribution: test
+      evidence_ref: "qa-artifacts-v2/regression-screenshots-rerun.xml；qa-artifacts-v2/regression-screenshots-rerun/"
+      follow_up: "4 passed / 1 failed；截图辅助用例仍查找已被功能改名 supersede 的 'Change Delivery Date'，实际语义按钮为 'Change Delivery Window'。该测试文件不在 QA 写白名单，需范围批准后维护；不是 Contract v2 产品缺陷。"
+
+results:
+  - {case: TC-V2-001, run_at: 2026-08-25T20:14:39Z, duration_sec: 3.119, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-fast.xml", follow_up: "无"}
+  - {case: TC-V2-002, run_at: 2026-08-25T20:14:39Z, duration_sec: 3.119, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-fast.xml", follow_up: "无"}
+  - {case: TC-V2-003, run_at: 2026-08-25T20:14:39Z, duration_sec: 3.119, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-fast.xml", follow_up: "无"}
+  - {case: TC-V2-004, run_at: 2026-08-25T20:14:39Z, duration_sec: 3.119, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-fast.xml", follow_up: "无"}
+  - {case: TC-V2-005, run_at: 2026-08-25T20:14:39Z, duration_sec: 3.119, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-fast.xml", follow_up: "无"}
+  - {case: TC-V2-006, run_at: 2026-08-25T20:14:39Z, duration_sec: 5.313, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-integration.xml", follow_up: "无"}
+  - {case: TC-V2-007, run_at: 2026-08-25T20:14:39Z, duration_sec: 5.313, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-integration.xml", follow_up: "无"}
+  - {case: TC-V2-008, run_at: 2026-08-25T20:14:39Z, duration_sec: 5.313, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-integration.xml", follow_up: "无"}
+  - {case: TC-V2-009, run_at: 2026-08-25T20:14:39Z, duration_sec: 5.313, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-integration.xml", follow_up: "无"}
+  - {case: TC-V2-010, run_at: 2026-08-25T20:14:39Z, duration_sec: 5.313, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-integration.xml", follow_up: "无"}
+  - {case: TC-V2-011, run_at: 2026-08-25T20:14:39Z, duration_sec: 5.313, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-integration.xml", follow_up: "无"}
+  - {case: TC-V2-012, run_at: 2026-08-25T20:14:39Z, duration_sec: 6.976, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-integration.xml", follow_up: "无"}
+  - {case: TC-V2-013, run_at: 2026-08-25T20:14:39Z, duration_sec: 6.976, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-integration.xml", follow_up: "无"}
+  - {case: TC-V2-014, run_at: 2026-08-25T20:16:41Z, duration_sec: 7.539, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-browser.xml", follow_up: "无"}
+  - {case: TC-V2-015, run_at: 2026-08-25T20:14:39Z, duration_sec: 7.350, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-fast.xml", follow_up: "无"}
+  - {case: TC-V2-016, run_at: 2026-08-25T20:14:39Z, duration_sec: 2.866, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-integration.xml", follow_up: "无"}
+  - {case: TC-V2-017, run_at: 2026-08-25T20:14:39Z, duration_sec: 2.947, status: pass, attribution: null, evidence_ref: "qa-artifacts-v2/qa-fast.xml", follow_up: "无"}

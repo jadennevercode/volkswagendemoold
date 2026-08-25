@@ -561,6 +561,161 @@ def test_qa_contract_notification_record_shape_linkage_and_authorization(client)
     assert denied["notifications"] == []
 
 
+# --- independent QA acceptance checks (derived from approved Contract v2) ---
+
+
+def test_qa_v2_window_contract_and_legacy_compatibility(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+
+    response = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**INITIAL_WINDOW, "changeId": "qa-v2-window-initial"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    window = body["order"]["deliveryWindow"]
+    assert set(window) == {"startAt", "endAt", "storeTimezone"}
+    assert datetime.fromisoformat(window["startAt"]).utcoffset() is not None
+    assert datetime.fromisoformat(window["endAt"]).utcoffset() is not None
+    assert window["storeTimezone"] == "Asia/Shanghai"
+    assert body["order"]["estimatedDeliveryDate"] == "2026-09-20"
+    assert body["notifications"] == []
+
+    historical = next(candidate for candidate in STORE.orders if candidate.delivery_window is None)
+    historical_body = client.get(f"/api/orders/{historical.order_no}").json()["order"]
+    assert historical_body["estimatedDeliveryDate"] is not None
+    assert historical_body["deliveryWindow"] is None
+
+
+def test_qa_v2_authority_change_and_idempotency_contract(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    initial = {**INITIAL_WINDOW, "changeId": "qa-v2-authority-initial"}
+    changed = {**CHANGED_WINDOW, "changeId": "qa-v2-authority-change"}
+
+    first = client.patch(f"/api/orders/{order.order_no}/delivery-window", json=initial)
+    assert first.status_code == 200
+    assert first.json()["notifications"] == []
+
+    rejected_aps = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**changed, "source": "APS", "changeId": "qa-v2-aps-rejected"},
+    )
+    assert rejected_aps.status_code == 422
+    after_rejection = client.get(f"/api/orders/{order.order_no}").json()["order"]
+    assert after_rejection["deliveryWindow"]["startAt"] == "2026-09-20T09:00+08:00"
+
+    normalised_noop = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={
+            **initial,
+            "startAt": "2026-09-20T09:00+08:00",
+            "changeId": "qa-v2-normalised-noop",
+        },
+    )
+    assert normalised_noop.status_code == 200
+    assert normalised_noop.json()["notifications"] == []
+
+    accepted = client.patch(f"/api/orders/{order.order_no}/delivery-window", json=changed)
+    assert accepted.status_code == 200
+    records = accepted.json()["notifications"]
+    assert len(records) == 2
+    assert {record["changeId"] for record in records} == {"qa-v2-authority-change"}
+    assert all("2026-09-20T09:00+08:00" in record["content"] for record in records)
+    assert all("2026-09-20T14:00+08:00" in record["content"] for record in records)
+
+    replay = client.patch(f"/api/orders/{order.order_no}/delivery-window", json=changed)
+    assert replay.status_code == 200
+    assert replay.json()["notifications"] == records
+    assert len(STORE.notifications(order.order_id)) == 2
+
+
+def _qa_v2_create_notification_records(client, prefix):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    order.sales_consultant = "Wu Jiaming"
+    client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**INITIAL_WINDOW, "changeId": f"{prefix}-initial"},
+    )
+    records = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**CHANGED_WINDOW, "changeId": f"{prefix}-change"},
+    ).json()["notifications"]
+    return order, records
+
+
+def test_qa_v2_notification_records_are_linked_and_visible_to_authorized_users(client):
+    order, records = _qa_v2_create_notification_records(client, "qa-v2-linked")
+    assert {record["channel"] for record in records} == {"EMAIL", "SMS"}
+    assert all(record["orderId"] == order.order_id for record in records)
+    assert all(record["sentAt"] and record["content"] for record in records)
+
+    authorized = client.get(f"/api/orders/{order.order_no}").json()
+    assert authorized["permissions"]["viewAuditTrail"] is True
+    assert authorized["notifications"] == records
+
+
+def test_qa_v2_notification_records_are_withheld_without_permission(client):
+    order, _ = _qa_v2_create_notification_records(client, "qa-v2-denied")
+    denied = client.get(
+        f"/api/orders/{order.order_no}", headers=headers_for(RoleCode.SALES_CONSULTANT)
+    ).json()
+    assert denied["permissions"]["viewAuditTrail"] is False
+    assert denied["notifications"] == []
+
+
+def test_qa_v2_notification_records_reject_changes_and_preserve_snapshots(client):
+    order, records = _qa_v2_create_notification_records(client, "qa-v2-append-only")
+    record = records[0]
+    mutation_path = f"/api/orders/{order.order_no}/notifications/{record['recordId']}"
+    update = client.patch(
+        mutation_path,
+        json={"channel": "PUSH", "sentAt": "2099-01-01T00:00:00Z", "content": "changed"},
+    )
+    deletion = client.delete(mutation_path)
+    assert update.status_code in {404, 405}
+    assert deletion.status_code in {404, 405}
+    assert client.get(f"/api/orders/{order.order_no}").json()["notifications"] == records
+
+    saved = STORE.notifications(order.order_id)[0]
+    original_snapshot = (saved.channel, saved.sent_at, saved.content)
+    with pytest.raises(ValidationError, match="frozen"):
+        saved.content = "changed"
+    assert (saved.channel, saved.sent_at, saved.content) == original_snapshot
+
+
+def test_qa_v2_notification_retention_is_not_before_the_three_year_anniversary(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**INITIAL_WINDOW, "changeId": "qa-v2-retention-initial"},
+    )
+    records = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window",
+        json={**CHANGED_WINDOW, "changeId": "qa-v2-retention-change"},
+    ).json()["notifications"]
+
+    assert records
+    for record in records:
+        sent_at = datetime.fromisoformat(record["sentAt"].replace("Z", "+00:00"))
+        retained_until = datetime.fromisoformat(
+            record["retainedUntil"].replace("Z", "+00:00")
+        )
+        try:
+            anniversary = sent_at.replace(year=sent_at.year + 3)
+        except ValueError:
+            anniversary = sent_at.replace(year=sent_at.year + 3, day=28)
+        assert retained_until >= anniversary
+
+
 # --- remarks and phone reveal -------------------------------------------------
 
 

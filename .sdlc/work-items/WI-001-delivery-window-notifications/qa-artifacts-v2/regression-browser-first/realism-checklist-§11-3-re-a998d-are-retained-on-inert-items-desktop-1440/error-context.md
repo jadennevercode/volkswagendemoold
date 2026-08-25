@@ -1,0 +1,681 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: realism-checklist.spec.ts >> §11.3 realism checklist >> 3 — pending-work badges 12 / 8 / 5 are retained on inert items
+- Location: tests/e2e/realism-checklist.spec.ts:97:3
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - button "Collapse sidebar" [ref=e6] [cursor=pointer]
+        - link "VOMS — Vehicle Order Management" [ref=e9] [cursor=pointer]:
+          - /url: /orders
+          - generic [ref=e10]: VOMS
+          - generic [ref=e12]: Vehicle Order Management
+      - search [ref=e14]:
+        - generic [ref=e15]: Search orders
+        - generic [ref=e16]:
+          - textbox "Search orders" [ref=e19]:
+            - /placeholder: Search order no. / customer name / VIN
+          - generic [ref=e20]: /
+        - paragraph [ref=e21]: Global search is not connected in this demo environment. Use Order Management to query orders.
+      - generic [ref=e22]:
+        - button "Shanghai Pudong Delivery Center" [ref=e24] [cursor=pointer]
+        - button "Notifications, 3 unread" [ref=e30] [cursor=pointer]:
+          - generic [ref=e33]: "3"
+        - generic "Help" [ref=e35]
+        - button "Zhang Li Delivery Advisor" [ref=e40] [cursor=pointer]:
+          - generic [ref=e41]: ZL
+          - generic [ref=e42]:
+            - generic [ref=e43]: Zhang Li
+            - generic [ref=e44]: Delivery Advisor
+    - complementary [ref=e47]:
+      - navigation "Main navigation" [ref=e48]:
+        - list [ref=e49]:
+          - listitem [ref=e50]:
+            - link "Workbench" [ref=e51] [cursor=pointer]:
+              - /url: /workbench
+          - listitem [ref=e55]:
+            - button "Leads & Opportunities" [ref=e56] [cursor=pointer]
+          - listitem [ref=e62]:
+            - button "Sales Orders" [expanded] [ref=e63] [cursor=pointer]
+            - list [ref=e69]:
+              - listitem [ref=e70]:
+                - link "Order Management" [ref=e71] [cursor=pointer]:
+                  - /url: /orders
+              - listitem [ref=e74]:
+                - generic [ref=e76]:
+                  - generic [ref=e77]: Order Approval
+                  - generic [ref=e78]: "12"
+              - listitem [ref=e79]:
+                - generic [ref=e80]: Changes & Refunds
+              - listitem [ref=e83]:
+                - generic [ref=e84]: Order Templates
+          - listitem [ref=e87]:
+            - button "Customer Management" [ref=e88] [cursor=pointer]
+          - listitem [ref=e94]:
+            - button "Vehicles & Inventory" [ref=e95] [cursor=pointer]
+          - listitem [ref=e101]:
+            - button "Delivery Management" [expanded] [ref=e102] [cursor=pointer]
+            - list [ref=e108]:
+              - listitem [ref=e109]:
+                - generic [ref=e110]: Delivery Scheduling
+              - listitem [ref=e113]:
+                - generic [ref=e115]:
+                  - generic [ref=e116]: Delivery Tasks
+                  - generic [ref=e117]: "8"
+              - listitem [ref=e118]:
+                - generic [ref=e119]: PDI Inspection
+              - listitem [ref=e122]:
+                - generic [ref=e123]: Delivery Confirmation
+              - listitem [ref=e126]:
+                - generic [ref=e127]: Registration & Insurance
+          - listitem [ref=e130]:
+            - button "Finance & Payments" [ref=e131] [cursor=pointer]
+          - listitem [ref=e137]:
+            - button "After-Sales & Service" [expanded] [active] [ref=e138] [cursor=pointer]
+            - list [ref=e144]:
+              - listitem [ref=e145]:
+                - generic [ref=e147]:
+                  - generic [ref=e148]: Service Tickets
+                  - generic [ref=e149]: "5"
+              - listitem [ref=e150]:
+                - generic [ref=e151]: Maintenance Booking
+              - listitem [ref=e154]:
+                - generic [ref=e155]: Warranty & Claims
+              - listitem [ref=e158]:
+                - generic [ref=e159]: Roadside Assistance
+          - listitem [ref=e162]:
+            - button "Marketing & Campaigns" [ref=e163] [cursor=pointer]
+          - listitem [ref=e169]:
+            - button "Notification Center" [ref=e170] [cursor=pointer]
+          - listitem [ref=e176]:
+            - button "Reports & Analytics" [ref=e177] [cursor=pointer]
+          - listitem [ref=e183]:
+            - button "System Management" [ref=e184] [cursor=pointer]
+    - generic [ref=e190]:
+      - navigation "Breadcrumb" [ref=e192]:
+        - list [ref=e193]:
+          - listitem [ref=e194]:
+            - link "Home" [ref=e195] [cursor=pointer]:
+              - /url: /workbench
+          - listitem [ref=e196]:
+            - generic [ref=e199]: Sales Orders
+          - listitem [ref=e200]:
+            - generic [ref=e203]: Order Management
+      - main [ref=e204]:
+        - generic [ref=e205]:
+          - generic [ref=e207]:
+            - heading "Order Management" [level=1] [ref=e208]
+            - paragraph [ref=e209]: 72 orders · own orders · 43 pending delivery · 5 overdue
+          - form "Order search" [ref=e210]:
+            - generic [ref=e211]:
+              - generic [ref=e212]:
+                - generic [ref=e213]: Order No.
+                - textbox "Order No." [ref=e214]:
+                  - /placeholder: SO-2026-000123
+                - paragraph [ref=e215]: Partial match supported
+              - generic [ref=e216]:
+                - generic [ref=e217]: Customer Name
+                - textbox "Customer Name" [ref=e218]:
+                  - /placeholder: Name
+              - generic [ref=e219]:
+                - generic [ref=e220]: Customer Phone
+                - textbox "Customer Phone" [ref=e221]:
+                  - /placeholder: "6721"
+                - paragraph [ref=e222]: Last 4 digits are enough
+              - generic [ref=e223]:
+                - generic [ref=e224]: Order Status
+                - button "Order status" [ref=e226] [cursor=pointer]:
+                  - generic [ref=e227]: Any status
+            - generic [ref=e230]:
+              - button "More filters" [ref=e231] [cursor=pointer]
+              - generic [ref=e234]:
+                - generic [ref=e236]:
+                  - button "Export" [disabled]
+                - button "Reset" [disabled]
+                - button "Search" [ref=e237] [cursor=pointer]
+          - generic [ref=e240]:
+            - tablist "Saved order views" [ref=e242]:
+              - tab "All (72)" [selected] [ref=e243] [cursor=pointer]:
+                - text: All
+                - generic [ref=e244]: (72)
+              - tab "Pending Delivery (43)" [ref=e245] [cursor=pointer]:
+                - text: Pending Delivery
+                - generic [ref=e246]: (43)
+              - tab "Delivering This Week (10)" [ref=e247] [cursor=pointer]:
+                - text: Delivering This Week
+                - generic [ref=e248]: (10)
+              - tab "Overdue (5)" [ref=e249] [cursor=pointer]:
+                - text: Overdue
+                - generic [ref=e250]: (5)
+              - tab "Mine (72)" [ref=e251] [cursor=pointer]:
+                - text: Mine
+                - generic [ref=e252]: (72)
+            - tabpanel "All (72)" [ref=e253]:
+              - table [ref=e255]:
+                - rowgroup [ref=e266]:
+                  - row [ref=e267]:
+                    - columnheader "Order No." [ref=e268]
+                    - columnheader "Customer" [ref=e269]
+                    - columnheader "Model & Configuration" [ref=e270]
+                    - columnheader "Status" [ref=e271]
+                    - columnheader "Estimated Delivery Date" [ref=e272]
+                    - columnheader "Delivery Store" [ref=e273]
+                    - columnheader "Delivery Advisor" [ref=e274]
+                    - columnheader "Ordered At" [ref=e275]
+                    - columnheader "Actions" [ref=e276]
+                - rowgroup [ref=e277]:
+                  - row "Order SO-2026-001308, Feng Lanxin" [ref=e278] [cursor=pointer]:
+                    - cell [ref=e279]:
+                      - link "SO-2026-001308" [ref=e280]:
+                        - /url: /orders/SO-2026-001308
+                    - cell "Feng Lanxin ····3236" [ref=e281]:
+                      - generic [ref=e282]: Feng Lanxin
+                      - generic [ref=e283]: ····3236
+                    - 'cell "Exterior colour: Storm Grey XD-3 Standard Essential" [ref=e284]':
+                      - generic [ref=e285]:
+                        - 'generic "Exterior colour: Storm Grey" [ref=e287]'
+                        - generic [ref=e289]:
+                          - generic [ref=e290]: XD-3 Standard
+                          - generic [ref=e291]: Essential
+                    - cell "Deposit Paid" [ref=e292]
+                    - cell "—" [ref=e294]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e295]
+                    - cell "Zhang Li" [ref=e297]
+                    - cell "2026-08-02 15:27" [ref=e299]:
+                      - generic [ref=e300]: 2026-08-02
+                      - generic [ref=e301]: 15:27
+                    - cell [ref=e302]:
+                      - generic [ref=e303]:
+                        - button "Open details for SO-2026-001308" [ref=e304]: Details
+                        - button "Add a remark to SO-2026-001308" [ref=e305]: Remark
+                  - row "Order SO-2026-001246, Feng Lanxin" [ref=e306] [cursor=pointer]:
+                    - cell [ref=e307]:
+                      - link "SO-2026-001246" [ref=e308]:
+                        - /url: /orders/SO-2026-001246
+                    - cell "Feng Lanxin ····0468" [ref=e309]:
+                      - generic [ref=e310]: Feng Lanxin
+                      - generic [ref=e311]: ····0468
+                    - 'cell "Exterior colour: Dune Beige VT-2 Urban Essential" [ref=e312]':
+                      - generic [ref=e313]:
+                        - 'generic "Exterior colour: Dune Beige" [ref=e315]'
+                        - generic [ref=e317]:
+                          - generic [ref=e318]: VT-2 Urban
+                          - generic [ref=e319]: Essential
+                    - cell "Locked" [ref=e320]
+                    - cell "2026-09-07" [ref=e322]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e323]
+                    - cell "Zhang Li" [ref=e325]
+                    - cell "2026-07-29 18:00" [ref=e327]:
+                      - generic [ref=e328]: 2026-07-29
+                      - generic [ref=e329]: 18:00
+                    - cell [ref=e330]:
+                      - generic [ref=e331]:
+                        - button "Open details for SO-2026-001246" [ref=e332]: Details
+                        - button "Add a remark to SO-2026-001246" [ref=e333]: Remark
+                  - row "Order SO-2026-001253, Xie Lingfei" [ref=e334] [cursor=pointer]:
+                    - cell [ref=e335]:
+                      - link "SO-2026-001253" [ref=e336]:
+                        - /url: /orders/SO-2026-001253
+                    - cell "Xie Lingfei ····4482" [ref=e337]:
+                      - generic [ref=e338]: Xie Lingfei
+                      - generic [ref=e339]: ····4482
+                    - 'cell "Exterior colour: Atlantic Blue XC-7 Long Range Style" [ref=e340]':
+                      - generic [ref=e341]:
+                        - 'generic "Exterior colour: Atlantic Blue" [ref=e343]'
+                        - generic [ref=e345]:
+                          - generic [ref=e346]: XC-7 Long Range
+                          - generic [ref=e347]: Style
+                    - cell "In Production" [ref=e348]
+                    - cell "2026-09-19" [ref=e350]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e351]
+                    - cell "Zhang Li" [ref=e353]
+                    - cell "2026-07-29 11:00" [ref=e355]:
+                      - generic [ref=e356]: 2026-07-29
+                      - generic [ref=e357]: 11:00
+                    - cell [ref=e358]:
+                      - generic [ref=e359]:
+                        - button "Open details for SO-2026-001253" [ref=e360]: Details
+                        - button "Add a remark to SO-2026-001253" [ref=e361]: Remark
+                  - row "Order SO-2026-001227, Deng Shuhang" [ref=e362] [cursor=pointer]:
+                    - cell [ref=e363]:
+                      - link "SO-2026-001227" [ref=e364]:
+                        - /url: /orders/SO-2026-001227
+                    - cell "Deng Shuhang ····4210" [ref=e365]:
+                      - generic [ref=e366]: Deng Shuhang
+                      - generic [ref=e367]: ····4210
+                    - 'cell "Exterior colour: Storm Grey XC-7 Long Range Launch Edition" [ref=e368]':
+                      - generic [ref=e369]:
+                        - 'generic "Exterior colour: Storm Grey" [ref=e371]'
+                        - generic [ref=e373]:
+                          - generic [ref=e374]: XC-7 Long Range
+                          - generic [ref=e375]: Launch Edition
+                    - cell "Locked" [ref=e376]
+                    - cell "2026-10-01" [ref=e378]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e379]
+                    - cell "Zhang Li" [ref=e381]
+                    - cell "2026-07-28 19:40" [ref=e383]:
+                      - generic [ref=e384]: 2026-07-28
+                      - generic [ref=e385]: 19:40
+                    - cell [ref=e386]:
+                      - generic [ref=e387]:
+                        - button "Open details for SO-2026-001227" [ref=e388]: Details
+                        - button "Add a remark to SO-2026-001227" [ref=e389]: Remark
+                  - row "Order SO-2026-001234, Fang Junhui" [ref=e390] [cursor=pointer]:
+                    - cell [ref=e391]:
+                      - link "SO-2026-001234" [ref=e392]:
+                        - /url: /orders/SO-2026-001234
+                    - cell "Fang Junhui ····4400" [ref=e393]:
+                      - generic [ref=e394]: Fang Junhui
+                      - generic [ref=e395]: ····4400
+                    - 'cell "Exterior colour: Storm Grey XE-5 Executive Business Plus" [ref=e396]':
+                      - generic [ref=e397]:
+                        - 'generic "Exterior colour: Storm Grey" [ref=e399]'
+                        - generic [ref=e401]:
+                          - generic [ref=e402]: XE-5 Executive
+                          - generic [ref=e403]: Business Plus
+                    - cell "Locked" [ref=e404]
+                    - cell "2026-09-20" [ref=e406]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e407]
+                    - cell "Zhang Li" [ref=e409]
+                    - cell "2026-07-28 16:44" [ref=e411]:
+                      - generic [ref=e412]: 2026-07-28
+                      - generic [ref=e413]: 16:44
+                    - cell [ref=e414]:
+                      - generic [ref=e415]:
+                        - button "Open details for SO-2026-001234" [ref=e416]: Details
+                        - button "Add a remark to SO-2026-001234" [ref=e417]: Remark
+                  - row "Order SO-2026-001242, Ma Tianyou" [ref=e418] [cursor=pointer]:
+                    - cell [ref=e419]:
+                      - link "SO-2026-001242" [ref=e420]:
+                        - /url: /orders/SO-2026-001242
+                    - cell "Ma Tianyou ····4424" [ref=e421]:
+                      - generic [ref=e422]: Ma Tianyou
+                      - generic [ref=e423]: ····4424
+                    - 'cell "Exterior colour: Moonstone Silver VT-2 Urban Comfort" [ref=e424]':
+                      - generic [ref=e425]:
+                        - 'generic "Exterior colour: Moonstone Silver" [ref=e427]'
+                        - generic [ref=e429]:
+                          - generic [ref=e430]: VT-2 Urban
+                          - generic [ref=e431]: Comfort
+                    - cell "In Production" [ref=e432]
+                    - cell "2026-09-25" [ref=e434]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e435]
+                    - cell "Zhang Li" [ref=e437]
+                    - cell "2026-07-28 09:31" [ref=e439]:
+                      - generic [ref=e440]: 2026-07-28
+                      - generic [ref=e441]: 09:31
+                    - cell [ref=e442]:
+                      - generic [ref=e443]:
+                        - button "Open details for SO-2026-001242" [ref=e444]: Details
+                        - button "Add a remark to SO-2026-001242" [ref=e445]: Remark
+                  - row "Order SO-2026-001199, He Jingwen" [ref=e446] [cursor=pointer]:
+                    - cell [ref=e447]:
+                      - link "SO-2026-001199" [ref=e448]:
+                        - /url: /orders/SO-2026-001199
+                    - cell "He Jingwen ····5795" [ref=e449]:
+                      - generic [ref=e450]: He Jingwen
+                      - generic [ref=e451]: ····5795
+                    - 'cell "Exterior colour: Sage Green XC-7 Long Range Comfort" [ref=e452]':
+                      - generic [ref=e453]:
+                        - 'generic "Exterior colour: Sage Green" [ref=e455]'
+                        - generic [ref=e457]:
+                          - generic [ref=e458]: XC-7 Long Range
+                          - generic [ref=e459]: Comfort
+                    - cell "Off Production Line" [ref=e460]
+                    - cell "2026-08-24" [ref=e462]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e467]
+                    - cell "Zhang Li" [ref=e469]
+                    - cell "2026-07-24 16:26" [ref=e471]:
+                      - generic [ref=e472]: 2026-07-24
+                      - generic [ref=e473]: 16:26
+                    - cell [ref=e474]:
+                      - generic [ref=e475]:
+                        - button "Open details for SO-2026-001199" [ref=e476]: Details
+                        - button "Add a remark to SO-2026-001199" [ref=e477]: Remark
+                  - row "Order SO-2026-001177, Sun Peiqi" [ref=e478] [cursor=pointer]:
+                    - cell [ref=e479]:
+                      - link "SO-2026-001177" [ref=e480]:
+                        - /url: /orders/SO-2026-001177
+                    - cell "Sun Peiqi ····3778" [ref=e481]:
+                      - generic [ref=e482]: Sun Peiqi
+                      - generic [ref=e483]: ····3778
+                    - 'cell "Exterior colour: Obsidian Black XC-7 Performance AWD Launch Edition" [ref=e484]':
+                      - generic [ref=e485]:
+                        - 'generic "Exterior colour: Obsidian Black" [ref=e487]'
+                        - generic [ref=e489]:
+                          - generic [ref=e490]: XC-7 Performance AWD
+                          - generic [ref=e491]: Launch Edition
+                    - cell "Deposit Paid" [ref=e492]
+                    - cell "—" [ref=e494]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e495]
+                    - cell "Zhang Li" [ref=e497]
+                    - cell "2026-07-23 13:46" [ref=e499]:
+                      - generic [ref=e500]: 2026-07-23
+                      - generic [ref=e501]: 13:46
+                    - cell [ref=e502]:
+                      - generic [ref=e503]:
+                        - button "Open details for SO-2026-001177" [ref=e504]: Details
+                        - button "Add a remark to SO-2026-001177" [ref=e505]: Remark
+                  - row "Order SO-2026-001164, Cao Yuxuan" [ref=e506] [cursor=pointer]:
+                    - cell [ref=e507]:
+                      - link "SO-2026-001164" [ref=e508]:
+                        - /url: /orders/SO-2026-001164
+                    - cell "Cao Yuxuan ····1524" [ref=e509]:
+                      - generic [ref=e510]: Cao Yuxuan
+                      - generic [ref=e511]: ····1524
+                    - 'cell "Exterior colour: Glacier White XC-7 Long Range Comfort" [ref=e512]':
+                      - generic [ref=e513]:
+                        - 'generic "Exterior colour: Glacier White" [ref=e515]'
+                        - generic [ref=e517]:
+                          - generic [ref=e518]: XC-7 Long Range
+                          - generic [ref=e519]: Comfort
+                    - cell "Locked" [ref=e520]
+                    - cell "2026-09-12" [ref=e522]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e523]
+                    - cell "Zhang Li" [ref=e525]
+                    - cell "2026-07-21 15:53" [ref=e527]:
+                      - generic [ref=e528]: 2026-07-21
+                      - generic [ref=e529]: 15:53
+                    - cell [ref=e530]:
+                      - generic [ref=e531]:
+                        - button "Open details for SO-2026-001164" [ref=e532]: Details
+                        - button "Add a remark to SO-2026-001164" [ref=e533]: Remark
+                  - row "Order SO-2026-001165, Li Xiuying" [ref=e534] [cursor=pointer]:
+                    - cell [ref=e535]:
+                      - link "SO-2026-001165" [ref=e536]:
+                        - /url: /orders/SO-2026-001165
+                    - cell "Li Xiuying ····5303" [ref=e537]:
+                      - generic [ref=e538]: Li Xiuying
+                      - generic [ref=e539]: ····5303
+                    - 'cell "Exterior colour: Glacier White XE-5 Executive Business Plus" [ref=e540]':
+                      - generic [ref=e541]:
+                        - 'generic "Exterior colour: Glacier White" [ref=e543]'
+                        - generic [ref=e545]:
+                          - generic [ref=e546]: XE-5 Executive
+                          - generic [ref=e547]: Business Plus
+                    - cell "In Transit" [ref=e548]
+                    - cell "2026-08-19" [ref=e550]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e555]
+                    - cell "Zhang Li" [ref=e557]
+                    - cell "2026-07-21 14:30" [ref=e559]:
+                      - generic [ref=e560]: 2026-07-21
+                      - generic [ref=e561]: 14:30
+                    - cell [ref=e562]:
+                      - generic [ref=e563]:
+                        - button "Open details for SO-2026-001165" [ref=e564]: Details
+                        - button "Add a remark to SO-2026-001165" [ref=e565]: Remark
+                  - row "Order SO-2026-001155, Luo Chenxi" [ref=e566] [cursor=pointer]:
+                    - cell [ref=e567]:
+                      - link "SO-2026-001155" [ref=e568]:
+                        - /url: /orders/SO-2026-001155
+                    - cell "Luo Chenxi ····9222" [ref=e569]:
+                      - generic [ref=e570]: Luo Chenxi
+                      - generic [ref=e571]: ····9222
+                    - 'cell "Exterior colour: Dune Beige VT-2 Urban Pro Comfort" [ref=e572]':
+                      - generic [ref=e573]:
+                        - 'generic "Exterior colour: Dune Beige" [ref=e575]'
+                        - generic [ref=e577]:
+                          - generic [ref=e578]: VT-2 Urban Pro
+                          - generic [ref=e579]: Comfort
+                    - cell "In Production" [ref=e580]
+                    - cell "2026-09-07" [ref=e582]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e583]
+                    - cell "Zhang Li" [ref=e585]
+                    - cell "2026-07-20 11:17" [ref=e587]:
+                      - generic [ref=e588]: 2026-07-20
+                      - generic [ref=e589]: 11:17
+                    - cell [ref=e590]:
+                      - generic [ref=e591]:
+                        - button "Open details for SO-2026-001155" [ref=e592]: Details
+                        - button "Add a remark to SO-2026-001155" [ref=e593]: Remark
+                  - row "Order SO-2026-001144, Tang Weiqi" [ref=e594] [cursor=pointer]:
+                    - cell [ref=e595]:
+                      - link "SO-2026-001144" [ref=e596]:
+                        - /url: /orders/SO-2026-001144
+                    - cell "Tang Weiqi ····6383" [ref=e597]:
+                      - generic [ref=e598]: Tang Weiqi
+                      - generic [ref=e599]: ····6383
+                    - 'cell "Exterior colour: Moonstone Silver VT-2 Urban Comfort" [ref=e600]':
+                      - generic [ref=e601]:
+                        - 'generic "Exterior colour: Moonstone Silver" [ref=e603]'
+                        - generic [ref=e605]:
+                          - generic [ref=e606]: VT-2 Urban
+                          - generic [ref=e607]: Comfort
+                    - cell "Off Production Line" [ref=e608]
+                    - cell "2026-08-21" [ref=e610]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e615]
+                    - cell "Zhang Li" [ref=e617]
+                    - cell "2026-07-18 15:02" [ref=e619]:
+                      - generic [ref=e620]: 2026-07-18
+                      - generic [ref=e621]: 15:02
+                    - cell [ref=e622]:
+                      - generic [ref=e623]:
+                        - button "Open details for SO-2026-001144" [ref=e624]: Details
+                        - button "Add a remark to SO-2026-001144" [ref=e625]: Remark
+                  - row "Order SO-2026-001109, Huang Bowen" [ref=e626] [cursor=pointer]:
+                    - cell [ref=e627]:
+                      - link "SO-2026-001109" [ref=e628]:
+                        - /url: /orders/SO-2026-001109
+                    - cell "Huang Bowen ····1189" [ref=e629]:
+                      - generic [ref=e630]: Huang Bowen
+                      - generic [ref=e631]: ····1189
+                    - 'cell "Exterior colour: Sage Green VT-2 Urban Comfort" [ref=e632]':
+                      - generic [ref=e633]:
+                        - 'generic "Exterior colour: Sage Green" [ref=e635]'
+                        - generic [ref=e637]:
+                          - generic [ref=e638]: VT-2 Urban
+                          - generic [ref=e639]: Comfort
+                    - cell "Off Production Line" [ref=e640]
+                    - cell "2026-09-03" [ref=e642]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e643]
+                    - cell "Zhang Li" [ref=e645]
+                    - cell "2026-07-16 16:23" [ref=e647]:
+                      - generic [ref=e648]: 2026-07-16
+                      - generic [ref=e649]: 16:23
+                    - cell [ref=e650]:
+                      - generic [ref=e651]:
+                        - button "Open details for SO-2026-001109" [ref=e652]: Details
+                        - button "Add a remark to SO-2026-001109" [ref=e653]: Remark
+                  - row "Order SO-2026-001065, Hongtu Technology Group" [ref=e654] [cursor=pointer]:
+                    - cell [ref=e655]:
+                      - link "SO-2026-001065" [ref=e656]:
+                        - /url: /orders/SO-2026-001065
+                    - cell "Hongtu Technology Group ····8721" [ref=e657]:
+                      - generic [ref=e658]: Hongtu Technology Group
+                      - generic [ref=e659]: ····8721
+                    - 'cell "Exterior colour: Dune Beige VT-2 Urban Essential" [ref=e660]':
+                      - generic [ref=e661]:
+                        - 'generic "Exterior colour: Dune Beige" [ref=e663]'
+                        - generic [ref=e665]:
+                          - generic [ref=e666]: VT-2 Urban
+                          - generic [ref=e667]: Essential
+                    - cell "In Production" [ref=e668]
+                    - cell "2026-09-07" [ref=e670]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e671]
+                    - cell "Zhang Li" [ref=e673]
+                    - cell "2026-07-13 15:32" [ref=e675]:
+                      - generic [ref=e676]: 2026-07-13
+                      - generic [ref=e677]: 15:32
+                    - cell [ref=e678]:
+                      - generic [ref=e679]:
+                        - button "Open details for SO-2026-001065" [ref=e680]: Details
+                        - button "Add a remark to SO-2026-001065" [ref=e681]: Remark
+                  - row "Order SO-2026-001052, Yuanhe Logistics Co., Ltd." [ref=e682] [cursor=pointer]:
+                    - cell [ref=e683]:
+                      - link "SO-2026-001052" [ref=e684]:
+                        - /url: /orders/SO-2026-001052
+                    - cell "Yuanhe Logistics Co., Ltd. ····2756" [ref=e685]:
+                      - generic [ref=e686]: Yuanhe Logistics Co., Ltd.
+                      - generic [ref=e687]: ····2756
+                    - 'cell "Exterior colour: Sage Green VT-2 Urban Pro Style" [ref=e688]':
+                      - generic [ref=e689]:
+                        - 'generic "Exterior colour: Sage Green" [ref=e691]'
+                        - generic [ref=e693]:
+                          - generic [ref=e694]: VT-2 Urban Pro
+                          - generic [ref=e695]: Style
+                    - cell "In Transit" [ref=e696]
+                    - cell "2026-08-07" [ref=e698]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e703]
+                    - cell "Zhang Li" [ref=e705]
+                    - cell "2026-07-12 09:42" [ref=e707]:
+                      - generic [ref=e708]: 2026-07-12
+                      - generic [ref=e709]: 09:42
+                    - cell [ref=e710]:
+                      - generic [ref=e711]:
+                        - button "Open details for SO-2026-001052" [ref=e712]: Details
+                        - button "Add a remark to SO-2026-001052" [ref=e713]: Remark
+                  - row "Order SO-2026-001035, Shen Ruoyu" [ref=e714] [cursor=pointer]:
+                    - cell [ref=e715]:
+                      - link "SO-2026-001035" [ref=e716]:
+                        - /url: /orders/SO-2026-001035
+                    - cell "Shen Ruoyu ····0046" [ref=e717]:
+                      - generic [ref=e718]: Shen Ruoyu
+                      - generic [ref=e719]: ····0046
+                    - 'cell "Exterior colour: Sienna Red XC-7 Performance AWD Style" [ref=e720]':
+                      - generic [ref=e721]:
+                        - 'generic "Exterior colour: Sienna Red" [ref=e723]'
+                        - generic [ref=e725]:
+                          - generic [ref=e726]: XC-7 Performance AWD
+                          - generic [ref=e727]: Style
+                    - cell "In Production" [ref=e728]
+                    - cell "2026-09-28" [ref=e730]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e731]
+                    - cell "Zhang Li" [ref=e733]
+                    - cell "2026-07-11 16:49" [ref=e735]:
+                      - generic [ref=e736]: 2026-07-11
+                      - generic [ref=e737]: 16:49
+                    - cell [ref=e738]:
+                      - generic [ref=e739]:
+                        - button "Open details for SO-2026-001035" [ref=e740]: Details
+                        - button "Add a remark to SO-2026-001035" [ref=e741]: Remark
+                  - row "Order SO-2026-001023, Luo Chenxi" [ref=e742] [cursor=pointer]:
+                    - cell [ref=e743]:
+                      - link "SO-2026-001023" [ref=e744]:
+                        - /url: /orders/SO-2026-001023
+                    - cell "Luo Chenxi ····4957" [ref=e745]:
+                      - generic [ref=e746]: Luo Chenxi
+                      - generic [ref=e747]: ····4957
+                    - 'cell "Exterior colour: Sienna Red XC-7 Performance AWD Launch Edition" [ref=e748]':
+                      - generic [ref=e749]:
+                        - 'generic "Exterior colour: Sienna Red" [ref=e751]'
+                        - generic [ref=e753]:
+                          - generic [ref=e754]: XC-7 Performance AWD
+                          - generic [ref=e755]: Launch Edition
+                    - cell "Off Production Line" [ref=e756]
+                    - cell "2026-08-24" [ref=e758]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e763]
+                    - cell "Zhang Li" [ref=e765]
+                    - cell "2026-07-10 19:13" [ref=e767]:
+                      - generic [ref=e768]: 2026-07-10
+                      - generic [ref=e769]: 19:13
+                    - cell [ref=e770]:
+                      - generic [ref=e771]:
+                        - button "Open details for SO-2026-001023" [ref=e772]: Details
+                        - button "Add a remark to SO-2026-001023" [ref=e773]: Remark
+                  - row "Order SO-2026-000974, Zhou Xinyi" [ref=e774] [cursor=pointer]:
+                    - cell [ref=e775]:
+                      - link "SO-2026-000974" [ref=e776]:
+                        - /url: /orders/SO-2026-000974
+                    - cell "Zhou Xinyi ····9170" [ref=e777]:
+                      - generic [ref=e778]: Zhou Xinyi
+                      - generic [ref=e779]: ····9170
+                    - 'cell "Exterior colour: Glacier White XE-5 Executive Plus Signature" [ref=e780]':
+                      - generic [ref=e781]:
+                        - 'generic "Exterior colour: Glacier White" [ref=e783]'
+                        - generic [ref=e785]:
+                          - generic [ref=e786]: XE-5 Executive Plus
+                          - generic [ref=e787]: Signature
+                    - cell "In Transit" [ref=e788]
+                    - cell "2026-08-13" [ref=e790]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e795]
+                    - cell "Zhang Li" [ref=e797]
+                    - cell "2026-07-07 10:13" [ref=e799]:
+                      - generic [ref=e800]: 2026-07-07
+                      - generic [ref=e801]: 10:13
+                    - cell [ref=e802]:
+                      - generic [ref=e803]:
+                        - button "Open details for SO-2026-000974" [ref=e804]: Details
+                        - button "Add a remark to SO-2026-000974" [ref=e805]: Remark
+                  - row "Order SO-2026-000944, Qian Zhiyuan" [ref=e806] [cursor=pointer]:
+                    - cell [ref=e807]:
+                      - link "SO-2026-000944" [ref=e808]:
+                        - /url: /orders/SO-2026-000944
+                    - cell "Qian Zhiyuan ····9410" [ref=e809]:
+                      - generic [ref=e810]: Qian Zhiyuan
+                      - generic [ref=e811]: ····9410
+                    - 'cell "Exterior colour: Glacier White VT-2 Urban Pro Style" [ref=e812]':
+                      - generic [ref=e813]:
+                        - 'generic "Exterior colour: Glacier White" [ref=e815]'
+                        - generic [ref=e817]:
+                          - generic [ref=e818]: VT-2 Urban Pro
+                          - generic [ref=e819]: Style
+                    - cell "Off Production Line" [ref=e820]
+                    - cell "2026-08-27" [ref=e822]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e826]
+                    - cell "Zhang Li" [ref=e828]
+                    - cell "2026-07-05 19:20" [ref=e830]:
+                      - generic [ref=e831]: 2026-07-05
+                      - generic [ref=e832]: 19:20
+                    - cell [ref=e833]:
+                      - generic [ref=e834]:
+                        - button "Open details for SO-2026-000944" [ref=e835]: Details
+                        - button "Add a remark to SO-2026-000944" [ref=e836]: Remark
+                  - row "Order SO-2026-000949, Xie Lingfei" [ref=e837] [cursor=pointer]:
+                    - cell [ref=e838]:
+                      - link "SO-2026-000949" [ref=e839]:
+                        - /url: /orders/SO-2026-000949
+                    - cell "Xie Lingfei ····3939" [ref=e840]:
+                      - generic [ref=e841]: Xie Lingfei
+                      - generic [ref=e842]: ····3939
+                    - 'cell "Exterior colour: Sage Green VT-2 Urban Comfort" [ref=e843]':
+                      - generic [ref=e844]:
+                        - 'generic "Exterior colour: Sage Green" [ref=e846]'
+                        - generic [ref=e848]:
+                          - generic [ref=e849]: VT-2 Urban
+                          - generic [ref=e850]: Comfort
+                    - cell "In Transit" [ref=e851]
+                    - cell "2026-08-17" [ref=e853]
+                    - cell "Shanghai Pudong Delivery Center" [ref=e858]
+                    - cell "Zhang Li" [ref=e860]
+                    - cell "2026-07-05 18:21" [ref=e862]:
+                      - generic [ref=e863]: 2026-07-05
+                      - generic [ref=e864]: 18:21
+                    - cell [ref=e865]:
+                      - generic [ref=e866]:
+                        - button "Open details for SO-2026-000949" [ref=e867]: Details
+                        - button "Add a remark to SO-2026-000949" [ref=e868]: Remark
+              - generic [ref=e869]:
+                - paragraph [ref=e870]: Showing 1–20 of 72 orders
+                - generic [ref=e871]:
+                  - button "Rows per page" [ref=e874] [cursor=pointer]:
+                    - generic [ref=e875]: 20 / page
+                  - navigation "Pagination" [ref=e878]:
+                    - button "Previous page" [disabled]
+                    - button "Page 1" [ref=e879] [cursor=pointer]:
+                      - generic [ref=e880]: "1"
+                    - button "Page 2" [ref=e881] [cursor=pointer]:
+                      - generic [ref=e882]: "2"
+                    - button "Page 3" [ref=e883] [cursor=pointer]:
+                      - generic [ref=e884]: "3"
+                    - button "Page 4" [ref=e885] [cursor=pointer]:
+                      - generic [ref=e886]: "4"
+                    - button "Next page" [ref=e887] [cursor=pointer]
+  - status
+```

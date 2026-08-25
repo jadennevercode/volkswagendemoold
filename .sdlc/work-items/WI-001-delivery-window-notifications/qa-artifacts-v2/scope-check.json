@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "work_item": "WI-001-delivery-window-notifications",
+  "scope_version": 2,
+  "base_revision": "fac06e3e6f4b558cbbbdbeb8416d4a558618cf47",
+  "changed_files": 1,
+  "in_scope": [
+    {
+      "file": "backend/tests/test_orders_api.py",
+      "matched": "backend/tests/test_orders_api.py"
+    }
+  ],
+  "violations": [],
+  "generated_artifacts": [],
+  "declared_but_unused": [
+    "backend/app/domain/models.py",
+    "backend/app/repositories/notification_repo.py",
+    "backend/app/services/notification_service.py"
+  ],
+  "boundary_findings": []
+}

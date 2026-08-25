@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="26.410844">
+<testsuite name="qa-v2.spec.cjs" timestamp="2026-08-25T20:16:41.550Z" hostname="desktop-1440" tests="1" failures="0" skipped="0" time="7.539" errors="0">
+<testcase name="authorized order detail displays actual per-channel notification snapshots" classname="qa-v2.spec.cjs" time="7.539">
+</testcase>
+</testsuite>
+</testsuites>

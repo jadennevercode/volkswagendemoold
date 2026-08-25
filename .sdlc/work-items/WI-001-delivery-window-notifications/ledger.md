@@ -31,3 +31,13 @@
 
 - 当前无 Build 阻塞；QA 启动前须等待 jaden 将本地 Gate/状态提交持久化为精确远端 ref，本轮不自行 push 或触发 QA。
 - Contract v2 明确排除生产持久化/迁移、跨重启留存与幂等、权限调整、Kafka、供应商及真实外部集成。
+
+## QA Round v2
+
+- [x] Q01 仅依据 approved Contract v2 冻结 17 条新 Test Intent，`unverifiable=0`；冻结前未读 v2 实现/Build Evidence，不复用 v1 QA 结论。
+- [x] Q02 新增 6 个 backend QA v2 绑定用例与 1 个独立 browser 用例，17/17 criteria 通过，0 product failure / 0 blocked。
+- [x] Q03 全量回归：backend 113/113、frontend unit 25/25、production build 成功、功能 browser 串行重跑 19/19；保留并归因默认并行首跑 flaky 与 1 个过期截图 locator。
+- [x] Q04 Evidence Assurance 七项全部完成；Build v2 六份原始 artifacts 的 SHA-256、内容、scope 与 coverage 均抽验一致。
+- [x] Q05 QA coverage 17/17、scope 1/0/0、SDLC audit 0 findings；Human View 已重渲染。
+
+QA 建议为有条件通过并保持 `Verifying`：产品 criteria 全部通过；两个 test-only 遗留不得静默记为全绿，等待 jaden（QA）阶段评审。QA 不做 Release 决定。

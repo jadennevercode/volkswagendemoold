@@ -1,0 +1,8 @@
+{
+  "command": "cd frontend && npx playwright test --project=desktop-1440 --reporter=junit",
+  "exit_code": 1,
+  "duration_sec": 327.8,
+  "tests": 24,
+  "errors": 14,
+  "interpretation": "The default fully-parallel run shared one mutable in-memory server. Thirteen functional errors were timeouts or cross-test state contamination; the screenshot helper also used the superseded label 'Change Delivery Date'. Raw failure traces are retained in regression-browser-first/."
+}

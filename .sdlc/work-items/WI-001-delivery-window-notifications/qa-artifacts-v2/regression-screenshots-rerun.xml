@@ -1,0 +1,57 @@
+<testsuites id="" name="" tests="5" failures="0" skipped="0" errors="1" time="73.92459199999999">
+<testsuite name="screenshots.spec.ts" timestamp="2026-08-25T20:29:04.143Z" hostname="desktop-1440" tests="5" failures="0" skipped="0" time="55.54" errors="1">
+<testcase name="screenshot — order-list" classname="screenshots.spec.ts" time="8.108">
+</testcase>
+<testcase name="screenshot — order-detail" classname="screenshots.spec.ts" time="4.393">
+</testcase>
+<testcase name="screenshot — workbench" classname="screenshots.spec.ts" time="5.338">
+</testcase>
+<testcase name="screenshot — change delivery date dialog" classname="screenshots.spec.ts" time="30.639">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../../../frontend/test-results/screenshots-screenshot-—-change-delivery-date-dialog-desktop-1440/test-failed-1.png]]
+
+[[ATTACHMENT|../../../../frontend/test-results/screenshots-screenshot-—-change-delivery-date-dialog-desktop-1440/error-context.md]]
+
+[[ATTACHMENT|../../../../frontend/test-results/screenshots-screenshot-—-change-delivery-date-dialog-desktop-1440/trace.zip]]
+]]>
+</system-out>
+<error message="Test timeout of 30000ms exceeded." type="Error">
+<![CDATA[  [desktop-1440] › screenshots.spec.ts:25:1 › screenshot — change delivery date dialog ─────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /change delivery date/i })
+
+
+      25 | test('screenshot — change delivery date dialog', async ({ page }, testInfo) => {
+      26 |   await page.goto('/orders/SO-2026-000850');
+    > 27 |   await page.getByRole('button', { name: /change delivery date/i }).click();
+         |                                                                     ^
+      28 |   await page.getByRole('dialog').waitFor();
+      29 |   await page.screenshot({ path: `screenshots/change-date-${testInfo.project.name}.png` });
+      30 | });
+        at /Users/jaden/enact_workspaces_voms-local/02aaa24b-029f-461b-90f1-5a227c1d30e8/2994aebbf90d/workdir/volkswagendemoold/frontend/tests/e2e/screenshots.spec.ts:27:69
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../test-results/screenshots-screenshot-—-change-delivery-date-dialog-desktop-1440/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../test-results/screenshots-screenshot-—-change-delivery-date-dialog-desktop-1440/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../test-results/screenshots-screenshot-—-change-delivery-date-dialog-desktop-1440/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../test-results/screenshots-screenshot-—-change-delivery-date-dialog-desktop-1440/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+<testcase name="screenshot — sidebar expanded with placeholder tooltip" classname="screenshots.spec.ts" time="7.062">
+</testcase>
+</testsuite>
+</testsuites>
