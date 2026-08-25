@@ -53,4 +53,5 @@ notes:
   - "2026-08-25 独立 QA：criteria 1.1-3.4 在获批模拟/进程内边界内通过；criterion 3.5 因内存存储无法跨重新初始化留存而开出 design defect DEF-001；4.1/4.2 仍 blocked，WI 回 Executing。"
   - "2026-08-25 QA 基线 74910af 触发 AMD-001；jaden 批准启动并接受 Amendment 方向，WI 从 Executing 回到 Contracted；contract_version 在 v2 获批前仍指向冻结的 v1，批准前不得回 Build。"
   - "2026-08-25 从 Executing 退回 Contracted：AMD-001 接受 / 处理人 jaden；Contract v2 后经 jaden 以业务负责人、架构、运维角色具名 PASS，v1 superseded，contract_version=2，WI 回到 Executing。Build 仅做最小修订与原始 output_refs 补证；旧 QA FAIL 不复用，后续 QA 从 v2 重新冻结 Test Intent 并独立全量复验。"
+  - "2026-08-25 审批后规范入口修复：不改变 Contract v2 决定；contract.yaml 现与 approved contract-v2.yaml 一致，v1 Contract、ledger 与 Test Intent 原文迁入 history/contract-v1/，标准 contract coverage 不再解析或复用 v1 的 4.1/4.2 与旧 QA 结果；本修复未派发 Build。"
   - "本次无 Lesson 候选。"
