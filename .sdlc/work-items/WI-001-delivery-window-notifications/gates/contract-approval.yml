@@ -3,25 +3,29 @@
 
 gate: PASS
 approved_by: "jaden"
-decided_at: 2026-08-25T17:46:49Z
+decided_at: 2026-08-25T19:19:58Z
 
 approvals:
   - by: "jaden"
     roles: [业务负责人, 架构, 运维]
-    at: 2026-08-25T17:46:49Z
+    at: 2026-08-25T19:19:58Z
 
 scope: contract-approval
-merged_revision: "contract v1"
+merged_revision: "contract v2"
 publish_scope: task
 reentry_conditions: null
 
-status_reason: "jaden 具名批准 Contract v1 的业务意图、验收标准、技术设计、边界与发布/回退方案，并明确接受已发通知不可撤回及 3 年审计记录不可删改的边界；criteria 4.2 仍由后续验证/发布阶段实际验证。"
+status_reason: "jaden 以业务负责人、架构、运维角色具名批准 AMD-001 与 Contract v2：17 条 criteria 完整保留三项原始需求；当前仓库只承担 append-only 内容快照与 retainedUntil 期限契约，生产持久化/留存执行/跨重启幂等明确排除；500/<1s 与 >=99.9% 仅为非阻断发布就绪风险。"
 
 deterministic_checks:
-  passed: 18
+  passed: 17
   failed: 0
-  details: "coverage_stats.py --phase contract：ok；18 条 criteria；0 个 open decision；0 个 failure；manual criterion 4.2 已具名 verified_by=jaden。"
+  details: "coverage_stats.py --phase contract：ok；17 条 criteria；0 个 open decision；0 个 failure；全部 automated；业务负责人、架构、运维 role_views 合并覆盖全部 Contract 块。"
 
 top_issues: []
 waiver: null
-history: []
+history:
+  - decided_at: 2026-08-25T17:46:49Z
+    gate: PASS
+    approved_by: "jaden"
+    status_reason: "jaden 具名批准 Contract v1 的业务意图、验收标准、技术设计、边界与发布/回退方案，并明确接受已发通知不可撤回及 3 年审计记录不可删改的边界；criteria 4.2 仍由后续验证/发布阶段实际验证。"

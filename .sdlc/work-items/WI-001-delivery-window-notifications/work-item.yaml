@@ -19,7 +19,7 @@ status: Executing
 lane: full
 
 # 当前生效的产物版本。批准后填，用于判断下游依据的是哪一版。
-contract_version: 1
+contract_version: 2
 change_scope_version: 1
 
 # 这件事因为什么发生：客户投诉 / 事故 INC-### / 路线图 / 复盘结论。
@@ -51,4 +51,6 @@ notes:
   - "2026-08-25 change-scope v1 经 jaden 以开发、架构角色具名批准；Build 仅在文件级白名单与本地无凭据命令边界内实施。"
   - "2026-08-25 Build Review 经 jaden 以开发角色具名 PASS；仅批准确定性通知模拟与进程内 demo 语义进入独立 QA，criteria 4.1/4.2 不视为已通过。"
   - "2026-08-25 独立 QA：criteria 1.1-3.4 在获批模拟/进程内边界内通过；criterion 3.5 因内存存储无法跨重新初始化留存而开出 design defect DEF-001；4.1/4.2 仍 blocked，WI 回 Executing。"
+  - "2026-08-25 QA 基线 74910af 触发 AMD-001；jaden 批准启动并接受 Amendment 方向，WI 从 Executing 回到 Contracted；contract_version 在 v2 获批前仍指向冻结的 v1，批准前不得回 Build。"
+  - "2026-08-25 从 Executing 退回 Contracted：AMD-001 接受 / 处理人 jaden；Contract v2 后经 jaden 以业务负责人、架构、运维角色具名 PASS，v1 superseded，contract_version=2，WI 回到 Executing。Build 仅做最小修订与原始 output_refs 补证；旧 QA FAIL 不复用，后续 QA 从 v2 重新冻结 Test Intent 并独立全量复验。"
   - "本次无 Lesson 候选。"

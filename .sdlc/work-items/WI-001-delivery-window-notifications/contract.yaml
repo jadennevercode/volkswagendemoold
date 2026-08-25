@@ -2,7 +2,7 @@
 # status=approved 之后不可变；后续修改必须通过 Amendment 产生新版本。
 
 version: 1
-status: approved
+status: superseded
 approved_by: "jaden"
 approved_at: 2026-08-25T17:46:49Z
 
