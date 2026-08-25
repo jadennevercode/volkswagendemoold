@@ -1,0 +1,53 @@
+{
+  "lesson": "LP-002",
+  "approval_ready": false,
+  "passed": 9,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "rejection evidence opens",
+      "pass": true,
+      "details": "named rejection, race audit, current results and rejected candidate are preserved"
+    },
+    {
+      "name": "current baseline matches",
+      "pass": true,
+      "details": "target sha256=e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a"
+    },
+    {
+      "name": "proposal is rejected and has no approval object",
+      "pass": true,
+      "details": "rejected status, null target version and named decision are recorded"
+    },
+    {
+      "name": "rejected candidate integrity",
+      "pass": true,
+      "details": "old candidate remains immutable audit evidence"
+    },
+    {
+      "name": "same three scenarios expose combination failure",
+      "pass": true,
+      "details": "current result is 6/7 with exactly the required coexistence assertion failing"
+    },
+    {
+      "name": "exact source refs pinned",
+      "pass": true,
+      "details": "source commit, file hash and Enact skill id are recorded"
+    },
+    {
+      "name": "no approval gate exists",
+      "pass": true,
+      "details": "rejection must not produce a PASS gate"
+    },
+    {
+      "name": "race and scope mismatch recorded",
+      "pass": true,
+      "details": "publication predates request and task scope does not cover all"
+    },
+    {
+      "name": "no conflicting Lesson",
+      "pass": true,
+      "details": "no other LP targets this renderer"
+    }
+  ]
+}

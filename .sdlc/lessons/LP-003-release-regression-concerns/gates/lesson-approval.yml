@@ -1,0 +1,29 @@
+gate: PASS
+approved_by: jaden
+decided_at: 2026-08-25T22:11:24Z
+approvals:
+  - by: jaden
+    roles: [架构]
+    at: 2026-08-25T22:11:24Z
+scope: lesson-approval
+merged_revision: "sha256:8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6"
+publish_scope: organization
+adoption_scope: all
+status_reason: >-
+  jaden（架构）明确批准 LP-003 的精确基线、候选、唯一目标和 scope all；
+  接受所有 Release Human View 增加独立非 pass 回归决策项的影响半径。
+deterministic_checks:
+  passed: 10
+  failed: 0
+  details: >-
+    approval-preflight 10/10；固定三场景 6/7 → 7/7；Python compile PASS；
+    LP-local suite check 5/5；10 个 Enact SDLC Skill quick validation 10/10。
+top_issues: []
+waiver: null
+history: []
+approval_object:
+  source_commit: 634e5e9f1dc79510993a2d3e38219fea52886c7d
+  baseline_sha256: e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a
+  candidate_sha256: 8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6
+  target_path: sdlc-core/scripts/render_review.py
+  scope: all

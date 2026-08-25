@@ -1,0 +1,236 @@
+{
+  "suite_check": {
+    "passed": 5,
+    "total": 5,
+    "checks": [
+      {
+        "name": "ten exact SDLC skills loaded",
+        "pass": true
+      },
+      {
+        "name": "published baseline hash",
+        "pass": true
+      },
+      {
+        "name": "candidate differs from baseline",
+        "pass": true
+      },
+      {
+        "name": "minimal conditional removal",
+        "pass": true
+      },
+      {
+        "name": "all quick validations pass",
+        "pass": true
+      }
+    ]
+  },
+  "quick_validation": {
+    "passed": 10,
+    "total": 10,
+    "skills": [
+      {
+        "skill": "sdlc-build",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "skill": "sdlc-contract",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "skill": "sdlc-core",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "skill": "sdlc-explore",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "skill": "sdlc-intake",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "skill": "sdlc-learn",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "skill": "sdlc-operate",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "skill": "sdlc-orchestrator",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "skill": "sdlc-qa",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      },
+      {
+        "skill": "sdlc-release",
+        "pass": true,
+        "checks": [
+          {
+            "name": "frontmatter",
+            "pass": true
+          },
+          {
+            "name": "referenced paths",
+            "pass": true,
+            "missing": []
+          },
+          {
+            "name": "python compile",
+            "pass": true,
+            "errors": []
+          }
+        ]
+      }
+    ]
+  },
+  "baseline_sha256": "e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a",
+  "candidate_sha256": "8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6"
+}

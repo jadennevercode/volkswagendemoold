@@ -1,0 +1,58 @@
+{
+  "lesson": "LP-003",
+  "approval_ready": true,
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "source evidence opens",
+      "pass": true,
+      "details": "reentry, fixed Evidence Case and candidate diff are present"
+    },
+    {
+      "name": "published baseline matches",
+      "pass": true,
+      "details": "target sha256=e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a"
+    },
+    {
+      "name": "LP baseline copy matches",
+      "pass": true,
+      "details": "baseline copy sha256=e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a"
+    },
+    {
+      "name": "candidate integrity locked",
+      "pass": true,
+      "details": "candidate sha256=8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6"
+    },
+    {
+      "name": "approval object exact",
+      "pass": true,
+      "details": "baseline commit, candidate hash and scope all are explicit"
+    },
+    {
+      "name": "fixed regression improves 6/7 to 7/7",
+      "pass": true,
+      "details": "baseline=6/7 failures=['non-pass regressions enter decision list']; candidate=7/7"
+    },
+    {
+      "name": "candidate compile passes",
+      "pass": true,
+      "details": "explicit source compile passed against locked candidate"
+    },
+    {
+      "name": "suite and ten Skill quick validations pass",
+      "pass": true,
+      "details": "LP-local suite check 5/5; exact Enact Skill quick validation 10/10"
+    },
+    {
+      "name": "no approval gate exists",
+      "pass": true,
+      "details": "named approval has not yet been given"
+    },
+    {
+      "name": "no active conflicting Lesson",
+      "pass": true,
+      "details": "only rejected LP-002 targets the same renderer"
+    }
+  ]
+}
