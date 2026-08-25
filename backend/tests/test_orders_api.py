@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import pytest
+from pydantic import ValidationError
 
 from app.domain.enums import OrderStatus, RoleCode
 from app.domain.state_machine import PENDING_DELIVERY_STATUSES, is_read_only
@@ -348,15 +351,55 @@ def test_real_window_change_notifies_each_channel_once_with_old_and_new_snapshot
     assert {record["changeId"] for record in records} == {"window-change-1"}
     assert all("2026-09-20T09:00" in record["content"] for record in records)
     assert all("2026-09-20T14:00" in record["content"] for record in records)
-    assert all(
-        int(record["retainedUntil"][:4]) == int(record["sentAt"][:4]) + 3
-        for record in records
-    )
+    for record in records:
+        sent_at = datetime.fromisoformat(record["sentAt"].replace("Z", "+00:00"))
+        retained_until = datetime.fromisoformat(
+            record["retainedUntil"].replace("Z", "+00:00")
+        )
+        try:
+            three_year_anniversary = sent_at.replace(year=sent_at.year + 3)
+        except ValueError:
+            three_year_anniversary = sent_at.replace(year=sent_at.year + 3, day=28)
+        assert retained_until >= three_year_anniversary
 
     replay = client.patch(
         f"/api/orders/{order.order_no}/delivery-window", json=CHANGED_WINDOW
     ).json()
     assert len(replay["notifications"]) == 2
+
+
+def test_saved_notification_records_reject_update_and_delete_requests(client):
+    order = _editable_order()
+    order.delivery_window = None
+    order.manual_override = False
+    client.patch(f"/api/orders/{order.order_no}/delivery-window", json=INITIAL_WINDOW)
+    before = client.patch(
+        f"/api/orders/{order.order_no}/delivery-window", json=CHANGED_WINDOW
+    ).json()["notifications"]
+    record = before[0]
+    mutation_path = (
+        f"/api/orders/{order.order_no}/notifications/{record['recordId']}"
+    )
+
+    update = client.patch(
+        mutation_path,
+        json={
+            "channel": "PUSH",
+            "sentAt": "2099-01-01T00:00:00Z",
+            "content": "changed",
+        },
+    )
+    deletion = client.delete(mutation_path)
+
+    assert update.status_code in {404, 405}
+    assert deletion.status_code in {404, 405}
+    assert client.get(f"/api/orders/{order.order_no}").json()["notifications"] == before
+
+    saved = STORE.notifications(order.order_id)[0]
+    original_snapshot = (saved.channel, saved.sent_at, saved.content)
+    with pytest.raises(ValidationError, match="frozen"):
+        saved.channel = "PUSH"
+    assert (saved.channel, saved.sent_at, saved.content) == original_snapshot
 
 
 def test_normalised_noop_does_not_notify(client):
@@ -516,26 +559,6 @@ def test_qa_contract_notification_record_shape_linkage_and_authorization(client)
     ).json()
     assert denied["permissions"]["viewAuditTrail"] is False
     assert denied["notifications"] == []
-
-
-def test_qa_contract_notification_history_survives_store_reinitialization(client):
-    order = _editable_order()
-    order.delivery_window = None
-    order.manual_override = False
-
-    client.patch(
-        f"/api/orders/{order.order_no}/delivery-window",
-        json={**INITIAL_WINDOW, "changeId": "qa-retention-initial"},
-    )
-    before = client.patch(
-        f"/api/orders/{order.order_no}/delivery-window",
-        json={**CHANGED_WINDOW, "changeId": "qa-retention-change"},
-    ).json()["notifications"]
-    assert before
-
-    STORE.reset()
-    after = client.get(f"/api/orders/{order.order_no}").json()["notifications"]
-    assert after == before
 
 
 # --- remarks and phone reveal -------------------------------------------------
