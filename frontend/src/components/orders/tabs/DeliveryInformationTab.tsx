@@ -42,8 +42,8 @@ export function DeliveryInformationTab({
   const changeDisabled = locked || !canChangeDate;
 
   const changeDisabledReason = locked
-    ? 'The order is delivered, completed or cancelled, so the delivery date is read-only (PRD 7.2 R5).'
-    : 'Changing the delivery date is not part of your role permissions.';
+    ? 'The order is delivered, completed or cancelled, so the delivery window is read-only.'
+    : 'Changing the delivery window is not part of your role permissions.';
 
   return (
     <div className="flex flex-col gap-4">
@@ -54,30 +54,36 @@ export function DeliveryInformationTab({
             <Tooltip content={changeDisabledReason} placement="bottom">
               <span className="inline-flex">
                 <Button icon="pencil" disabled aria-disabled="true">
-                  Change
+                  Change Window
                 </Button>
               </span>
             </Tooltip>
           ) : (
             <Button icon="pencil" onClick={onChangeDate}>
-              Change
+              Change Window
             </Button>
           )
         }
       >
         <div className="flex items-start gap-8">
           <div>
-            <p className="label-micro">Estimated Delivery Date</p>
+            <p className="label-micro">Delivery Window</p>
             <p
               className={classNames(
                 'tabular mt-1 text-display leading-none',
                 signal.tone === 'overdue' ? 'text-[var(--color-warning)]' : 'text-ink',
               )}
             >
-              {formatDeliveryDate(order.estimatedDeliveryDate)}
+              {order.deliveryWindow
+                ? `${formatTimestamp(order.deliveryWindow.startAt)} – ${formatTimestamp(order.deliveryWindow.endAt)}`
+                : formatDeliveryDate(order.estimatedDeliveryDate)}
             </p>
             <p className="mt-2 text-caption text-ink-muted">
-              {order.estimatedDeliveryDate ? formatDateLong(order.estimatedDeliveryDate) : 'Not yet scheduled'}
+              {order.deliveryWindow
+                ? `${order.deliveryWindow.storeTimezone} · explicit offsets retained in the API contract`
+                : order.estimatedDeliveryDate
+                  ? `${formatDateLong(order.estimatedDeliveryDate)} · date known, time pending`
+                  : 'Not yet scheduled'}
               {signal.note ? <span className="text-[var(--color-warning)]"> · {signal.note}</span> : null}
             </p>
           </div>
@@ -88,7 +94,7 @@ export function DeliveryInformationTab({
                 {order.manualOverride ? 'Manual override' : 'APS scheduling system'}
                 <RowNote>
                   {order.manualOverride
-                    ? 'Set by a delivery advisor. The nightly APS sync may overwrite it (PRD 10 P5).'
+                    ? 'Set by a delivery advisor. APS cannot overwrite it until the manual window is explicitly released.'
                     : 'Pushed by APS and refreshed on the nightly full sync.'}
                 </RowNote>
               </DetailRow>
@@ -106,8 +112,9 @@ export function DeliveryInformationTab({
                   {order.dealerCity} · {order.dealerTimezoneLabel}
                 </span>
                 <RowNote>
-                  The date carries no time and no timezone in V1.0; the store zone is shown for
-                  context only.
+                  {order.deliveryWindow
+                    ? `The window is associated with ${order.deliveryWindow.storeTimezone}.`
+                    : 'Legacy date retained for compatibility; no historical time is inferred.'}
                 </RowNote>
               </DetailRow>
               <DetailRow
@@ -207,17 +214,11 @@ export function DeliveryInformationTab({
         </DetailPanel>
       </div>
 
-      {/*
-        V1.0-LIMITATION (PRD Sect. 7.2 R6 / Sect. 8): there is no per-order view
-        of what the customer was told, because nothing is sent on a date change
-        and the Notification Service keeps no order-level record. Stated once,
-        factually, where an operator would look for it.
-      */}
       <p className="flex items-start gap-2 rounded border border-line bg-surface px-4 py-3 text-caption text-ink-muted">
         <Icon name="info" size={14} className="mt-0.5 shrink-0 text-ink-faint" />
         <span>
-          Changing this date does not notify the customer. V1.0 sends notifications only for order
-          confirmation and vehicle off-line events, and keeps no order-level record of them.
+          A real change to an existing authoritative window produces one idempotent notification
+          trigger. Review its per-channel content snapshot in Notification Records.
         </span>
       </p>
     </div>

@@ -112,6 +112,24 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  changeDeliveryWindow: (
+    orderNo: string,
+    payload: {
+      startAt: string;
+      endAt: string;
+      storeTimezone: string;
+      source: 'MANUAL' | 'APS';
+      changeId: string;
+      reason: ChangeReason;
+      remark?: string;
+      releaseManualOverride?: boolean;
+    },
+  ) =>
+    request<OrderDetailResponse>(`/orders/${orderNo}/delivery-window`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
   addRemark: (orderNo: string, text: string) =>
     request<OrderDetailResponse>(`/orders/${orderNo}/remarks`, {
       method: 'POST',

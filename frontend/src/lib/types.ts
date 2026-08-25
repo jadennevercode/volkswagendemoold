@@ -128,6 +128,22 @@ export interface OptionPackage {
   price: number;
 }
 
+export interface DeliveryWindow {
+  startAt: string;
+  endAt: string;
+  storeTimezone: string;
+}
+
+export interface NotificationRecord {
+  recordId: string;
+  orderId: string;
+  changeId: string;
+  channel: string;
+  sentAt: string;
+  content: string;
+  retainedUntil: string;
+}
+
 export interface Order {
   orderId: string;
   orderNo: string;
@@ -165,6 +181,7 @@ export interface Order {
   financePlanCode: string | null;
   /** Naive `YYYY-MM-DD`. V1.0 limitation: single point in time, no timezone. */
   estimatedDeliveryDate: string | null;
+  deliveryWindow: DeliveryWindow | null;
   estimatedArrivalDate: string | null;
   actualDeliveryDate: string | null;
   manualOverride: boolean;
@@ -224,6 +241,7 @@ export interface OrderDetailResponse {
   order: Order;
   payments: PaymentRecord[];
   logs: OperationLog[];
+  notifications: NotificationRecord[];
   trackingNodes: VehicleTrackingNode[];
   permissions: Pick<Permissions, 'changeDeliveryDate' | 'addRemark' | 'viewFullPhone' | 'viewAuditTrail'>;
 }

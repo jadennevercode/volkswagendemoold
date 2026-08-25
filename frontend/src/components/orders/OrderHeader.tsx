@@ -28,8 +28,8 @@ export function OrderHeader({
   const changeDisabled = dateLocked || !canChangeDate;
 
   const changeReason = dateLocked
-    ? `This order is ${order.orderStatus === 'CANCELLED' ? 'cancelled' : 'closed'}, so the delivery date is read-only (PRD 7.2 R5).`
-    : 'Changing the delivery date is not part of your role permissions.';
+    ? `This order is ${order.orderStatus === 'CANCELLED' ? 'cancelled' : 'closed'}, so the delivery window is read-only.`
+    : 'Changing the delivery window is not part of your role permissions.';
 
   return (
     <header className="panel px-5 py-4">
@@ -41,7 +41,7 @@ export function OrderHeader({
             {order.manualOverride ? (
               <Tooltip
                 placement="bottom"
-                content="The estimated delivery date was set by hand and takes priority over the APS value until the next nightly sync."
+                content="The delivery window was set by hand and remains authoritative until explicitly released."
               >
                 <span className="inline-flex">
                   <span className="rounded-sharp border border-line-strong px-1.5 py-0.5 text-micro font-semibold uppercase tracking-[0.04em] text-ink-muted">
@@ -68,13 +68,13 @@ export function OrderHeader({
             <Tooltip content={changeReason} placement="bottom">
               <span className="inline-flex">
                 <Button icon="calendar" disabled aria-disabled="true">
-                  Change Delivery Date
+                  Change Delivery Window
                 </Button>
               </span>
             </Tooltip>
           ) : (
             <Button icon="calendar" onClick={onChangeDate}>
-              Change Delivery Date
+              Change Delivery Window
             </Button>
           )}
 

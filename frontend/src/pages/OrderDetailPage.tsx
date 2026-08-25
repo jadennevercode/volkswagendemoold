@@ -7,6 +7,7 @@ import { OrderHeader } from '@/components/orders/OrderHeader';
 import { AuditTrailTab } from '@/components/orders/tabs/AuditTrailTab';
 import { BasicInformationTab } from '@/components/orders/tabs/BasicInformationTab';
 import { DeliveryInformationTab } from '@/components/orders/tabs/DeliveryInformationTab';
+import { NotificationRecordsTab } from '@/components/orders/tabs/NotificationRecordsTab';
 import { PaymentInformationTab } from '@/components/orders/tabs/PaymentInformationTab';
 import { VehicleConfigurationTab } from '@/components/orders/tabs/VehicleConfigurationTab';
 import { useOrderDetail } from '@/hooks/useOrders';
@@ -23,6 +24,7 @@ const TABS = [
   { id: 'vehicle', label: 'Vehicle Configuration' },
   { id: 'payment', label: 'Payment Information' },
   { id: 'delivery', label: 'Delivery Information' },
+  { id: 'notifications', label: 'Notification Records' },
   { id: 'audit', label: 'Audit Trail' },
 ] as const;
 
@@ -98,7 +100,7 @@ export function OrderDetailPage() {
     );
   }
 
-  const { order, payments, logs, trackingNodes, permissions } = data;
+  const { order, payments, logs, notifications, trackingNodes, permissions } = data;
 
   return (
     <div className="flex flex-col gap-4 pb-10">
@@ -187,6 +189,13 @@ export function OrderDetailPage() {
 
           {activeTab === 'audit' ? (
             <AuditTrailTab logs={logs} canView={permissions.viewAuditTrail} />
+          ) : null}
+
+          {activeTab === 'notifications' ? (
+            <NotificationRecordsTab
+              records={notifications}
+              canView={permissions.viewAuditTrail}
+            />
           ) : null}
         </div>
       </div>
