@@ -1,0 +1,3 @@
+{"ts": "2026-08-25T17:18:21Z", "actor": "sdlc-intake", "action": "work_item_created", "input_refs": [], "output_refs": ["work-item.yaml"], "result": "ok", "correlation": "WI-001", "notes": "lane=full; owner=jaden"}
+{"ts": "2026-08-25T17:18:21Z", "actor": "sdlc-intake", "action": "capability_bundle_pinned", "input_refs": ["sdlc-core/templates/work-item.yaml@dd6ff668909a7d58796a21df003a89681511d46c"], "output_refs": ["work-item.yaml"], "result": "ok", "correlation": "WI-001", "notes": "work-item template pinned by git object hash"}
+{"ts": "2026-08-25T17:18:21Z", "actor": "jaden", "action": "phase_reviewed", "input_refs": ["work-item.yaml"], "output_refs": [], "result": "ok", "correlation": "WI-001", "notes": "intake · 业务负责人 · ok"}
