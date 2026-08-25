@@ -10,6 +10,8 @@ with no ledger behind it; a real order service would not make that trade.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
@@ -44,6 +46,14 @@ class OptionPackage(Wire):
     code: str
     name: str
     price: float
+
+
+class DeliveryWindow(Wire):
+    """A delivery commitment with an explicit instant and store-zone context."""
+
+    start_at: str
+    end_at: str
+    store_timezone: str
 
 
 class Order(Wire):
@@ -98,6 +108,8 @@ class Order(Wire):
     # date as the Shanghai ones IS the observable symptom the demo needs.
     # Do not "fix" this by promoting these to date/datetime types.
     estimated_delivery_date: str | None
+    # V1.1: absent on historical rows whose date is known but time is not.
+    delivery_window: DeliveryWindow | None = None
     estimated_arrival_date: str | None
     actual_delivery_date: str | None
     # PRD §7.2 R3 — set when a delivery advisor overrides the APS-pushed value.
@@ -176,6 +188,20 @@ class OperationLog(Wire):
     remark: str | None = None
     operated_at: str
     ip: str
+
+
+class NotificationRecord(Wire):
+    """Immutable snapshot returned by the deterministic Notification Service."""
+
+    model_config = ConfigDict(frozen=True)
+
+    record_id: str
+    order_id: str
+    change_id: str
+    channel: str
+    sent_at: str
+    content: str
+    retained_until: str
 
 
 class VehicleTrackingNode(Wire):
@@ -280,6 +306,7 @@ class OrderDetailResponse(Wire):
     order: Order
     payments: list[PaymentRecord]
     logs: list[OperationLog]
+    notifications: list[NotificationRecord]
     tracking_nodes: list[VehicleTrackingNode]
     permissions: DetailPermissions
 
@@ -288,6 +315,17 @@ class ChangeDeliveryDateRequest(Wire):
     new_date: str
     reason: str
     remark: str | None = None
+
+
+class ChangeDeliveryWindowRequest(Wire):
+    start_at: str
+    end_at: str
+    store_timezone: str
+    source: Literal["MANUAL", "APS"] = "MANUAL"
+    change_id: str
+    reason: str
+    remark: str | None = None
+    release_manual_override: bool = False
 
 
 class AddRemarkRequest(Wire):

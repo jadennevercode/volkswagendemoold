@@ -7,20 +7,28 @@ forget to pass.
 
 from __future__ import annotations
 
+import json
+import re
+from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 from app.domain.enums import ChangeReason, OperationType
 from app.domain.errors import OrderLockedForEdit, OrderNotFound, PermissionDenied, ValidationFailed
 from app.domain.identity import Identity
 from app.domain.models import (
+    DeliveryWindow,
     DetailPermissions,
     OrderDetailResponse,
     OrderListResponse,
     OrderRecord,
     RevealPhoneResponse,
 )
+from app.repositories.notification_repo import NotificationRepository, notification_repository
 from app.domain.state_machine import is_read_only
 from app.repositories.log_repo import LogRepository, log_repository
 from app.repositories.order_repo import OrderRepository, order_repository
 from app.services import audit
+from app.services.notification_service import NotificationServiceSimulator, notification_service
 from app.services.order_query import (
     OrderQuery,
     matches,
@@ -33,6 +41,7 @@ from app.services.projections import to_list_item, to_order
 
 ISO_DATE_LENGTH = 10
 MAX_REMARK_LENGTH = 500
+OFFSET_SUFFIX = re.compile(r"(?:Z|[+-]\d{2}:\d{2})$")
 
 
 class OrderService:
@@ -40,9 +49,13 @@ class OrderService:
         self,
         orders: OrderRepository = order_repository,
         logs: LogRepository = log_repository,
+        notifications: NotificationRepository = notification_repository,
+        notification_gateway: NotificationServiceSimulator = notification_service,
     ) -> None:
         self._orders = orders
         self._logs = logs
+        self._notifications = notifications
+        self._notification_gateway = notification_gateway
 
     # --- reads ---------------------------------------------------------------
 
@@ -88,6 +101,10 @@ class OrderService:
             raise OrderLockedForEdit(
                 f"Order {order.order_no} is {order.order_status.label.lower()} and can no longer be rescheduled."
             )
+        if order.delivery_window is not None:
+            raise ValidationFailed(
+                "This order has an authoritative delivery window; use the delivery-window endpoint."
+            )
 
         self._validate_date(new_date)
         change_reason = self._validate_reason(reason)
@@ -103,6 +120,70 @@ class OrderService:
             remark=f"{change_reason.label}{f' — {remark}' if remark else ''}",
         ).operated_at
         self._orders.apply_delivery_date(order, new_date, identity.name, timestamp)
+        return self._detail_for(identity, order)
+
+    def change_delivery_window(
+        self,
+        identity: Identity,
+        order_no: str,
+        start_at: str,
+        end_at: str,
+        store_timezone: str,
+        source: str,
+        change_id: str,
+        reason: str,
+        remark: str | None,
+        release_manual_override: bool,
+    ) -> OrderDetailResponse:
+        """Accept one authoritative delivery window and record its notification result."""
+        if not identity.can("change_delivery_date"):
+            raise PermissionDenied("Your role cannot change the delivery window of an order.")
+        order = self._require(identity, order_no)
+        if is_read_only(order.order_status):
+            raise OrderLockedForEdit(
+                f"Order {order.order_no} is {order.order_status.label.lower()} and can no longer be rescheduled."
+            )
+
+        cleaned_change_id = (change_id or "").strip()
+        if not cleaned_change_id:
+            raise ValidationFailed("A change id is required for idempotent delivery-window writes.")
+        if self._notifications.was_processed(cleaned_change_id):
+            return self._detail_for(identity, order)
+
+        window = self._validate_window(start_at, end_at, store_timezone)
+        change_reason = self._validate_reason(reason)
+        if source == "APS" and order.manual_override and not release_manual_override:
+            raise ValidationFailed(
+                "The manual delivery window remains authoritative until it is explicitly released."
+            )
+
+        previous = order.delivery_window
+        if previous == window:
+            self._orders.apply_delivery_window(
+                order, window, source, identity.name, order.updated_at
+            )
+            self._notifications.append_delivery(cleaned_change_id, [])
+            return self._detail_for(identity, order)
+
+        timestamp = audit.record(
+            order,
+            identity,
+            OperationType.APS_SYNC if source == "APS" else OperationType.DELIVERY_DATE_CHANGED,
+            field_name="deliveryWindow",
+            old_value=self._window_snapshot(previous),
+            new_value=self._window_snapshot(window),
+            remark=f"{change_reason.label}{f' — {remark}' if remark else ''}",
+        ).operated_at
+        self._orders.apply_delivery_window(order, window, source, identity.name, timestamp)
+
+        records = (
+            self._notification_gateway.deliver_window_change(
+                order, cleaned_change_id, previous, window, timestamp
+            )
+            if previous is not None
+            else []
+        )
+        self._notifications.append_delivery(cleaned_change_id, records)
         return self._detail_for(identity, order)
 
     def add_remark(self, identity: Identity, order_no: str, text: str) -> OrderDetailResponse:
@@ -157,6 +238,7 @@ class OrderService:
             # Withheld server-side, not merely hidden by the UI, for roles the
             # §2.4 matrix denies the audit trail to.
             logs=self._logs.for_order(order.order_id) if may_audit else [],
+            notifications=self._notifications.for_order(order.order_id) if may_audit else [],
             tracking_nodes=self._orders.tracking_for(order),
             permissions=DetailPermissions(
                 change_delivery_date=identity.can("change_delivery_date"),
@@ -188,6 +270,40 @@ class OrderService:
             return ChangeReason(reason)
         except ValueError as exc:
             raise ValidationFailed(f"'{reason}' is not a valid change reason.") from exc
+
+    @staticmethod
+    def _validate_window(start_at: str, end_at: str, store_timezone: str) -> DeliveryWindow:
+        if not OFFSET_SUFFIX.search(start_at) or not OFFSET_SUFFIX.search(end_at):
+            raise ValidationFailed("Delivery-window start and end must include an explicit UTC offset.")
+        try:
+            start = datetime.fromisoformat(start_at.replace("Z", "+00:00"))
+            end = datetime.fromisoformat(end_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValidationFailed("Delivery-window start and end must be valid ISO timestamps.") from exc
+        if start.utcoffset() is None or end.utcoffset() is None:
+            raise ValidationFailed("Delivery-window start and end must include an explicit UTC offset.")
+        if start >= end:
+            raise ValidationFailed("Delivery-window end must be later than its start.")
+        try:
+            zone = ZoneInfo(store_timezone)
+        except ZoneInfoNotFoundError as exc:
+            raise ValidationFailed("The delivery window must reference a valid IANA store timezone.") from exc
+        if (
+            start.astimezone(zone).utcoffset() != start.utcoffset()
+            or end.astimezone(zone).utcoffset() != end.utcoffset()
+        ):
+            raise ValidationFailed("Delivery-window offsets must match the IANA store timezone.")
+        return DeliveryWindow(
+            start_at=start.isoformat(timespec="minutes"),
+            end_at=end.isoformat(timespec="minutes"),
+            store_timezone=store_timezone,
+        )
+
+    @staticmethod
+    def _window_snapshot(window: DeliveryWindow | None) -> str | None:
+        if window is None:
+            return None
+        return json.dumps(window.model_dump(by_alias=True), ensure_ascii=False, sort_keys=True)
 
 
 order_service = OrderService()

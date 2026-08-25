@@ -8,6 +8,7 @@ from app.api.deps import CurrentIdentity, CurrentOrderQuery
 from app.domain.models import (
     AddRemarkRequest,
     ChangeDeliveryDateRequest,
+    ChangeDeliveryWindowRequest,
     OrderDetailResponse,
     OrderListResponse,
     RevealPhoneResponse,
@@ -34,6 +35,25 @@ def change_delivery_date(
     """Audited reschedule. Emits no customer notification — PRD §7.2 R6."""
     return order_service.change_delivery_date(
         identity, order_no, payload.new_date, payload.reason, payload.remark
+    )
+
+
+@router.patch("/{order_no}/delivery-window", response_model=OrderDetailResponse)
+def change_delivery_window(
+    order_no: str, payload: ChangeDeliveryWindowRequest, identity: CurrentIdentity
+) -> OrderDetailResponse:
+    """Accept a delivery window; external notification delivery remains simulated locally."""
+    return order_service.change_delivery_window(
+        identity=identity,
+        order_no=order_no,
+        start_at=payload.start_at,
+        end_at=payload.end_at,
+        store_timezone=payload.store_timezone,
+        source=payload.source,
+        change_id=payload.change_id,
+        reason=payload.reason,
+        remark=payload.remark,
+        release_manual_override=payload.release_manual_override,
     )
 
 

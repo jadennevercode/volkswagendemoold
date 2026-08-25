@@ -16,7 +16,7 @@ from collections.abc import Callable
 
 from app.domain.enums import RoleCode
 from app.domain.identity import Identity
-from app.domain.models import OrderRecord, PaymentRecord, VehicleTrackingNode
+from app.domain.models import DeliveryWindow, OrderRecord, PaymentRecord, VehicleTrackingNode
 from app.domain.permissions import Scope
 from app.repositories.store import STORE, InMemoryStore
 
@@ -81,6 +81,21 @@ class OrderRepository:
         """
         order.estimated_delivery_date = new_date
         order.manual_override = True
+        order.updated_by = actor
+        order.updated_at = updated_at
+
+    def apply_delivery_window(
+        self,
+        order: OrderRecord,
+        window: DeliveryWindow,
+        source: str,
+        actor: str,
+        updated_at: str,
+    ) -> None:
+        """Persist an accepted authoritative window and retain date compatibility."""
+        order.delivery_window = window
+        order.estimated_delivery_date = window.start_at[:10]
+        order.manual_override = source == "MANUAL"
         order.updated_by = actor
         order.updated_at = updated_at
 
