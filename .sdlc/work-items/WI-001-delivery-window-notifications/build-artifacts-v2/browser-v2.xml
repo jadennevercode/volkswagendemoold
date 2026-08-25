@@ -1,0 +1,12 @@
+<testsuites id="" name="" tests="4" failures="0" skipped="0" errors="0" time="36.760428">
+<testsuite name="realism-checklist.spec.ts" timestamp="2026-08-25T19:52:00.529Z" hostname="desktop-1440" tests="4" failures="0" skipped="0" time="22.431" errors="0">
+<testcase name="§11.3 realism checklist › 8 — all six detail tabs carry real content" classname="realism-checklist.spec.ts" time="9.732">
+</testcase>
+<testcase name="V1.1 delivery windows and notification records › window dialog requires explicit offsets, IANA zone and reason" classname="realism-checklist.spec.ts" time="4.677">
+</testcase>
+<testcase name="V1.1 delivery windows and notification records › legacy date stays visible as date known and time pending" classname="realism-checklist.spec.ts" time="3.811">
+</testcase>
+<testcase name="V1.1 delivery windows and notification records › notification tab renders immutable per-channel content snapshots" classname="realism-checklist.spec.ts" time="4.211">
+</testcase>
+</testsuite>
+</testsuites>

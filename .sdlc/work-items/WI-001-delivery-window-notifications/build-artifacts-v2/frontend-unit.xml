@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="25" failures="0" errors="0" time="12.678">
+    <testsuite name="src/hooks/useUrlState.test.ts" timestamp="2026-08-25T19:50:57.828Z" hostname="JadendeMacBook-Pro.local" tests="13" failures="0" errors="0" skipped="0" time="0.097385333">
+        <testcase classname="src/hooks/useUrlState.test.ts" name="parseOrderListState &gt; returns defaults for an empty query string" time="0.0307275">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="parseOrderListState &gt; reads scalar filters, repeatable filters and pagination" time="0.010748625">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="parseOrderListState &gt; falls back to defaults for values the API would reject" time="0.000612">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="parseOrderListState &gt; ignores a non-numeric page" time="0.007995459">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="serialiseOrderListState &gt; omits every value still at its default" time="0.00369775">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="serialiseOrderListState &gt; round-trips a fully populated state" time="0.027401625">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="serialiseOrderListState &gt; writes repeatable params once per value" time="0.000819875">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="applyPatch &gt; resets to page 1 when a filter changes" time="0.0003855">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="applyPatch &gt; resets to page 1 when the page size changes" time="0.000363375">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="applyPatch &gt; keeps the requested page when paginating" time="0.000240125">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="applyPatch &gt; does not mutate the input state" time="0.000231958">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="active filter detection &gt; pagination and quick filters do not count as filters" time="0.000539917">
+        </testcase>
+        <testcase classname="src/hooks/useUrlState.test.ts" name="active filter detection &gt; counts each populated field once, arrays included" time="0.006731917">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/orders/orderRules.test.ts" timestamp="2026-08-25T19:50:58.064Z" hostname="JadendeMacBook-Pro.local" tests="12" failures="0" errors="0" skipped="0" time="0.057114042">
+        <testcase classname="src/components/orders/orderRules.test.ts" name="deliverySignal &gt; flags a past date on an undelivered order as overdue" time="0.017986875">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="deliverySignal &gt; singularises a one-day overdue note" time="0.000407333">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="deliverySignal &gt; never marks a delivered order overdue" time="0.000812083">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="deliverySignal &gt; today counts as imminent, not overdue" time="0.002920333">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="deliverySignal &gt; marks the next three days as imminent" time="0.00026775">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="deliverySignal &gt; a far future date is unremarkable and carries no tooltip" time="0.000283458">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="deliverySignal &gt; a missing date produces no signal at all" time="0.001036708">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="deliverySignal &gt; crosses a month boundary correctly" time="0.002299875">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="isOverdue &gt; agrees with deliverySignal" time="0.000536125">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="isDeliveryDateLocked &gt; locks only the terminal states (PRD 7.2 R5)" time="0.005959583">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="isStoreFilterLocked &gt; single-store roles cannot pick a store" time="0.000361167">
+        </testcase>
+        <testcase classname="src/components/orders/orderRules.test.ts" name="isStoreFilterLocked &gt; region-wide and global roles can" time="0.004736375">
+        </testcase>
+    </testsuite>
+</testsuites>
