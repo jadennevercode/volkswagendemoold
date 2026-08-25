@@ -13,13 +13,13 @@ objective: "客户能在订单中看到可安排时间的交付时间窗；时�
 owner: "jaden"
 
 # Proposed | Exploring | Contracted | Planned | Executing | Verifying | Decision | Completed | Held | Cancelled
-status: Exploring
+status: Contracted
 
 # full = 完整八环节；quick = 小改动/热修，压缩篇幅但不省 Gate。
 lane: full
 
 # 当前生效的产物版本。批准后填，用于判断下游依据的是哪一版。
-contract_version: null
+contract_version: 1
 change_scope_version: null
 
 # 这件事因为什么发生：客户投诉 / 事故 INC-### / 路线图 / 复盘结论。
@@ -47,3 +47,5 @@ blocked_by: null
 # 回退、lane 变更、阶段压缩的理由。让后来的人知道这里不是漏了步骤。
 notes:
   - "2026-08-25 选择 full lane：涉及交付时间数据语义、通知集成和订单详情展示，不满足 quick lane 的单点缺陷且不改接口或数据结构等全部条件。"
+  - "2026-08-25 Contract v1 经 jaden 以业务负责人、架构、运维角色具名批准；后续意图或边界变更必须走 Amendment。"
+  - "本次无 Lesson 候选。"

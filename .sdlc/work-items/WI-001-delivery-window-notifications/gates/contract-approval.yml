@@ -1,0 +1,27 @@
+# Gate Decision —— Contract Approval for WI-001.
+# 词表固定：gate=PASS | CONCERNS | FAIL | WAIVED。
+
+gate: PASS
+approved_by: "jaden"
+decided_at: 2026-08-25T17:46:49Z
+
+approvals:
+  - by: "jaden"
+    roles: [业务负责人, 架构, 运维]
+    at: 2026-08-25T17:46:49Z
+
+scope: contract-approval
+merged_revision: "contract v1"
+publish_scope: task
+reentry_conditions: null
+
+status_reason: "jaden 具名批准 Contract v1 的业务意图、验收标准、技术设计、边界与发布/回退方案，并明确接受已发通知不可撤回及 3 年审计记录不可删改的边界；criteria 4.2 仍由后续验证/发布阶段实际验证。"
+
+deterministic_checks:
+  passed: 18
+  failed: 0
+  details: "coverage_stats.py --phase contract：ok；18 条 criteria；0 个 open decision；0 个 failure；manual criterion 4.2 已具名 verified_by=jaden。"
+
+top_issues: []
+waiver: null
+history: []
