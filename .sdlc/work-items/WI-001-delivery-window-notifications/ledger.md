@@ -39,5 +39,6 @@
 - [x] Q03 全量回归：backend 113/113、frontend unit 25/25、production build 成功、功能 browser 串行重跑 19/19；保留并归因默认并行首跑 flaky 与 1 个过期截图 locator。
 - [x] Q04 Evidence Assurance 七项全部完成；Build v2 六份原始 artifacts 的 SHA-256、内容、scope 与 coverage 均抽验一致。
 - [x] Q05 QA coverage 17/17、scope 1/0/0、SDLC audit 0 findings；Human View 已重渲染。
+- [x] Q06 jaden（QA）具名阶段评审 `ok`；接受 17/17 criteria 与七项 Evidence Assurance，并将 `QA-DEBT-001`（fullyParallel 共享状态 flaky）和 `QA-DEBT-002`（截图辅助旧 locator）登记为非产品阻塞测试债务。
 
-QA 建议为有条件通过并保持 `Verifying`：产品 criteria 全部通过；两个 test-only 遗留不得静默记为全绿，等待 jaden（QA）阶段评审。QA 不做 Release 决定。
+QA 阶段已由 jaden（QA）具名评审通过并保持 `Verifying`：产品 criteria 全部通过；两个 test-only 遗留必须在 Release Evidence Case 中披露，不得静默记为 browser/screenshot 全绿。500/<1s、99.9%、生产跨重启持久化与留存执行、跨重启幂等、真实供应商/Kafka 均未验证且不得外推。QA 不做 Release 决定。

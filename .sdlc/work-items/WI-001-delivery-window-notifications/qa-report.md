@@ -176,3 +176,11 @@ criteria 3.5 只判断当前仓库的 append-only 内容快照；3.6 只判断�
 - 条件：保留并显式接受两个 test-only 遗留——功能浏览器批次的共享状态并行 flaky，以及截图辅助 locator 过期；它们不改变 v2 产品 criterion 结果，但不能被静默记为全量回归全绿。
 - Release readiness 风险：500 在线首屏、99.9% 可用性、生产持久化/留存执行、真实供应商/Kafka 仍未验证；按 v2 均非本 WI acceptance criterion，Release 必须如实呈报。
 - **本报告不做 Release 决定**。QA 阶段评审后才交给 sdlc-release 组装 Evidence Case。
+
+### QA 阶段评审
+
+- 2026-08-25T20:36:47Z，jaden（QA）具名评审：**ok**。
+- 接受 Contract v2 独立 QA 结论：17/17 criteria pass、0 product failure、0 blocked；Evidence Assurance 七项通过；backend 113/113、frontend unit 25/25、production build 成功。
+- `QA-DEBT-001`：共享内存服务下 fullyParallel 的状态污染 flaky；`QA-DEBT-002`：截图辅助用例仍使用旧按钮 locator。两项均为本次非产品阻塞测试债务，必须进入 Release Evidence Case，且不得把全量 browser/screenshot 回归表述为全绿。
+- 500/<1s、99.9%、生产跨重启持久化与留存执行、跨重启幂等、真实供应商/Kafka 均未验证且不属于 approved Contract v2 的本 WI acceptance criteria；Release 必须保留这些非阻断风险与边界，不得外推为已交付能力。
+- QA 证据已获阶段评审；WI 保持 `Verifying`。本记录不创建 Release Gate、不作 Release 决定。
