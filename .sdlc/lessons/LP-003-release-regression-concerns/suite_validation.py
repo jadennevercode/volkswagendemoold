@@ -13,6 +13,7 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 BASELINE_SHA = "e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a"
+CANDIDATE_SHA = "8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6"
 SKILLS = {
     "sdlc-build": "38faef16-6896-4665-b668-cbdef39aa2d7",
     "sdlc-contract": "51c52ee4-9e0f-4b59-bd70-31821334cd17",
@@ -64,7 +65,9 @@ def referenced_paths(skill_name, content):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--candidate", type=Path, required=True)
+    parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--published", action="store_true")
+    parser.add_argument("--materialize", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -74,7 +77,14 @@ def main():
         for name, package in packages.items()
     }
     installed_core = files["sdlc-core"]["scripts/render_review.py"]
-    candidate = args.candidate.read_text(encoding="utf-8")
+    if args.published:
+        candidate = installed_core
+        if args.materialize:
+            args.materialize.write_text(candidate, encoding="utf-8")
+    else:
+        if args.candidate is None:
+            parser.error("--candidate is required unless --published is set")
+        candidate = args.candidate.read_text(encoding="utf-8")
     files["sdlc-core"]["scripts/render_review.py"] = candidate
 
     quick = []
@@ -111,16 +121,29 @@ def main():
 
     baseline_bytes = installed_core.encode("utf-8")
     candidate_bytes = candidate.encode("utf-8")
-    suite_checks = [
-        {"name": "ten exact SDLC skills loaded", "pass": len(packages) == 10},
-        {"name": "published baseline hash", "pass": hashlib.sha256(baseline_bytes).hexdigest() == BASELINE_SHA},
-        {"name": "candidate differs from baseline", "pass": candidate_bytes != baseline_bytes},
-        {"name": "minimal conditional removal", "pass":
-         "    if not concerns:\n        for result in regression_non_pass:" in installed_core
-         and "    if not concerns:\n        for result in regression_non_pass:" not in candidate
-         and candidate.count("    for result in regression_non_pass:") == 1},
-        {"name": "all quick validations pass", "pass": all(item["pass"] for item in quick)},
-    ]
+    if args.published:
+        suite_checks = [
+            {"name": "ten exact SDLC skills loaded", "pass": len(packages) == 10},
+            {"name": "published candidate hash", "pass":
+             hashlib.sha256(candidate_bytes).hexdigest() == CANDIDATE_SHA},
+            {"name": "renderer target exists", "pass":
+             "scripts/render_review.py" in files["sdlc-core"]},
+            {"name": "minimal conditional removal", "pass":
+             "    if not concerns:\n        for result in regression_non_pass:" not in candidate
+             and candidate.count("    for result in regression_non_pass:") == 1},
+            {"name": "all quick validations pass", "pass": all(item["pass"] for item in quick)},
+        ]
+    else:
+        suite_checks = [
+            {"name": "ten exact SDLC skills loaded", "pass": len(packages) == 10},
+            {"name": "published baseline hash", "pass": hashlib.sha256(baseline_bytes).hexdigest() == BASELINE_SHA},
+            {"name": "candidate differs from baseline", "pass": candidate_bytes != baseline_bytes},
+            {"name": "minimal conditional removal", "pass":
+             "    if not concerns:\n        for result in regression_non_pass:" in installed_core
+             and "    if not concerns:\n        for result in regression_non_pass:" not in candidate
+             and candidate.count("    for result in regression_non_pass:") == 1},
+            {"name": "all quick validations pass", "pass": all(item["pass"] for item in quick)},
+        ]
     payload = {
         "suite_check": {"passed": sum(check["pass"] for check in suite_checks),
                         "total": len(suite_checks), "checks": suite_checks},
@@ -128,6 +151,7 @@ def main():
                              "total": len(quick), "skills": quick},
         "baseline_sha256": hashlib.sha256(baseline_bytes).hexdigest(),
         "candidate_sha256": hashlib.sha256(candidate_bytes).hexdigest(),
+        "published": args.published,
     }
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False, indent=2))

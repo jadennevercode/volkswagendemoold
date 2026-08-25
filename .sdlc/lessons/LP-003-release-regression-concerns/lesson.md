@@ -1,6 +1,6 @@
 ---
 id: LP-003
-status: publish
+status: observed
 created: 2026-08-25
 source_work_item: WI-001
 ---
@@ -55,8 +55,8 @@ adoption_scope: all
 
 | 检查 | 结论 |
 |---|---|
-| 结构校验 | 候选 Python `compile(..., "exec")` 通过；LP-local suite check `5/5`。 |
-| 依赖解析 | 10 个精确 Enact SDLC Skill 包的 frontmatter、引用路径与包内 Python 编译均通过；quick validation `10/10`。 |
+| 结构校验 | 候选与发布文件 Python `compile(..., "exec")` 均通过；源套件官方 `check_suite.py --skills-dir .claude/skills` 为 10 phases / 0 problems；发布后 LP-local suite check `5/5`。 |
+| 依赖解析 | 发布后从 Enact 回读 10 个精确 SDLC Skill 包，frontmatter、引用路径与包内 Python 编译均通过；quick validation `10/10`。 |
 | 权限检查 | `.sdlc/config.yaml#phase_review.learn` 的具名架构批准人是 jaden；本次明确请求 `adoption_scope: all`，不复用 Release 决定。 |
 | 样例 / 反例 | 风险正例、clean 难负例、missing-evidence fail-closed 三场景均固定。 |
 | 场景运行 | 同一 `regression.py` 对精确基线与候选运行；候选仅从 LP 工作区注入临时套件，没有写目标资产或手改 HTML。 |
@@ -66,7 +66,7 @@ adoption_scope: all
 
 ## 4. Approve — 批准
 
-- Gate 文件：`gates/lesson-approval.yml`，`gate: PASS`。
+- Gate 文件：`gates/lesson-approval.yml`，`gate: PASS`；`approved_by: jaden`，显式角色签署 `架构`，从项目根校验 `1 checked / 0 invalid`。
 - 具名批准人：jaden（架构），`2026-08-25T22:11:24Z`，评论 `01a03afa-6896-77ef-a4f5-0c442b16343a`。
 - 批准对象：候选 `sha256:8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6` 从基线 `634e5e9f1dc79510993a2d3e38219fea52886c7d` / `sha256:e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a` 发布到 `sdlc-core/scripts/render_review.py`。
 - 生效范围：明确批准 `scope: all`；Gate 的受控 `publish_scope` 记为 `organization`，并保留 `adoption_scope: all`，适用于所有调用该 renderer 的项目。
@@ -78,20 +78,23 @@ adoption_scope: all
 
 ## 5. Publish — 发布
 
-尚未发布。批准前只存在 LP 工作区候选、diff 与验证证据；源套件和 Enact Skill 均未修改或覆盖。
+- 修改的文件：源套件 `.claude/skills/sdlc-core/scripts/render_review.py`；语义目标仍为 `sdlc-core/scripts/render_review.py`，没有第二处资产改动。
+- 源 git commit：`f47eae5a2f729cdf6f1e458a9ff820a2ace96b1c`。
+- 文件 SHA-256：`8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6`，精确等于已批准候选。
+- 生效时间：源提交 `2026-08-25T22:19:15Z`；Enact 文件更新 `2026-08-25T22:19:22Z`；Skill 父对象更新 `2026-08-25T22:20:53Z`。
+- Enact ref：`sdlc-core/649a5ba1-0eff-4d11-a857-791107b2fcc3`；目标文件 ID `4f278132-e531-4a65-8e16-4f8c99e146cd`。
+- **采用范围**：`all`；从此版本起所有调用该 Release renderer 的项目适用。
+- 发布后验证：源文件与 Enact 回读文件均为固定三场景 `7/7`；Python compile PASS；源套件 10 phases / 0 problems；Enact suite check `5/5`、10 Skill quick validation `10/10`。详见 `publish-record.json`、`source-results.json`、`source-suite-results.json`、`post-publish-results.json` 与 `post-publish-suite-results.json`。
+- Gate 校验更正：首次校验从源套件目录运行，未加载项目角色配置；发布后项目根复核要求显式 `架构` 签署。已依据同一具名批准评论补齐该机械字段并重验通过，批准人、对象、决定时间和 `scope: all` 均未改变；更正见 `evidence.jsonl`。
 
-批准后按以下顺序执行：
-
-1. 先写入具名 `gates/lesson-approval.yml` 并验证 Gate 对象与 `scope: all`。
-2. 再次确认目标仍为基线 `sha256:e1f32b…`，若漂移则停止并重新审批。
-3. 仅将已批准候选写入 `sdlc-core/scripts/render_review.py`，重跑固定回归与套件校验。
-4. 发布并回报源提交、文件哈希、Enact Skill 精确 ref 和确定性结果。
+WI-001 Release Gate、产品代码、外部部署状态和 Release HTML 均未修改。
 
 ## 6. Observe again — 效果
 
 | 观察时间 | 效果 | 结论 |
 |---|---|---|
 | 审批前固定回放 | 基线 `6/7`；候选 `7/7`，§4–§8、fail-closed 和 clean pass 保持 | 候选可进入具名 Lesson Approval |
-| 发布后 | 待批准与发布后用同一三场景观察 | 未发布，不提前声明效果 |
+| `2026-08-25T22:20:53Z` 发布后回放 | Enact 实际文件 `7/7`；known exceptions 与两项非 pass 回归同时进入首屏 decisions；clean / missing-evidence / §4–§8 断言保持 | 已发布并进入观察期 |
+| 下一次真实 Release 同时出现两类 concern 时 | 检查是否各只出现一次、是否仍不改变 Release Authority 判断 | 若重复、遗漏或误判则按 §4 回退并提出 Amend / Deprecate |
 
 若发布后出现重复 concern、错误条件放行或 clean 误报，立即按 §4 回退；LP 与证据保留，不删除历史。

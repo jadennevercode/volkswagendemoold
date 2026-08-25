@@ -1,0 +1,42 @@
+{
+  "expect": "current",
+  "passed": 7,
+  "total": 7,
+  "checks": [
+    {
+      "name": "current renderer compiles",
+      "pass": true,
+      "details": "renderer executed all three fixtures without a syntax/import error"
+    },
+    {
+      "name": "risk becomes conditional",
+      "pass": true,
+      "details": "risk fixture has decision items, not a false pass"
+    },
+    {
+      "name": "risk evidence visible",
+      "pass": true,
+      "details": "Evidence Case §4–§8 is preserved in HTML"
+    },
+    {
+      "name": "known exceptions enter decision list",
+      "pass": true,
+      "details": "both known-exception rows must be first-screen decision items"
+    },
+    {
+      "name": "non-pass regressions enter decision list",
+      "pass": true,
+      "details": "known exceptions and regression concerns must coexist in the decision list"
+    },
+    {
+      "name": "clean remains pass",
+      "pass": true,
+      "details": "clean evidence is not misclassified"
+    },
+    {
+      "name": "missing evidence blocks",
+      "pass": true,
+      "details": "missing risk input fails closed"
+    }
+  ]
+}

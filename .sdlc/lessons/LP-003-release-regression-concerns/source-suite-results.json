@@ -1,0 +1,9 @@
+{
+  "command": "python3 tools/check_suite.py --skills-dir .claude/skills",
+  "ok": true,
+  "phases_found": 10,
+  "problems": [],
+  "notes": [],
+  "source_commit": "f47eae5a2f729cdf6f1e458a9ff820a2ace96b1c",
+  "renderer_sha256": "8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6"
+}

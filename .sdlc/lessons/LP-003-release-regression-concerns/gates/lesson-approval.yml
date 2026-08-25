@@ -1,6 +1,10 @@
 gate: PASS
 approved_by: jaden
 decided_at: 2026-08-25T22:11:24Z
+approvals:
+  - by: jaden
+    roles: [架构]
+    at: 2026-08-25T22:11:24Z
 scope: lesson-approval
 merged_revision: "sha256:8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6"
 publish_scope: organization
