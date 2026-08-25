@@ -13,7 +13,7 @@ objective: "客户能在订单中看到可安排时间的交付时间窗；时�
 owner: "jaden"
 
 # Proposed | Exploring | Contracted | Planned | Executing | Verifying | Decision | Completed | Held | Cancelled
-status: Executing
+status: Held
 
 # full = 完整八环节；quick = 小改动/热修，压缩篇幅但不省 Gate。
 lane: full
@@ -38,7 +38,11 @@ external_refs: []
   #   note: 原始需求单
 
 # 进入 Held 时必填全部三项。缺任何一项等于"卡住了但没人知道该干什么"。
-blocked_by: null
+blocked_by:
+  what: "change-scope v2 涉及共享 wire model，等待 jaden 以开发/架构角色具名批准文件白名单、保护范围与本地命令边界"
+  who: "jaden"
+  since: 2026-08-25
+  unblocks_to: Planned
   # what: 需要 DBA 确认历史数据回填窗口
   # who: 李四
   # since: 2026-08-21
@@ -54,4 +58,5 @@ notes:
   - "2026-08-25 QA 基线 74910af 触发 AMD-001；jaden 批准启动并接受 Amendment 方向，WI 从 Executing 回到 Contracted；contract_version 在 v2 获批前仍指向冻结的 v1，批准前不得回 Build。"
   - "2026-08-25 从 Executing 退回 Contracted：AMD-001 接受 / 处理人 jaden；Contract v2 后经 jaden 以业务负责人、架构、运维角色具名 PASS，v1 superseded，contract_version=2，WI 回到 Executing。Build 仅做最小修订与原始 output_refs 补证；旧 QA FAIL 不复用，后续 QA 从 v2 重新冻结 Test Intent 并独立全量复验。"
   - "2026-08-25 审批后规范入口修复：不改变 Contract v2 决定；contract.yaml 现与 approved contract-v2.yaml 一致，v1 Contract、ledger 与 Test Intent 原文迁入 history/contract-v1/，标准 contract coverage 不再解析或复用 v1 的 4.1/4.2 与旧 QA 结果；本修复未派发 Build。"
+  - "2026-08-25 change-scope v2 已从 approved Contract v2 物化为 4 个 backend 文件的待批范围；v1 scope 完整归档，仅等待 jaden 具名批准，未修改业务代码。"
   - "本次无 Lesson 候选。"

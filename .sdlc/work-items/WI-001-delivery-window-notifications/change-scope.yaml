@@ -1,36 +1,39 @@
 # Managed Change Area —— Build 的行为边界。
-# 本次范围直接物化 approved Contract v1；高风险初始范围已由 jaden 具名确认。
+# 本次范围直接物化 approved Contract v2；v1 已保存在 history/contract-v1/，不得复用。
 
-version: 1
+version: 2
 work_item: WI-001
-based_on_contract_version: 1
-base_revision: "8b525f01b498a9571710c0ce9c260e943cc63359"
+based_on_contract_version: 2
+base_revision: "fac06e3e6f4b558cbbbdbeb8416d4a558618cf47"
 
 derived_from:
   may_change:
-    - "VOMS 订单交付信息模型、读写 API、领域服务、持久化与现有内部交付展示。"
-    - "交付时间窗变更事件契约、幂等触发及 Notification Service 的确定性模拟。"
-    - "订单通知记录的查询/保存能力、权限接入与订单详情通知记录 UI。"
+    - "VOMS 订单交付信息模型、读写 API、领域服务、当前仓库内存储语义与现有内部交付展示。"
+    - "交付时间窗变更事件契约、当前进程幂等触发及 Notification Service 的确定性模拟。"
+    - "订单通知记录的查询/保存、append-only 内容快照、retainedUntil、权限接入与订单详情通知记录 UI。"
     - "上述行为对应的自动化测试、API 契约验证和运行观测接入。"
   must_not_change:
     - "客户 App/小程序与真实 Notification Service 的外部仓库或实现。"
     - "真实 Kafka、通知供应商、渠道选择、供应商重试和生产通知基础设施。"
+    - "生产持久化/迁移、跨重启通知记录留存、留存执行/清理及跨重启幂等。"
     - "除本 WI 明确扩展的交付窗口与通知记录外，订单、支付、车辆等共享接口和数据模型。"
     - "兼容期内旧 estimated_delivery_date 的对外兼容语义，以及历史日期不伪造时段的规则。"
     - "基础设施、安全与密钥配置、CI 工作流及 config.yaml 的默认保护区。"
 
-# 共享 API 与数据模型在本次 write 内；jaden 以开发/架构角色批准具体文件范围。
-approved_by: "jaden"
-approved_at: 2026-08-25T17:57:55Z
+# v2 触及共享 wire model；具名批准前保持为空，不构成生效范围。
+approved_by: ""
+approved_at: null
 
 read:
   - ".sdlc/**"
   - "backend/app/**"
   - "backend/tests/**"
   - "backend/pyproject.toml"
+  - "backend/uv.lock"
   - "frontend/src/**"
   - "frontend/tests/**"
   - "frontend/package.json"
+  - "frontend/package-lock.json"
   - "docs/**"
   - "KNOWN-LIMITATIONS.md"
 
@@ -45,21 +48,9 @@ read_excluded:
 
 write:
   - "backend/app/domain/models.py"
-  - "backend/app/api/orders.py"
-  - "backend/app/repositories/order_repo.py"
   - "backend/app/repositories/notification_repo.py"
-  - "backend/app/repositories/store.py"
-  - "backend/app/services/order_service.py"
   - "backend/app/services/notification_service.py"
   - "backend/tests/test_orders_api.py"
-  - "frontend/src/lib/types.ts"
-  - "frontend/src/lib/apiClient.ts"
-  - "frontend/src/components/orders/ChangeDeliveryDateDialog.tsx"
-  - "frontend/src/components/orders/OrderHeader.tsx"
-  - "frontend/src/components/orders/tabs/DeliveryInformationTab.tsx"
-  - "frontend/src/components/orders/tabs/NotificationRecordsTab.tsx"
-  - "frontend/src/pages/OrderDetailPage.tsx"
-  - "frontend/tests/e2e/realism-checklist.spec.ts"
 
 protected_from_project:
   - "infra/**"
@@ -70,26 +61,29 @@ protected_from_project:
 protected_local:
   - ".sdlc/config.yaml"
   - ".sdlc/work-items/WI-001-delivery-window-notifications/contract.yaml"
+  - ".sdlc/work-items/WI-001-delivery-window-notifications/contract-v2.yaml"
+  - ".sdlc/work-items/WI-001-delivery-window-notifications/amendments/**"
   - ".sdlc/work-items/WI-001-delivery-window-notifications/exploration.md"
   - ".sdlc/work-items/WI-001-delivery-window-notifications/gates/contract-approval.yml"
   - ".sdlc/work-items/WI-001-delivery-window-notifications/review/**"
+  - ".sdlc/work-items/WI-001-delivery-window-notifications/history/**"
+  - ".sdlc/work-items/WI-001-delivery-window-notifications/qa-artifacts/**"
+  - ".sdlc/work-items/WI-001-delivery-window-notifications/qa-report.md"
   - "backend/app/domain/permissions.py"
   - "backend/app/domain/state_machine.py"
+  - "backend/app/api/**"
+  - "backend/app/repositories/store.py"
+  - "backend/app/repositories/order_repo.py"
   - "backend/app/repositories/log_repo.py"
+  - "backend/app/services/order_service.py"
   - "backend/app/services/masking.py"
   - "backend/app/services/order_query.py"
   - "backend/app/seed/**"
   - "backend/uv.lock"
   - "frontend/package.json"
   - "frontend/package-lock.json"
-  - "frontend/src/components/orders/orderRules.ts"
-  - "frontend/src/components/orders/tabs/AuditTrailTab.tsx"
-  - "frontend/src/components/orders/tabs/BasicInformationTab.tsx"
-  - "frontend/src/components/orders/tabs/PaymentInformationTab.tsx"
-  - "frontend/src/components/orders/tabs/VehicleConfigurationTab.tsx"
-  - "frontend/src/components/shell/**"
-  - "frontend/src/data/navigation.ts"
-  - "frontend/src/styles/**"
+  - "frontend/src/**"
+  - "frontend/tests/**"
 
 tool_actions:
   allowed: [lint, unit-test, build, vcs-commit]
@@ -103,4 +97,8 @@ escalation:
   - "需要执行 allowed_actions 之外或 forbidden 中的动作类别"
   - "发现 Contract 缺口（转 amendments/）"
 
-history: []
+history:
+  - version: 1
+    at: 2026-08-25T17:57:55Z
+    change: "approved Contract v1 的初始 16 文件范围；已由 AMD-001 / Contract v2 supersede，完整原文保存在 history/contract-v1/change-scope.yaml，不得作为 v2 写入授权。"
+    approved_by: "jaden"
