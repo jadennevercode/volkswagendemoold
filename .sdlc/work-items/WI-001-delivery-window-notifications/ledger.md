@@ -31,6 +31,7 @@
 
 - 当前无 Build 阻塞；QA 启动前须等待 jaden 将本地 Gate/状态提交持久化为精确远端 ref，本轮不自行 push 或触发 QA。
 - Contract v2 明确排除生产持久化/迁移、跨重启留存与幂等、权限调整、Kafka、供应商及真实外部集成。
+- 2026-08-25 Release 预检 G3 补证：jaden（架构）明确确认 19:44 的 change-scope v2 具名批准仍有效且足以机械落盘；`scope-expansion-001.yml` 只记录 v1→v2 范围版本迁移，不新增或扩大授权，校验 1 checked / 0 invalid / 0 warnings。Build 不修改产品或 QA 产物，下一步串行交回 QA 处理 E1。
 
 ## QA Round v2
 

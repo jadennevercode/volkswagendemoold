@@ -1,0 +1,27 @@
+# Gate Decision —— change-scope v1 → v2 for WI-001.
+# 这是对既有具名批准的规范补录，不新增或扩大授权。
+
+gate: PASS
+approved_by: "jaden"
+decided_at: 2026-08-25T20:49:16Z
+
+approvals:
+  - by: "jaden"
+    roles: [架构]
+    at: 2026-08-25T20:49:16Z
+
+scope: scope-expansion-001
+merged_revision: "change-scope v2 @ fac06e3e6f4b558cbbbdbeb8416d4a558618cf47"
+publish_scope: task
+reentry_conditions: null
+
+status_reason: "jaden 以架构角色明确确认其 2026-08-25T19:44:10Z 对 change-scope v2 的文件白名单、保护范围与命令边界具名批准仍然有效，足以规范落盘本 Gate；这是 Contract v2 后 v1→v2 范围版本迁移的机械补证，不新增或扩大授权。"
+
+deterministic_checks:
+  passed: 3
+  failed: 0
+  details: "指定 QA 远端精确命中 1330492d9a5cedee0b0714a9e82c6127b7bee5ee；change-scope.yaml 为 approved v2、base_revision=fac06e3；check_scope.py 为 1 个业务文件、0 violations、0 boundary findings、无 baseline_note。"
+
+top_issues: []
+waiver: null
+history: []
