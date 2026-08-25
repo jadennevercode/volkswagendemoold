@@ -1,0 +1,71 @@
+gate: CONCERNS
+approved_by: jaden
+decided_at: 2026-08-25T21:40:56Z
+
+approvals:
+  - by: jaden
+    roles: [业务负责人, 运维]
+    at: 2026-08-25T21:40:56Z
+
+scope: release
+merged_revision: 2d07c64278dcff3ef1f3e88eb5d97990014415d2
+publish_scope: task
+reentry_conditions: null
+
+status_reason: >-
+  jaden 以业务负责人、运维角色批准当前 VOMS 仓库固定输入
+  2d07c64278dcff3ef1f3e88eb5d97990014415d2 与 approved Contract v2 范围内交付物
+  Release with CONCERNS；接受已发通知与历史内容快照不可逆、全部具名关注项，以及发布后
+  24 小时观察（前 2 小时重点），异常由 jaden（运维）响应并升级 VOMS 开发。本 Gate 仅对
+  WI-001 task 范围生效，不证明范围外生产基础设施已就绪，也不授权 Agent 合并、推送或外部部署。
+  重新进入条件：Evidence Case、QA/Contract、发布输入 ref 或批准范围任一变化，或拟把范围外生产
+  基础设施纳入交付声明时，必须重新运行 Release 预检并取得新的具名 Release / Hold / Reject 决定。
+
+deterministic_checks:
+  passed: 32
+  failed: 0
+  details: >-
+    preflight-rules A/B/C/D/E 全量复核为 32 PASS、3 CONCERNS、0 FAIL；E4、R4、R6 为
+    CONCERNS，R5 因 jaden 明确量化 24 小时观察窗口、前 2 小时重点观察与具名响应人转为 PASS；
+    coverage 17/17，scope 1/0/0，批准前既有 Gate 3 checked/0 invalid，SDLC audit 0 findings。
+
+top_issues:
+  - id: QA-DEBT-001
+    severity: medium
+    text: "功能 browser 默认 fullyParallel 受共享内存状态污染；唯一串行重跑 19/19。owner：jaden（QA）；不得表述 browser 全量回归全绿。"
+    suggested_owner: qa
+  - id: QA-DEBT-002
+    severity: low
+    text: "截图辅助旧 locator 导致 4/5，归因 test 而非产品 criterion 失败。owner：jaden（QA）；不得表述 screenshot 全量回归全绿。"
+    suggested_owner: qa
+  - id: TARGET-ENV-PERF
+    severity: medium
+    text: "500 在线用户下首屏小于 1 秒尚无目标环境证据。owner：jaden（运维）；不得外推为已验证。"
+    suggested_owner: operate
+  - id: TARGET-ENV-AVAILABILITY
+    severity: medium
+    text: "工作时段至少 99.9% 可用性尚无目标环境证据。owner：jaden（运维）；不得外推为新 SLA 或已验证。"
+    suggested_owner: operate
+  - id: PROD-PERSISTENCE-RETENTION
+    severity: high
+    text: "生产跨重启持久化与三年留存执行/清理未在本 WI 内实现或验证。owner：jaden（架构、运维）；重新纳入范围须重进 Release 决定。"
+    suggested_owner: operate
+  - id: CROSS-RESTART-IDEMPOTENCY
+    severity: high
+    text: "跨重启幂等未在本 WI 内实现或验证；当前仅覆盖进程内重复处理。owner：jaden（架构、运维）；重新纳入范围须重进 Release 决定。"
+    suggested_owner: operate
+  - id: EXTERNAL-E2E
+    severity: high
+    text: "真实客户 App、Notification Service、供应商与 Kafka E2E 未在本 WI 内实现或验证。owner：jaden（架构、运维）；范围外基础设施不得视为就绪。"
+    suggested_owner: operate
+  - id: PERMISSION-BOUNDARY
+    severity: medium
+    text: "viewAuditTrail 权限被触及；允许与拒绝分支已覆盖，按现有权限边界发布。owner：jaden（业务负责人、运维）。"
+    suggested_owner: release
+  - id: OPS-MONITOR-001
+    severity: medium
+    text: "发布后观察 24 小时、前 2 小时重点；跟踪真实窗口变更触发数、逐渠道记录数、首次赋值/no-op/重复处理误触发数，并记录首屏耗时和工作时段可用性证据。owner：jaden（运维）；异常升级 VOMS 开发。"
+    suggested_owner: operate
+
+waiver: null
+history: []

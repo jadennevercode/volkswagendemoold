@@ -13,7 +13,7 @@ objective: "客户能在订单中看到可安排时间的交付时间窗；时�
 owner: "jaden"
 
 # Proposed | Exploring | Contracted | Planned | Executing | Verifying | Decision | Completed | Held | Cancelled
-status: Verifying
+status: Completed
 
 # full = 完整八环节；quick = 小改动/热修，压缩篇幅但不省 Gate。
 lane: full
@@ -62,4 +62,6 @@ notes:
   - "2026-08-25 QA 阶段经 jaden（QA）具名评审 ok：接受 Contract v2 的 17/17 criteria、0 product failure/blocked 与七项 Evidence Assurance；QA-DEBT-001 fullyParallel 共享状态 flaky、QA-DEBT-002 截图辅助旧 locator 登记为非产品阻塞测试债务，Release Evidence Case 必须披露且不得表述 browser/screenshot 全绿。500/<1s、99.9%、生产跨重启持久化与留存执行、跨重启幂等、真实供应商/Kafka 未验证且不得外推；WI 保持 Verifying，本记录不构成 Release 决定。"
   - "2026-08-25 Release 预检 E1 已由 QA 修正：qa-report.md 顶部规范入口明确对应 approved Contract v2 / QA Round v2，v1 报告作为 AMD-001 superseded 历史原结论保留；未改产品代码、17/17 结论、QA-DEBT-001/002 或未验证边界，WI 保持 Verifying，不构成 Release 决定。"
   - "2026-08-25 Release 预检 E7 已机械补录标准 contract_approved 事件：沿用 Contract v2 Gate 中 jaden 的批准身份与 2026-08-25T19:19:58Z 批准时间；不构成重新审批或扩大授权，Contract、Gate、产品代码、QA 结论、风险边界与 Verifying 状态均不变。"
+  - "2026-08-25 使用已更新 Enact sdlc-core 649a5ba1-0eff-4d11-a857-791107b2fcc3 新起 Release：完整预检为 31 PASS / 4 CONCERNS / 0 FAIL；Evidence Case 重新组装并完整披露 QA-DEBT-001/002、权限触及、监控结束窗口未量化与全部未验证边界。WI 进入 Decision，等待 jaden 以业务负责人、运维角色给出 Release / Hold / Reject；未创建 release.yml，未合并或部署。"
+  - "2026-08-25T21:40:56Z jaden 以业务负责人、运维角色具名决定 Release with CONCERNS：批准 approved Contract v2 的 17/17 criteria 与当前 VOMS 仓库固定输入 2d07c64278dcff3ef1f3e88eb5d97990014415d2，仅对 WI-001 task 范围生效；接受 QA-DEBT-001/002、目标环境性能/可用性证据缺口、生产跨重启持久化/三年留存执行、跨重启幂等、真实外部系统 E2E 未实现或未验证及 viewAuditTrail 权限触及。发布后观察 24 小时、前 2 小时重点，由 jaden（运维）响应并升级 VOMS 开发。WI 进入 Completed；本 Gate 不证明范围外生产基础设施就绪，不授权 Agent 合并、推送或部署。"
   - "本次无 Lesson 候选。"
