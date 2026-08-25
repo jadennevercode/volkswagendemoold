@@ -1,6 +1,6 @@
 ---
 id: LP-003
-status: approve
+status: publish
 created: 2026-08-25
 source_work_item: WI-001
 ---
@@ -66,15 +66,15 @@ adoption_scope: all
 
 ## 4. Approve — 批准
 
-- Gate 文件：尚不存在；批准前不得创建 PASS Gate。
-- 具名批准人：jaden（架构）。
-- 请求决定：是否批准候选 `sha256:8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6` 从基线 `634e5e9f1dc79510993a2d3e38219fea52886c7d` / `sha256:e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a` 发布到 `sdlc-core/scripts/render_review.py`。
-- 请求范围：`scope: all`；批准后适用于所有调用该 renderer 的项目，不只当前 Release。
+- Gate 文件：`gates/lesson-approval.yml`，`gate: PASS`。
+- 具名批准人：jaden（架构），`2026-08-25T22:11:24Z`，评论 `01a03afa-6896-77ef-a4f5-0c442b16343a`。
+- 批准对象：候选 `sha256:8ddd45fff9429f6eedc9e011170e06d993df44cf2afdf366c4895b230f541aa6` 从基线 `634e5e9f1dc79510993a2d3e38219fea52886c7d` / `sha256:e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a` 发布到 `sdlc-core/scripts/render_review.py`。
+- 生效范围：明确批准 `scope: all`；Gate 的受控 `publish_scope` 记为 `organization`，并保留 `adoption_scope: all`，适用于所有调用该 renderer 的项目。
 - 收益：已知例外与非 pass 回归同时进入首屏决策材料，消除确定性遗漏。
 - 风险 / 影响半径：所有 Release Human View 的 concern 列表可能增加；同一非 pass 项仍只追加一次，其他 view 和 Release Gate 权限不变。
 - 回退：恢复源提交 `634e5e9f1dc79510993a2d3e38219fea52886c7d` 的文件内容 `sha256:e1f32b…`，重新运行同一 `7` 条断言、suite check 与 10 Skill quick validation，并在本 LP 的 Observe again 记录回退。
 
-当前状态为等待明确、具名的 `Lesson approval: approved — scope all` 或拒绝理由。当前 Release 的 `Release with CONCERNS` 决定不得复用为本 Gate。
+批准文字精确接受固定三场景 `6/7 → 7/7`、Python compile、suite check `5/5` 与 10 Skill quick validation `10/10`。该批准独立于当前 Release 的 `Release with CONCERNS` 决定。
 
 ## 5. Publish — 发布
 
