@@ -38,8 +38,9 @@ for path in (REPO / ".sdlc/lessons").glob("*/lesson.md"):
 
 checks = [
     result("rejection evidence opens", all((HERE / p).is_file() for p in (
-        "sources/approval-rejection.md", "current-results.json", "candidate-render_review.py")),
-        "named rejection, current results and rejected candidate are preserved"),
+        "sources/approval-rejection.md", "sources/race-reconciliation.md",
+        "current-results.json", "candidate-render_review.py")),
+        "named rejection, race audit, current results and rejected candidate are preserved"),
     result("current baseline matches", target.is_file() and sha256(target) == TARGET_SHA,
         f"target sha256={sha256(target) if target.is_file() else 'missing'}"),
     result("proposal is rejected and has no approval object", all(token in lesson for token in (
@@ -58,6 +59,11 @@ checks = [
         "source commit, file hash and Enact skill id are recorded"),
     result("no approval gate exists", not (HERE / "gates/lesson-approval.yml").exists(),
         "rejection must not produce a PASS gate"),
+    result("race and scope mismatch recorded", all(token in
+        (HERE / "sources/race-reconciliation.md").read_text(encoding="utf-8") for token in (
+            "2026-08-25T21:30:04Z", "2026-08-25T21:43:02Z",
+            "publish_scope: task", "adoption_scope: all", "12m58s")),
+        "publication predates request and task scope does not cover all"),
     result("no conflicting Lesson", not conflicts, conflicts or "no other LP targets this renderer"),
 ]
 

@@ -1,13 +1,13 @@
 {
   "lesson": "LP-002",
   "approval_ready": false,
-  "passed": 8,
+  "passed": 9,
   "failed": 0,
   "checks": [
     {
       "name": "rejection evidence opens",
       "pass": true,
-      "details": "named rejection, current results and rejected candidate are preserved"
+      "details": "named rejection, race audit, current results and rejected candidate are preserved"
     },
     {
       "name": "current baseline matches",
@@ -38,6 +38,11 @@
       "name": "no approval gate exists",
       "pass": true,
       "details": "rejection must not produce a PASS gate"
+    },
+    {
+      "name": "race and scope mismatch recorded",
+      "pass": true,
+      "details": "publication predates request and task scope does not cover all"
     },
     {
       "name": "no conflicting Lesson",

@@ -6,7 +6,7 @@
 - 被拒目标：`sha256:a0e5a7b143ba4d2a699bd547f4a5cfcec81095c7d887fc4dcfc3609c2ef18f25`
 - 被拒候选：`sha256:4942543f20767548583d8525fe66be4571437e397a1c8ad080b42499b8a93ba8`
 
-拒绝保留 LP-002 的 Observe / Classify 结论，但不批准旧版本或候选。候选在已知例外存在时不把 `regression_set` 非 pass 同时追加到首屏决策列表，不得覆盖现行资产。
+拒绝保留 LP-002 的 Observe / Classify 结论，但不批准旧版本或候选。`2026-08-25T21:50:24Z`，jaden（架构）更正了第一次拒绝说明中的 diff 归属：在已知例外存在时不把 `regression_set` 非 pass 同时追加到首屏决策列表的条件分支存在于**当前已发布版本**，不是旧候选。原拒绝仍有效，因为旧批准对象已经过期、旧候选不等同于现行资产，不能直接覆盖。
 
 ## 现行精确基线
 
@@ -20,3 +20,5 @@
 ## 三场景组合反例
 
 同一固定三场景运行结果为 `6/7`。唯一失败：`WI-RISK-real-release` 同时存在 QA-DEBT-001/002 与 RG-V2-BROWSER / RG-V2-SCREENSHOTS 非 pass 时，首屏 `<ol class="decisions">` 含两条已知例外，但不含两条独立回归关注项。完整机器结果见 `../current-results.json`。
+
+因此当前版本只能作为新候选的精确 baseline，不能作为一个已通过 Validate 的新批准对象。重新请求 `scope: all` 之前，必须从它产生新的最小候选并使同一三场景达到 `7/7`。

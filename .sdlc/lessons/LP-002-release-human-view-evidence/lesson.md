@@ -29,6 +29,7 @@ source_work_item: WI-001
 | baseline / 被拒候选版确定性结果 | `baseline-results.json`、`candidate-results.json` |
 | 具名拒绝与现行精确基线 | `sources/approval-rejection.md` |
 | 现行版本三场景复验 | `current-results.json` |
+| 发布 / 审批竞态、对象与范围对账 | `sources/race-reconciliation.md` |
 
 **发生了什么**：WI-001 的完整 Release 预检为 `31 PASS / 4 CONCERNS / 0 FAIL`，Evidence Case §4–§8 已完整记录权限触及、两个 QA 债务、browser flaky、截图 4/5、多个未验证边界与未量化监控窗口；旧固定版本的 `render_review.py release` 不读取 `evidence-case.md`，也不读取 `test-plan.yaml#regression_set.results`，生成结果仍为“可以放行 / 没有需要你现在决策的事项”。之后现行版本已经能生成 conditional Human View 并呈现 Evidence Case，但组合反例显示：存在已知例外时，首屏决策列表不会再追加独立的非 pass 回归项。
 
@@ -58,7 +59,7 @@ adoption_scope: all
 
 Classify 结论仍为现有 `tool`、全局采用；但当前没有可请求批准的版本对象。第一次批准对象 `sha256:a0e5a7b143ba4d2a699bd547f4a5cfcec81095c7d887fc4dcfc3609c2ef18f25` 已过期，候选 `sha256:4942543f20767548583d8525fe66be4571437e397a1c8ad080b42499b8a93ba8` 已被具名拒绝。复验基线固定为源提交 `634e5e9f1dc79510993a2d3e38219fea52886c7d`、文件 `sha256:e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a`、Enact Skill `sdlc-core/649a5ba1-0eff-4d11-a857-791107b2fcc3`；它因组合断言失败而未被提升为新的 `target_version`。
 
-**变更摘要**：需要沉淀的规则是：Release 首屏决策材料必须同时消费已知例外与 `regression_set` 非 pass，二者不得互斥；Evidence Case 缺失或 §4–§8 不完整时 fail-closed。第一次候选没有满足并存要求，不得替换现行实现。本轮只验证并记录，不修改或覆盖现行资产、Release HTML、Evidence Case 或 Gate。
+**变更摘要**：需要沉淀的规则是：Release 首屏决策材料必须同时消费已知例外与 `regression_set` 非 pass，二者不得互斥；Evidence Case 缺失或 §4–§8 不完整时 fail-closed。审计更正后，互斥分支归属于当前已发布实现，不归属于第一次候选；第一次候选仍因批准对象过期、且不等同于现行资产而被拒。本轮只验证并记录，不修改或覆盖现行资产、Release HTML、Evidence Case 或 Gate。
 
 三条选型提醒：
 
@@ -97,13 +98,16 @@ Classify 结论仍为现有 `tool`、全局采用；但当前没有可请求批�
 - 具名决定：jaden（架构），`2026-08-25`，评论 `01a03ae2-0508-7e01-a2a5-ac5aab0ed9c5`
 - 决定：**rejected**
 - 被拒批准对象：旧目标 `sha256:a0e5a7b143ba4d2a699bd547f4a5cfcec81095c7d887fc4dcfc3609c2ef18f25` + 候选 `sha256:4942543f20767548583d8525fe66be4571437e397a1c8ad080b42499b8a93ba8`
-- 拒绝理由：批准对象已过期；候选在已知例外存在时不追加独立回归关注项，不得覆盖现行实现。
+- 拒绝理由（已更正）：批准对象已过期，旧候选不等同于现行资产，不能直接覆盖。`2026-08-25T21:50:24Z` 的具名审计更正确认“已知例外存在时不追加独立回归关注项”的条件分支属于**现行已发布版本**，不属于旧候选。
 - 现行复验结论：`634e5e9…` / `e1f32b…` 为 `6/7`，因此没有新的批准对象，也不重新请求 Lesson Approval。
+- 范围对账：当前 Release 的具名决定只覆盖 VOMS / approved Contract v2，落盘为 `publish_scope: task`；LP-002 的 `adoption_scope: all` 没有得到明确肯定，Release 决定不得复用为 Lesson Approval。
+- 时序对账：Enact Skill 于 `2026-08-25T21:30:04Z` 发布，LP-002 请求于 `2026-08-25T21:43:02Z` 发出，不能倒签发布前 Gate；仍不存在 `gates/lesson-approval.yml`。
+- 重新进入：从 `634e5e9…` / `e1f32b…` 建立最小新候选，同一三场景达到 `7/7`、锁定新候选 hash 后，才可用固定话术请求 jaden（架构）明确批准 `scope: all`。
 
 ## 5. Publish — 发布
 
 - 修改的文件：无；现行 `sdlc-core/scripts/render_review.py` 未被本轮修改或覆盖
-- 已存在的外部发布版本：源提交 `634e5e9f1dc79510993a2d3e38219fea52886c7d`，文件 SHA-256 `e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a`，Enact Skill `649a5ba1-0eff-4d11-a857-791107b2fcc3`
+- 已存在的外部发布版本：源提交 `634e5e9f1dc79510993a2d3e38219fea52886c7d`，文件 SHA-256 `e1f32b131dc4fcfba52ceef7e14d37f3835fa6347c3c68ed65d99aa7a7b3850a`，Enact Skill `649a5ba1-0eff-4d11-a857-791107b2fcc3`，发布时间 `2026-08-25T21:30:04Z`
 - LP 发布：未发生；拒绝状态不得事后把已存在资产冒充为经 Lesson Approval 发布
 - **采用范围**：未批准
 
@@ -126,6 +130,7 @@ Classify 结论仍为现有 `tool`、全局采用；但当前没有可请求批�
 |---|---|---|
 | 本次现行版组合回放 | 已知例外与非 pass 回归同时存在时，前者进入首屏决策列表，后者只在 KPI / Evidence 详情可见 | 规则仍需修复；当前提案 rejected |
 | 后续新候选 | 必须用同一三场景达到 7/7，尤其是两类关注项同时进入决策列表 | 通过后才能建立新批准对象 |
+| 竞态对账 | 发布早于审批请求；Release `task` 授权与 Lesson `all` 授权不等价 | 不补 Gate、不回填 LP 发布；等待合格新候选与明确全局批准 |
 
 效果不好可以回滚（恢复旧内容 hash + 在此记录）。**回滚不删 LP 文件**——被推翻的经验和从未存在的经验是两回事，后来人需要知道这条路试过了。
 
