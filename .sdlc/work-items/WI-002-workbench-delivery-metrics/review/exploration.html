@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exploration Record — WI-002-workbench-delivery-metrics</title><style>
+:root{
+  color-scheme: light dark;
+  --bg:#fff; --fg:#16181d; --muted:#6b7280; --line:#e3e6ea; --code-bg:#f6f7f9;
+  --ok:#009E73; --warn:#E69F00; --bad:#D55E00; --info:#0072B2;
+  --sel:#eef2f7; --focus:#0072B2; --card:#fbfcfd;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){
+    --bg:#14161a; --fg:#e7e9ee; --muted:#9aa2ae; --line:#2a2f37; --code-bg:#1b1f25;
+    --ok:#3ddcac; --warn:#f0b429; --bad:#ff7a45; --info:#5aa9e6;
+    --sel:#232a33; --card:#191c21;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 22px 60px;background:var(--bg);color:var(--fg);
+  font:15px/1.65 -apple-system,"Segoe UI","Noto Sans SC",sans-serif;
+  max-width:1180px;margin-inline:auto}
+h1{font-size:1.6rem;margin:0 0 .2em} h2{font-size:1.22rem;margin:1.8em 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .5em} h4{font-size:.95rem;margin:.8em 0 .3em}
+code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:1px 5px;border-radius:3px}
+.meta{color:var(--muted);font-size:.86rem;margin:.2em 0 1.6em}
+.hint{color:var(--muted);font-size:.84rem;font-weight:400}
+.lede{margin:.3em 0 .9em} .empty{color:var(--muted);font-style:italic}
+.bad{color:var(--bad)} .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* verdict --------------------------------------------------------------- */
+.verdict{border:2px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 1.8em;
+  background:var(--card)}
+.verdict.v-pass{border-color:var(--ok)} .verdict.v-conditional{border-color:var(--warn)}
+.verdict.v-block{border-color:var(--bad);border-width:3px}
+.vlabel{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--muted)}
+.v-pass .vlabel{color:var(--ok)} .v-conditional .vlabel{color:var(--warn)} .v-block .vlabel{color:var(--bad)}
+.vhead{font-size:1.45rem;margin:.15em 0 .6em}
+.dq{margin:.5em 0 .3em;font-weight:600}
+.decisions{margin:.2em 0 0;padding-left:1.4em} .decisions li{margin:.25em 0}
+
+/* KPI ------------------------------------------------------------------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin:1em 0 1.6em}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card);
+  display:flex;flex-direction:column;gap:2px}
+.kpi.k-bad{border-width:2px;border-color:var(--bad);box-shadow:inset 6px 0 0 var(--bad)}
+.kpi.k-warn{box-shadow:inset 6px 0 0 var(--warn)}
+.klabel{font-size:.82rem;color:var(--muted)}
+.kvalue{font-size:clamp(1.9rem,5vw,2.9rem);font-weight:700;line-height:1.05;
+  font-variant-numeric:tabular-nums}
+.ref,.cnote{font-size:.8rem;color:var(--muted)}
+
+/* matrix ---------------------------------------------------------------- */
+.scrollx{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+thead th{position:sticky;top:0;background:var(--bg);font-size:.82rem;color:var(--muted);
+  border-bottom:2px solid var(--line);z-index:1}
+.matrix .colh span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:600}
+.rowh{font-weight:400} .rowh code{margin-right:6px}
+.rowtext{color:var(--muted);font-size:.85rem}
+.rowflag{color:var(--bad);font-weight:700;margin-right:4px}
+.frac{font-size:.78rem;color:var(--muted);margin-left:5px;font-variant-numeric:tabular-nums}
+.m{text-align:center;font-size:15px;padding:3px 6px}
+.m.full{color:var(--ok)}
+.m.partial{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.m.planned{color:var(--muted)}
+.m.missing,.m.unknown{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent);
+  font-weight:700;box-shadow:inset 3px 0 0 var(--bad)}
+.m.unknown{background:none;box-shadow:inset 0 0 0 1.5px var(--bad);border-radius:3px}
+.m.na{color:var(--muted);opacity:.42}
+tr.row-empty{background:color-mix(in srgb,var(--bad) 7%,transparent);box-shadow:inset 5px 0 0 var(--bad)}
+.colsum{text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+.colsum.zero{color:var(--bad);font-weight:700}
+.legend{font-size:.82rem;color:var(--muted);margin:.6em 0 0}
+.lg{margin-right:14px;white-space:nowrap}
+.spark{vertical-align:middle} .sp-bg{fill:var(--line)}
+.sp-ok{fill:var(--ok)} .sp-warn{fill:var(--warn)} .sp-bad{fill:var(--bad)} .sp-info{fill:var(--info)}
+.sp-target{stroke:var(--fg);stroke-width:1.5}
+
+/* tree ------------------------------------------------------------------ */
+.stack{width:100%;height:10px;display:block;margin:.4em 0}
+.tb.full{fill:var(--ok)} .tb.partial{fill:var(--warn)}
+.tb.unknown{fill:var(--bad)} .tb.na{fill:var(--muted);opacity:.4}
+ul.tree{list-style:none;padding:0;margin:.6em 0}
+ul.tree li{padding:5px 0 5px 4px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}
+ul.tree li.unknown{box-shadow:inset 4px 0 0 var(--bad);padding-left:10px;font-weight:600}
+ul.tree li.na{opacity:.5}
+.tname{min-width:190px;font-weight:500} .tconc{color:var(--muted);font-size:.88rem}
+
+/* graph / timeline ------------------------------------------------------ */
+.graph text,.tl text{font:11.5px -apple-system,"Noto Sans SC",sans-serif;fill:var(--fg)}
+.graph .n rect{fill:var(--card);stroke:var(--line);stroke-width:1}
+.graph .n-blocked rect{fill:color-mix(in srgb,var(--bad) 16%,var(--card));stroke:var(--bad);stroke-width:2.5}
+.graph .n-affected rect{fill:url(#p-diag);color:var(--warn);stroke:var(--warn);stroke-width:1.5;stroke-dasharray:4 3}
+.graph .e{stroke:var(--line);stroke-width:1.4}
+.graph .e-blocked{stroke:var(--bad);stroke-width:2.2}
+.graph .e-cycle{stroke:var(--bad);stroke-width:2;stroke-dasharray:5 4}
+.tl .seg{fill:var(--info);opacity:.75} .tl .seg.longstay{fill:var(--warn);opacity:.9}
+.tl .seglab,.tl .staylab{font-size:10.5px;fill:var(--muted)}
+.tl .gate{stroke:var(--fg);stroke-width:1.5}
+.tl .g-pass{fill:var(--bg)} .tl .g-fail{fill:var(--bad);stroke:var(--bad)}
+.tl .revert{stroke:var(--bad);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+.tl .revlab{fill:var(--bad);font-size:12px}
+
+/* diff / compare -------------------------------------------------------- */
+.diff{font:12.5px/1.6 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;
+  overflow-x:auto;background:var(--code-bg)}
+.dl{padding:1px 10px;white-space:pre}
+.dl .pfx{display:inline-block;width:1.2em;color:var(--muted);user-select:none}
+.dl.ins{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.dl.del{background:color-mix(in srgb,var(--bad) 12%,transparent);text-decoration:line-through;
+  text-decoration-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.dl mark{background:color-mix(in srgb,var(--warn) 45%,transparent);color:inherit;padding:0 1px}
+.part{border-left:5px solid var(--line);padding:2px 0 2px 12px;margin:.7em 0}
+.part.only-declared{border-left-color:var(--bad)} .part.only-actual{border-left-color:var(--warn)}
+.part.empty-part{opacity:.5} .part ul{margin:.3em 0;padding-left:1.2em}
+.why{color:var(--muted);font-size:.85rem;margin:.15em 0}
+.badge{background:var(--line);border-radius:10px;padding:0 8px;font-size:.78rem;
+  font-variant-numeric:tabular-nums}
+
+/* role tabs (checkbox hack, no JS) --------------------------------------- */
+.roles>input{position:absolute;opacity:0;width:1px;height:1px}
+.rolebar{display:flex;flex-wrap:wrap;gap:6px;margin:1.4em 0 1em;border-bottom:2px solid var(--line);
+  padding-bottom:8px}
+.rolebar label{cursor:pointer;padding:6px 13px;border-radius:6px 6px 0 0;font-size:.9rem;
+  border:1px solid transparent}
+.rolebar label:hover{background:var(--sel)}
+.pane{display:none}
+.roles>input:focus-visible~.rolebar label{outline:2px solid var(--focus);outline-offset:2px}
+.showall-wrap{font-size:.85rem;color:var(--muted);margin:.4em 0 1em}
+#showall{margin-right:6px}
+
+/* mermaid: readable code block until it renders, then a bare container --- */
+pre.mermaid{font:12px/1.55 ui-monospace,Menlo,monospace;white-space:pre;background:var(--code-bg);
+  border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;margin:0}
+pre.mermaid[data-processed=true]{background:none;border:0;padding:0;text-align:center;overflow:visible}
+figure.mmd{margin:1em 0} figcaption{font-size:.85rem;color:var(--muted);margin-top:.4em}
+.sec{margin:1.6em 0} .conclusion{font-weight:500;margin:.2em 0 .7em}
+details{margin:.5em 0} summary{cursor:pointer;font-size:.9rem;color:var(--muted)}
+
+/* print ------------------------------------------------------------------ */
+@page{size:A4;margin:14mm}
+@media print{
+  :root{color-scheme:light}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body{padding:0;max-width:none;font-size:11.5pt}
+  thead{display:table-header-group}
+  thead th{position:static}
+  tr,.kpi,figure,.chart,.verdict{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .rolebar,.showall-wrap,.no-print{display:none}
+  /* Print every role. Which tab happened to be open must not decide what a
+     filed PDF contains. */
+  .pane{display:block!important;break-before:page}
+  .pane:first-of-type{break-before:auto}
+  .pane::before{content:attr(data-role);display:block;font-size:1.3rem;font-weight:700;
+    margin:0 0 .6em;padding-bottom:.2em;border-bottom:2px solid}
+  details{display:block} details>summary{list-style:none}
+  .scrollx{overflow:visible!important}
+  .matrix{font-size:9pt}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:.78em;color:#555}
+}
+</style></head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+ <defs>
+  <pattern id="p-diag" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="2" opacity=".55"/>
+  </pattern>
+  <pattern id="p-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+    <circle cx="1.5" cy="1.5" r="1.1" fill="currentColor" opacity=".45"/>
+  </pattern>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+          orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+  </marker>
+ </defs>
+</svg>
+<h1>Exploration Record — WI-002-workbench-delivery-metrics</h1>
+<p class="meta">事实、假设、冲突与未决 · 生成于 2026-12-07 06:57 UTC · <span class="hint">本页是按需生成的快照，不是需要维护的看板；重新生成即可刷新</span></p>
+<section class="verdict v-conditional">
+<p class="vlabel">有条件放行</p>
+<h2 class="vhead">WI-002-workbench-delivery-metrics · 探索覆盖 10 个维度</h2>
+<p class="dq">需要你决策的 3 件事：</p><ol class="decisions"><li><a href="#s-dims">Data &amp; semantics 仍未决</a></li><li><a href="#s-dims">Security &amp; compliance 仍未决</a></li><li><a href="#s-dims">Constraints &amp; decisions 仍未决</a></li></ol>
+</section><section class="chart">
+<h3>十维度覆盖</h3>
+<p class="lede"><strong class="bad">3 个维度未决</strong>——没人看过，不是判定为不需要。
+「不适用」是判断过的良性状态，「未决」是没人看过。</p>
+<svg class="stack" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="维度状态分布">
+<rect x="0.00" y="0" width="20.00" height="10" class="tb full"/><rect x="20.00" y="0" width="40.00" height="10" class="tb partial"/><rect x="60.00" y="0" width="30.00" height="10" class="tb unknown"/><rect x="90.00" y="0" width="10.00" height="10" class="tb na"/></svg>
+<p class="legend"><span class="lg"><span class="m full" aria-hidden="true">●</span> 已确认 2</span><span class="lg"><span class="m partial" aria-hidden="true">◐</span> 有假设 4</span><span class="lg"><span class="m unknown" aria-hidden="true">?</span> 未决 3</span><span class="lg"><span class="m na" aria-hidden="true">–</span> 不适用 1</span></p>
+<ul class="tree"><li class="unknown"><span class="m unknown" aria-hidden="true">?</span><span class="sr-only">未决</span><span class="tname">Constraints &amp; decisions</span><span class="tconc">Q1–Q4 待 owner 拍板；X1 文档冲突待 Contract 决定；无外部依赖、无硬性日期。Q 数量（4）本身是收敛信号：核心都在“指标口径 + 权限 + 范围”。</span></li><li class="unknown"><span class="m unknown" aria-hidden="true">?</span><span class="sr-only">未决</span><span class="tname">Data &amp; semantics</span><span class="tconc">四个指标的定义与 population 是本次核心风险：confirmed/date-only 依赖 `delivery_window`（种子全空），unnotified 依赖审计+通知语义，at-risk 依赖 `DEMO_TODAY` 与 7 天窗口。Q1/Q2 未答。</span></li><li class="unknown"><span class="m unknown" aria-hidden="true">?</span><span class="sr-only">未决</span><span class="tname">Security &amp; compliance</span><span class="tconc">权限隐藏必须服务端做（F7），键是 `view_audit_trail`（F6）；无 audit 权限的角色不能看到改期/通知指标（A7、Q3）。联系方式不出现（A9）。聚合计数在用户自身范围内，不新增 PII。</span></li><li class="partial"><span class="m partial" aria-hidden="true">◐</span><span class="sr-only">有假设</span><span class="tname">Acceptance &amp; rollout</span><span class="tconc">验收 = 同一 persona/时点下 Workbench 截图 + 四个下钻列表 `total` 对账（A11）；可自动化的部分是“指标计数 = 同谓词列表 total”的测试，视觉部分由 owner 人工确认。演示环境，无灰度/分批。</span></li><li class="partial"><span class="m partial" aria-hidden="true">◐</span><span class="sr-only">有假设</span><span class="tname">Integration &amp; compatibility</span><span class="tconc">只消费既有 `GET /session`、`GET /orders`（及可能的指标端点）；新增下钻谓词会触及 `GET /orders` 参数或新端点（A10）。QuickFilter 是共享枚举/前端 `Record` 类型（F20），直接加值有兼容成本，倾向新增指标参数而非改枚举。无外部消费方。</span></li><li class="partial"><span class="m partial" aria-hidden="true">◐</span><span class="sr-only">有假设</span><span class="tname">Outcome &amp; value</span><span class="tconc">目标清楚：回答“交付承诺是否被兑现”，用四个指标 + 可对账截图验收（A11）。量化业务 KPI 与上线时点没有，属演示需求。风险集中在指标口径（Q1/Q2）。</span></li><li class="partial"><span class="m partial" aria-hidden="true">◐</span><span class="sr-only">有假设</span><span class="tname">Scope &amp; behavior</span><span class="tconc">包含：Workbench 真实看板、四指标、下钻、权限隐藏、服务端范围、只读、无联系方式。排除：改 seed/时间窗回填（除非 Q1-B）、新增页面、写操作、外部集成。异常：0 值、空范围、无权限、数据在两次操作间变化（A6）。</span></li><li class="full"><span class="m full" aria-hidden="true">●</span><span class="sr-only">已确认</span><span class="tname">Architecture &amp; NFR</span><span class="tconc">内存存储、260 单、计数为 O(n)，无新依赖、无异步、无 N+1 风险；既有 300–600ms 演示延迟（`docs/DEMO-CONTRACT.md:196`）。本 WI 不新增性能/可用性 acceptance criterion。</span></li><li class="full"><span class="m full" aria-hidden="true">●</span><span class="sr-only">已确认</span><span class="tname">Stakeholder &amp; journey</span><span class="tconc">主要使用者是 Delivery Advisor / Operations Supervisor / Customer Service / Regional Manager；Sales Consultant 因无 audit 权限看到更少（F5/F6）。无外部消费方；下钻进入既有订单列表/详情。</span></li><li class="na"><span class="m na" aria-hidden="true">–</span><span class="sr-only">不适用</span><span class="tname">Operations &amp; SLA</span><span class="tconc">理由：只读 GET 页面 + 内存演示数据，无持久化、无写状态、无后台任务；回退 = 回滚部署即可完全撤销，无数据迁移；不新增需要值守的东西。既有演示延迟沿用。</span></li></ul>
+</section>
+
+<script type="module">
+try {
+  const m = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+  m.default.initialize({
+    startOnLoad: false, securityLevel: 'strict',
+    theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'
+  });
+  await m.default.run({ querySelector: 'pre.mermaid' });
+} catch (e) { /* 静默降级：源码本身就是可读内容 */ }
+</script>
+</body></html>
