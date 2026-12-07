@@ -1,0 +1,2 @@
+{"ts": "2026-12-07T06:47:15Z", "actor": "sdlc-intake", "action": "work_item_created", "input_refs": [], "output_refs": ["work-item.yaml"], "result": "ok", "correlation": "WI-002", "notes": "lane=full; owner=jaden"}
+{"ts": "2026-12-07T06:47:15Z", "actor": "sdlc-intake", "action": "capability_bundle_pinned", "input_refs": ["sdlc-core-2/templates/work-item.yaml@bb356f639a130000129c4ea53ede4deb572a6fb5"], "output_refs": ["work-item.yaml"], "result": "ok", "correlation": "WI-002", "notes": "work-item 模板按 git object hash 固定；安装 bundle 为 sdlc-core-2，文件不在项目 git worktree，故用内容指纹"}

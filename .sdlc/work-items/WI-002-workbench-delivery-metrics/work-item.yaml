@@ -1,0 +1,55 @@
+# Work Item —— 唯一主记录。其余产物都挂在它下面。
+# 编辑权限：id/slug/created 由脚本写入后不再改；status 只由对应环节 Skill 在出口动作后改。
+
+id: WI-002
+slug: workbench-delivery-metrics
+created: 2026-12-07
+updated: 2026-12-07
+
+# 要改变什么结果，一到两句。不是任务清单——任务属于 contract 和 build。
+objective: "Workbench 从空壳变成只读的交付承诺看板：登录用户打开即见确认预约、仅有日期、未通知改期、风险/逾期四个指标，每个数字可点进对应筛选的订单列表，且与列表总数一致。"
+
+# 具名责任人。没有 owner 不得进入 Exploring：无人负责的工作最终无人验收。
+owner: "jaden"
+
+# Proposed | Exploring | Contracted | Planned | Executing | Verifying | Decision | Completed | Held | Cancelled
+status: Proposed
+
+# full = 完整八环节；quick = 小改动/热修，压缩篇幅但不省 Gate。
+lane: full
+
+# 当前生效的产物版本。批准后填，用于判断下游依据的是哪一版。
+contract_version: null
+change_scope_version: null
+
+# 这件事因为什么发生：客户投诉 / 事故 INC-### / 路线图 / 复盘结论。
+# 回答"为什么是现在"——三个月后没人记得起因，但会需要它来判断是否还该做。
+trigger: "VGC SDLC Trail 工作区首个 SDLC 实操需求：Enact issue #1《VGC SDLC Demo》（Shawn Qiu 提出），要求把 VOMS Workbench 从空壳做成交付承诺看板，并交出可对账截图作为交付凭证。"
+
+# 依赖的其他 WI。与 blocked_by 不同：这里记结构性先后（A 完成前 B 做不了），
+# blocked_by 记当前实际卡在谁那里。多 WI 并行时，这一项决定推进顺序。
+dependencies: []
+  # - WI-002
+
+# 外部系统只存链接，不复制内容——它们才是那些信息的权威源。
+external_refs: []
+  # - kind: jira
+  #   url: https://...
+  #   note: 原始需求单
+
+# 进入 Held 时必填全部三项。缺任何一项等于"卡住了但没人知道该干什么"。
+blocked_by: null
+  # what: 需要 DBA 确认历史数据回填窗口
+  # who: 李四
+  # since: 2026-08-21
+  # unblocks_to: Executing
+
+# 回退、lane 变更、阶段压缩的理由。让后来的人知道这里不是漏了步骤。
+notes:
+  - "硬约束（来自 issue #1，Explore / Contract 必须承接）：数据范围限登录用户所属门店/区域。"
+  - "硬约束（来自 issue #1，Explore / Contract 必须承接）：页面任何位置不得出现客户联系方式。"
+  - "2026-12-07 选择 full lane：新增只读看板，跨 frontend 展示与 backend 查询口径，并涉及权限可见性与数据范围，不满足 quick lane 的四条判据。"
+  - "与 WI-001 的关系：WI-001（delivery-window-notifications）已 Completed，提供交付时间窗与通知能力；本单是在其数据之上的只读看板，objective 不同，不构成重复单。"
+  - "角色待补齐：工作区 team-role 为空，QA / 业务负责人 / 开发 / 架构 / 运维 五人尚未在工作区指派（config.yaml 的 roles 写了 jaden，但 sdlc_audit.py 仍报 unstaffed-role）；Contract Gate 起需要具名批准。"
+  - "经验提示：LP-001（status observe）记录过前端 tsc -b 生成 frontend/tsconfig.tsbuildinfo 触发 build scope boundary stop；本单预计触及 frontend，Build 需注意该可重建缓存。"
+  - "2026-12-07 owner 由 SDLC Orchestrator 暂定 jaden（与 WI-001 owner、仓库归属 jadennevercode 一致）；Shawn 若换人再改。"
