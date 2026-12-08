@@ -24,6 +24,13 @@ Append-only progress log. Each entry names the source, the artifact, the actor a
 - Added `review/page-sketch.svg` and `review/page-sketch.png` (wireframe for both roles, numbers shown as nn). Re-rendered `review/contract.html`.
 - **Not done:** contract approval (no named decision recorded), seed recomputation, build. The at-risk figure will change once windows are added; the old-seed example "25 overdue · 27 at risk" is illustrative only.
 
+## 2026-12-08, contract approved
+
+- **Contract approved by jaden** (issue comment 01a254bd), signing as business owner, architecture and operations. Recorded by sdlc-orchestrator from the human comment; no approval was inferred by an agent.
+- Agreed: definitions, 30% booked-window baseline, single at-risk/overdue tile with split line, audit-only tile, 500 ms p95 target.
+- Two layout notes carried into Build without changing any definition: (1) at-risk/overdue tile placed first; (2) in the consultant view, tiles are clickable and drill through to the order list, with the consultant's own-orders scope still applied.
+- Build (Stage 3, issue 01a254a4-575f-7829-89cb-5ff4887eb2c0) moved from backlog to todo. Done is not set here; acceptance stays with jaden.
+
 ## 2026-12-08, Build (Stage 3)
 
 - **Build self-check complete; build commit `73f694f` (local only, not pushed).** Actor: sdlc-build-en (SDLC Builder).
