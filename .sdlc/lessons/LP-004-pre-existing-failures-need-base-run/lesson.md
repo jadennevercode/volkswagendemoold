@@ -1,6 +1,6 @@
 ---
 id: LP-004
-status: observe
+status: published
 created: 2026-12-08
 source_work_item: WI-002
 ---
@@ -49,16 +49,26 @@ A stale test that fails at base is recorded as a defect with an owner and a date
 
 **Cost of adopting it**: one base-commit run per claimed pre-existing failure. On WI-002 this would have been six browser tests at two viewports.
 
-**Validation status**: not run. The six checks in the core template have not been applied, and no historical replay has been done. Open: whether a base run on WI-002 would have shown any of the six failures were introduced by this change.
+**Validation status**: partly run before approval.
+- Checked: every WI-002 reference in §1 exists and says what the table claims (`qa-report.md` E1, `gates/release.yml` status_reason, `evidence-case.md` §6 and line 125, `build-evidence.md` §5 and line 63).
+- Not run: the six checks in the core template, and any historical replay.
+- Open: `build-evidence.md` line 63 says the six failures appear when all three viewports run in one Playwright invocation (shared in-memory API store), and pass on a fresh API process per viewport. That points to test-harness state as a likely cause. It does not prove the failures are pre-existing, and the base run is still needed to settle it. Whether a base run on WI-002 would show any of the six failures were introduced by this change is also still open.
 
 ## 4. Approve — approval
 
-- Gate file: `gates/lesson-approval.yml` — **not created. No approval exists.**
-- Approver: to be named. Per `.sdlc/config.yaml`, the learn phase is held by 架构, which is jaden in this workspace.
-- Target version, adoption scope, benefit and risk: to be filled in at approval.
+- Approval: jaden (架构), comment `01a255f6-b7fe-7aa8-83ae-cda2125d44f3`, 2026-12-08T14:02:42Z. The comment says "LP-004 is approved, scope VOMS for now."
+- Approved object: this lesson proposal as committed in `d7fba00`, sha256 `93644091832d10d6d1f6c1771c8c39fd9bb54c2f735b2fb941bcc20f5f0f5d84`.
+- Gate file: `gates/lesson-approval.yml` — `gate: PASS`, `approved_by: jaden`, `publish_scope: project`, `adoption_scope: project`. `validate_gate.py --file` passes.
+- Benefit: a "pre-existing" label is either backed by a base run or visibly marked "not verified" with a named risk owner.
+- Risk: QA and release work takes one base run per claimed pre-existing failure. Cost on WI-002 would have been six browser tests at two viewports.
+- Rollback: set this lesson's status to `deprecated` and record the reason in §6. No other file depends on it yet.
 
-## 5. Publish — not published
+## 5. Publish — published (VOMS, project scope)
 
-Leave this section empty until a named approval exists and `validate_gate.py --file <gate-file>` passes.
+- Status set to `published` in the frontmatter. Scope is VOMS only (`project`). It is not published to organization scope.
+- Target: the WI-002 QA checklist named in §2. **No shared checklist file exists yet**, so there is no file to edit. The rule takes effect through this lesson record and the approval gate. The next QA report for a VOMS work item should follow it. It should not be treated as a checked-in checklist item.
+- Not pushed. The change is a local commit on the lesson branch, and push is outside this lesson's permissions.
 
 ## 6. Observe again — not started
+
+Next observation: the next VOMS QA report or release gate that labels any failure "pre-existing". Check whether it cites a base-commit run or a named "not verified" owner. If the rule is ignored or applied too broadly, raise an amendment with the evidence, or deprecate it.

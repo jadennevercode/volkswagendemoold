@@ -1,0 +1,33 @@
+gate: PASS
+approved_by: jaden
+decided_at: 2026-12-08T14:02:42Z
+approvals:
+  - by: jaden
+    roles: [架构]
+    at: 2026-12-08T14:02:42Z
+scope: lesson-approval
+merged_revision: "sha256:93644091832d10d6d1f6c1771c8c39fd9bb54c2f735b2fb941bcc20f5f0f5d84"
+publish_scope: project
+adoption_scope: project
+status_reason: >-
+  jaden（架构）在评论 01a255f6-b7fe-7aa8-83ae-cda2125d44f3 中明确批准 LP-004，
+  范围 VOMS（project）。批准对象是 commit d7fba00 中的 lesson.md 提案原文；
+  同一评论接受 WI-002 的五项改进及其负责人。
+deterministic_checks:
+  passed: 4
+  failed: 0
+  details: >-
+    (1) 批准对象 sha256 与 d7fba00 提案原文一致；
+    (2) 引用的 WI-002 证据（qa-report.md E1、gates/release.yml status_reason、
+    evidence-case.md §6 与第 125 行、build-evidence.md §5 与第 63 行）已逐条核对存在；
+    (3) validate_gate.py --file 通过；
+    (4) 未运行历史回放（见 lesson.md §3 的未完成项）。
+top_issues: []
+waiver: null
+history: []
+approval_object:
+  source_commit: d7fba00
+  lesson_sha256: "sha256:93644091832d10d6d1f6c1771c8c39fd9bb54c2f735b2fb941bcc20f5f0f5d84"
+  target_kind: checklist
+  target_path: "WI-002 QA checklist (project-level; no shared checklist file exists yet)"
+  scope: project
