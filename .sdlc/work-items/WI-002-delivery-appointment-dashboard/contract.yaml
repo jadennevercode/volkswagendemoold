@@ -1,0 +1,459 @@
+# Execution Contract — WI-002 Delivery Appointment Dashboard
+#
+# Single source of truth for what this change must do, how it is designed,
+# what it may touch, and how it is released and rolled back.
+# Status: draft (version 1). Not approved. Build does not start until jaden
+# approves it on the gate (contract-approval) with a named decision.
+# Basis: exploration.md (approved by jaden on issue 01a254af, 2026-12-08) and
+# the eleven decisions recorded in work-item.yaml notes.
+
+version: 1
+status: draft
+approved_by: ""
+approved_at: ""
+
+# ===========================================================================
+# Block 1 — Business intent: what changes and how we know it is done
+# Readers: business owner, product, QA
+# ===========================================================================
+
+outcomes:
+  - id: O1
+    text: "Store and regional delivery teams see, the moment the order list opens, which deliveries are actually locked in and which are at risk. The numbers they quote in the morning call agree with each other and with the order list."
+  - id: O2
+    text: "Every number on the dashboard can be traced in one click to the exact orders behind it, on the existing order list, so the team can check the figures themselves."
+
+requirements:
+  - id: R1
+    text: "The dashboard shows the agreed tiles, dated and scoped to the viewer's own orders, and hides the audit-only tile from people without audit permission."
+    criteria: ["1.1", "1.2", "1.3", "4.1", "4.2"]
+  - id: R2
+    text: "Each tile counts orders by the agreed definitions, using one business date for every tile, the list and the row badges."
+    criteria: ["2.1", "2.2", "2.3", "2.4", "2.5"]
+  - id: R3
+    text: "Each tile links to the real order list, with a visible filter and a total equal to the number clicked, and the audit-only link is refused for everyone else."
+    criteria: ["3.1", "3.2", "3.3", "3.4"]
+  - id: R4
+    text: "The dashboard is read-only and writes nothing to the audit trail, notifications or orders."
+    criteria: ["5.1", "5.2"]
+  - id: R5
+    text: "No customer contact details appear on the dashboard."
+    criteria: ["6.1"]
+  - id: R6
+    text: "Row badges on the order list follow the same rules as the tiles."
+    criteria: ["7.1", "7.2", "7.3"]
+  - id: R7
+    text: "The dashboard replaces the placeholder cards on the Workbench, the first page people land on."
+    criteria: ["8.1"]
+  - id: R8
+    text: "The standard demo dataset gives the dashboard a realistic baseline, and the numbers are reconciled against an independent calculation."
+    criteria: ["9.1", "9.2", "9.3"]
+  - id: R9
+    text: "Users are told that notification records in this version are simulated."
+    criteria: ["10.1"]
+
+criteria:
+  # --- R1 Dashboard content and role visibility -----------------------------
+  - id: "1.1"
+    ears: "WHEN an authorised user opens the dashboard THEN the system SHALL show the tiles Confirmed appointments, Date-only bookings and At-risk / overdue, each as an integer count, and SHALL also show Unnotified reschedules only to holders of the view_audit_trail permission."
+    verification: automated
+    verified_by: ""
+    notes: "Example, Shanghai operations supervisor (Han Yifei, view_audit_trail granted): four tiles. Example, sales consultant: three tiles."
+  - id: "1.2"
+    ears: "WHEN the dashboard is shown THEN the system SHALL display the text \"as of 3 Aug 2026\" taken from the single business-date constant that the order list uses, and SHALL NOT use the viewer's browser clock."
+    verification: automated
+    verified_by: ""
+    notes: "Decision 1, option A."
+  - id: "1.3"
+    ears: "IF the requesting user does not hold view_audit_trail THEN the system SHALL omit the Unnotified reschedules tile from the page and from the API response, not show it greyed out or masked."
+    verification: automated
+    verified_by: ""
+    notes: "Parent definition 6."
+  - id: "4.1"
+    ears: "WHEN a user requests the dashboard THEN the system SHALL compute every count only over the same order set that the order list returns to that user, so each tile equals the list total for the same user and the same filter."
+    verification: automated
+    verified_by: ""
+    notes: "Scope is applied by the existing visible_orders function, shared with the list and search."
+  - id: "4.2"
+    ears: "IF the requesting user's visible order set is empty THEN the system SHALL show every count as zero with the message \"No orders in your scope\" and SHALL NOT show an error."
+    verification: automated
+    verified_by: ""
+    notes: ""
+
+  # --- R2 Definitions -----------------------------------------------------------
+  - id: "2.1"
+    ears: "WHEN counting Confirmed appointments THEN the system SHALL count orders whose status is in the Pending Delivery population (LOCKED, IN_PRODUCTION, OFF_LINE, IN_TRANSIT, READY_FOR_DELIVERY) and that have a delivery window (start and end time) agreed with the customer."
+    verification: automated
+    verified_by: ""
+    notes: "Parent definition 1 with decision 8. Example: an IN_TRANSIT order with window 12 Aug 09:00 to 11:00 Asia/Shanghai is counted. A DELIVERED order with a window is not."
+  - id: "2.2"
+    ears: "WHEN counting Date-only bookings THEN the system SHALL count orders in the Pending Delivery population that have an estimated delivery date and no delivery window; orders with no date are not counted."
+    verification: automated
+    verified_by: ""
+    notes: "Parent definition 2. Example: a LOCKED order with ETA 14 Sep and no window is counted."
+  - id: "2.3"
+    ears: "WHEN counting At-risk / overdue THEN the system SHALL count each order in the Pending Delivery population once if either its estimated delivery date is before the business date, or its estimated delivery date is from the business date to the business date plus 6 days inclusive and it has no delivery window."
+    verification: automated
+    verified_by: ""
+    notes: "Parent definition 4, decisions 6 and 7. Overdue applies whether or not a window exists. Boundary examples with business date 3 Aug: ETA 2 Aug with a window is counted (overdue); ETA 5 Aug with a window is not counted (not overdue, and it has a window); ETA 9 Aug with no window is counted (at-risk); ETA 10 Aug with no window is not counted. Reading confirmed with jaden in open decision D2."
+  - id: "2.4"
+    ears: "WHEN counting Unnotified reschedules THEN the system SHALL count each order in the Pending Delivery population whose latest reschedule has no matching notification record, where a reschedule is a delivery-date change with a recorded old value or a delivery-window change where a previous window existed, and the first window assignment and initial system pushes with no old value are not reschedules."
+    verification: automated
+    verified_by: ""
+    notes: "Decisions 3 (option A, V1.0 date changes count), 4 (first window is not a reschedule), 5 (exclude initial pushes). Standard dataset before decision 2 gives 16 orders, Shanghai 7."
+  - id: "2.5"
+    ears: "WHEN a reschedule record and a notification record for the same order have the same change timestamp THEN the system SHALL treat that reschedule as notified, and IF an order has no reschedule record THEN the system SHALL NOT count it in Unnotified reschedules."
+    verification: automated
+    verified_by: ""
+    notes: "Explore fact F13: the audit log has no change key, so the join is order number plus timestamp equality. The join is specified here so that a reformatted timestamp cannot silently break it."
+
+  # --- R3 Drill-through -------------------------------------------------------
+  - id: "3.1"
+    ears: "WHEN a user clicks a tile count THEN the system SHALL open the order list with an appointment filter for that tile applied, a visible filter label naming the tile, and a total that equals the number on the tile, for each of the four tiles."
+    verification: automated
+    verified_by: ""
+    notes: "New GET /api/orders parameter appointment with values confirmed, date_only, at_risk_or_overdue and unnotified. Decision 9: new list filters, not a dashboard-only list."
+  - id: "3.2"
+    ears: "WHEN a user opens an order's detail from a filtered list and returns to the list THEN the system SHALL keep the appointment filter, the label and the total unchanged."
+    verification: automated
+    verified_by: ""
+    notes: "Parent requirement: the numbers must still match when detail is opened from the list."
+  - id: "3.3"
+    ears: "IF a user without view_audit_trail requests the appointment filter unnotified THEN the system SHALL reject the request with 403 and return no order data."
+    verification: automated
+    verified_by: ""
+    notes: "Refused on the server, not only hidden in the UI (parent definition 6)."
+  - id: "3.4"
+    ears: "WHEN the dashboard and the order list compute a tile count for the same user THEN both SHALL call the same predicate module, so that no definition exists in two places."
+    verification: automated
+    verified_by: ""
+    notes: "Build adds a parity test: for each tile, dashboard count equals list total on the standard dataset, for each of the scoped users in 4.1."
+
+  # --- R4 Read-only -----------------------------------------------------------
+  - id: "5.1"
+    ears: "WHEN the dashboard or any drill-through request is made THEN the system SHALL NOT create or change any order, audit log, notification or payment record."
+    verification: automated
+    verified_by: ""
+    notes: "Build compares a snapshot of the in-memory store before and after the request. The dashboard exposes only GET."
+  - id: "5.2"
+    ears: "WHEN the dashboard page renders THEN the system SHALL present no control that creates, edits, deletes or submits data."
+    verification: automated
+    verified_by: ""
+    notes: "Parent requirement: the whole page is read-only."
+
+  # --- R5 Privacy -------------------------------------------------------------
+  - id: "6.1"
+    ears: "WHEN the dashboard API response or page is produced THEN the system SHALL NOT include any customer name, phone number, email address or postal address."
+    verification: automated
+    verified_by: ""
+    notes: "Response schema is counts, labels, the as-of date and drill-through query strings only. Open decision D5 covers the order list itself."
+
+  # --- R6 Row badges --------------------------------------------------------
+  - id: "7.1"
+    ears: "WHEN the order list renders an overdue badge THEN the system SHALL apply the at-risk / overdue rule from criterion 2.3 using the server business date, and SHALL NOT compare against the browser clock."
+    verification: automated
+    verified_by: ""
+    notes: "Decision 11. Today the badge uses the browser calendar day and counts DRAFT and DEPOSITED orders as overdue; both change. Existing frontend unit tests in orderRules.test.ts are updated deliberately and named in the Build change list."
+  - id: "7.2"
+    ears: "WHEN the order list renders an at-risk badge THEN the system SHALL show it only for orders that meet the at-risk rule in criterion 2.3 and SHALL remove the existing three-day imminent badge that ignores status and window."
+    verification: automated
+    verified_by: ""
+    notes: "Removing the imminent badge is my reading of decision 11 (same rule as the tiles). Open decision D3 asks jaden to confirm."
+  - id: "7.3"
+    ears: "WHEN the order list response is produced THEN the system SHALL include the server business date as asOf, and every badge and tile on the same screen SHALL agree for the same order."
+    verification: automated
+    verified_by: ""
+    notes: "Additive response field. Parity test covers the standard dataset."
+
+  # --- R7 Workbench ---------------------------------------------------------
+  - id: "8.1"
+    ears: "WHEN a user opens the Workbench route THEN the system SHALL show the dashboard in place of the placeholder Pending Delivery and Delivering This Week cards and the \"data not connected\" note, and SHALL keep the same route."
+    verification: automated
+    verified_by: ""
+    notes: "Route confirmed at frontend/src/app/App.tsx:22 (workbench) and frontend/src/pages/WorkbenchPage.tsx."
+
+  # --- R8 Standard dataset baseline -------------------------------------------
+  - id: "9.1"
+    ears: "WHEN the standard demo dataset is built THEN the system SHALL give a delivery window to the share of pending orders with an estimated delivery date from the business date to 30 days ahead that is set in open decision D1, and SHALL set each window's start date equal to the order's estimated delivery date in the store's timezone."
+    verification: automated
+    verified_by: ""
+    notes: "Decision 2, option B. Keeping window start date equal to ETA preserves the invariant that setting a window also sets the ETA (Explore fact F9)."
+  - id: "9.2"
+    ears: "WHEN the standard demo dataset is built twice THEN the system SHALL produce identical orders, windows and notification records, and SHALL keep the existing 260 orders and invariants that test_seed.py checks."
+    verification: automated
+    verified_by: ""
+    notes: "The seed is generated from a fixed random seed. Existing overdue floor (MIN_OVERDUE_ORDERS) still passes."
+  - id: "9.3"
+    ears: "WHEN the dashboard is verified on the standard dataset THEN each tile count SHALL equal the value from an independent oracle written from the definitions in criteria 2.1 to 2.5, and SHALL NOT reuse the predicate module, and the new baseline figures SHALL be recorded in the QA test plan."
+    verification: automated
+    verified_by: ""
+    notes: "Explore figures (confirmed 0, date-only 167, Shanghai 61, overdue 25, at-risk 27, unnotified 16) were computed on the old seed and are superseded. Build records the new figures; they are not fixed here."
+
+  # --- R9 Simulated notifications ----------------------------------------------
+  - id: "10.1"
+    ears: "WHEN the Unnotified reschedules tile is shown THEN the system SHALL display a footnote stating that notification records in this version come from a simulator and are not real customer messages."
+    verification: manual
+    verified_by: "jaden"
+    notes: "Exploration C6 and assumption A3. Business owner checks the wording."
+
+# scope: the outcomes above, and nothing else.
+scope:
+  included:
+    - "Dashboard with four tiles (three for users without audit permission) on the Workbench route"
+    - "Four drill-through links, implemented as a new appointment filter on GET /api/orders with a visible label"
+    - "Shared predicate module used by the tiles, the list filter and the row badges"
+    - "Row badge rule change for overdue and at-risk, using the server business date"
+    - "Booked delivery windows in the standard demo dataset, deterministic and reconciled"
+    - "Footnote on the unnotified tile about simulated notifications"
+    - "Tests named in criterion 9.3 and in the Build change list"
+  excluded:
+    - "Real notification channels or delivery of any message"
+    - "Per-store or per-region business dates (the single DEMO_TODAY constant stays)"
+    - "Any change to the order list's columns, layout or existing filters other than the appointment filter and asOf field"
+    - "Any change to the audit trail, notification simulator, state machine, permissions or the delivery-window write path"
+    - "Dashboard exports, screenshots or print views (screenshots are Stage 5, Release)"
+    - "Persistence, database migration or any change to how the in-memory store restarts"
+    - "Editing any order from the dashboard"
+
+# ===========================================================================
+# Block 2 — Technical design: the approach and why
+# Readers: architecture, developers
+# ===========================================================================
+design:
+  approach: |
+    Add one predicate module that defines the five delivery-appointment populations and the
+    unnotified-reschedule rule once, in the backend. The order list gains an appointment
+    query parameter that applies the same predicates. The dashboard endpoint calls the same
+    functions over the viewer's visible orders and returns counts plus the query string for
+    each drill-through, so a tile and the list it opens cannot disagree. The business date
+    stays the existing constant, and the response carries it as asOf. The frontend stops
+    using the browser clock for overdue and at-risk badges and reads asOf from the server.
+    The Workbench route renders the dashboard in place of its placeholder cards. The standard
+    seed gains booked windows for a fixed share of upcoming pending deliveries. Each window's
+    start date equals the order's ETA, which keeps the existing rule that a window sets the ETA.
+    Nothing is persisted. The change is read-only except for seed content, which is rebuilt
+    on every start.
+
+  diagrams:
+    - title: "Dashboard and drill-through data flow"
+      relates_to: ["R1", "R2", "R3", "3.4", "4.1"]
+      mermaid: |
+        flowchart LR
+          U[Viewer] --> W[Workbench route]
+          W --> API1[GET /api/dashboard/delivery-appointments]
+          API1 --> VO[visible_orders for viewer]
+          VO --> P[delivery_appointments predicates]
+          P --> T[Tile counts and asOf]
+          T --> W
+          W -->|click tile| L[GET /api/orders with appointment filter]
+          L --> VO
+          L --> P
+          P --> LIST[Order list total equals tile count]
+          AUD{view_audit_trail?} -.->|no: hide tile, refuse unnotified| API1
+          AUD -.-> L
+
+    - title: "Unnotified reschedule rule"
+      relates_to: ["2.4", "2.5"]
+      mermaid: |
+        flowchart TD
+          A[Order in pending population] --> B{Has reschedule log?}
+          B -->|no| X[Not counted]
+          B -->|yes, latest| C{Old value recorded?}
+          C -->|no: initial push| X
+          C -->|yes| D{Window change with no previous window?}
+          D -->|yes: first window| X
+          D -->|no| E{Notification with same order and timestamp?}
+          E -->|yes| X
+          E -->|no| Y[Counted as unnotified]
+
+  decisions:
+    - id: TD1
+      decision: "One predicate module in the backend defines every appointment population and the reschedule rule."
+      chosen: "Shared functions called by the dashboard, the list filter and the badge parity test."
+      alternatives_rejected: "A dashboard-only endpoint returning order numbers (decision 9 option 2): duplicates the list logic and lets the two drift."
+      impact: "The list service gains a small new dependency. Predicate changes move the tiles and the list together."
+      revisit_at: "If the order list moves to a different query layer."
+    - id: TD2
+      decision: "Drill-through uses new parameters on the existing order list."
+      chosen: "GET /api/orders with appointment=confirmed | date_only | at_risk_or_overdue | unnotified."
+      alternatives_rejected: "Link to the nearest tab and say so on the tile (decision 9 option 3): weakest, the totals would not match."
+      impact: "Changes a shared endpoint. The change is additive and does not alter existing parameters."
+      revisit_at: ""
+    - id: TD3
+      decision: "The business date is the existing DEMO_TODAY constant, passed to the client as asOf."
+      chosen: "Single server source for the list, tiles, badges and the as-of text."
+      alternatives_rejected: "Per-store business date (decision 1 option B): new data and a new owner, not agreed. Browser clock: differs between viewers and changes daily."
+      impact: "The demo stays on a fixed date. The page must say so."
+      revisit_at: "When the system gains a real business-date setting."
+    - id: TD4
+      decision: "Booked windows are added to the standard seed by a deterministic rule, not in a separate scenario dataset."
+      chosen: "A fixed share of pending orders with ETA in the next 30 days receives a window whose start date equals the ETA."
+      alternatives_rejected: "A separate scenario dataset for screenshots (decision 2 option C): not what jaden asked for."
+      impact: "Changes the baseline everyone reconciles against. Existing tests that depend on the old numbers are named in Build."
+      revisit_at: ""
+    - id: TD5
+      decision: "The unnotified-reschedule tile uses the simulated notification records as they are."
+      chosen: "Count using the existing notification records, with a footnote that they are simulated."
+      alternatives_rejected: "Build a real notification channel: out of scope and not decided."
+      impact: "The number means what the simulator says, not a real customer contact."
+      revisit_at: "When a real notification channel is in scope."
+
+  data_contract:
+    - object: "Seed order delivery window (in-memory, rebuilt on start)"
+      change: "改造"
+      relates_to: ["9.1", "9.2", "2.1"]
+      fields:
+        - name: "start_at"
+          type: "datetime with explicit offset"
+          nullable: "null when no window"
+          semantics: "Start of the agreed time window in the store's local time, with offset"
+          legacy_value: "Not applicable: the seed is generated, not migrated."
+        - name: "end_at"
+          type: "datetime with explicit offset"
+          nullable: "null when no window"
+          semantics: "End of the agreed time window; must be after start_at"
+          legacy_value: "Not applicable."
+        - name: "store_timezone"
+          type: "IANA timezone string"
+          nullable: "null when no window"
+          semantics: "Store timezone; start and end are expressed in it"
+          legacy_value: "Not applicable."
+        - name: "estimated_delivery_date"
+          type: "date YYYY-MM-DD"
+          nullable: "existing field, unchanged"
+          semantics: "Equal to the calendar date of start_at in store_timezone for windowed orders"
+          legacy_value: "Not applicable."
+
+  api_contract:
+    - id: API-1
+      operation: "GET /api/dashboard/delivery-appointments"
+      change: "新增"
+      breaking: "No. New endpoint."
+      consumers: []
+      request: "No body. Authenticated viewer. Scope and permission come from the session."
+      response: "asOf (date, required); tiles (array, each with key, label, count integer, drillThrough query string, footnote or null). Tile unnotified present only when view_audit_trail is held."
+      errors: "401 unauthenticated. Other errors follow the existing API envelope."
+      compat: ""
+    - id: API-2
+      operation: "GET /api/orders with new query parameter appointment"
+      change: "新增"
+      breaking: "No. Additive parameter and additive asOf response field. Existing parameters are unchanged."
+      consumers: ["Order list page (frontend)", "Dashboard drill-through"]
+      request: "appointment: optional enum confirmed | date_only | at_risk_or_overdue | unnotified. Combined with existing filters by AND."
+      response: "Existing envelope plus asOf (date, required)."
+      errors: "403 when appointment=unnotified and the viewer lacks view_audit_trail, with no order data. 400 for an unknown appointment value, following the existing validation style."
+      compat: "Clients that do not send appointment see the same results as today."
+
+  impact:
+    interfaces: "新增：GET /api/dashboard/delivery-appointments (API-1). 新增：GET /api/orders parameter appointment and response field asOf (API-2, non-breaking). 行为变更：order list rows — the overdue and at-risk badges follow the tile rule instead of the browser clock; consumers: the order list page only."
+    data: "新增：delivery windows in the seed (booked share per D1). No schema or persisted data changes; in-memory only."
+    dependencies: "None new. Uses existing React and FastAPI code paths."
+    operations: "No monitoring in the demo environment. Build records response times and error counts for the two endpoints in its QA evidence."
+
+  nfr:
+    performance: "Not yet set. Proposed target in open decision D4: dashboard response within 500 ms at the 95th percentile on the standard dataset in the QA environment."
+    availability: "Not applicable: in-memory demo environment with no availability commitment. Jaden to confirm."
+    security: "Scope and permission enforced server-side in the dashboard and in the appointment filter. The response carries no contact fields (criterion 6.1). The audit tile is never sent to non-holders."
+    capacity: "Not applicable at demo scale (260 orders). The predicates are linear in the number of visible orders; revisit if the dataset grows past 10,000 orders."
+    concurrency: "The dashboard and the list only read. Each request reads one snapshot of the in-memory store. Writes from other users between the two requests can change the count a user sees; the list total at the time of the click is authoritative."
+    consistency: "Tiles, badges and the list use the same predicates for the same request. Dashboard and list are separate requests, so a change between them can separate the numbers. The contract accepts this and requires the parity tests in 3.4 and 7.3 to hold on the frozen standard dataset."
+    auditability: "Dashboard reads and appointment filters write no audit log (criterion 5.1). The existing audit trail is unchanged."
+
+# ===========================================================================
+# Block 3 — Change boundary: what may and may not change
+# Readers: architecture, developers
+# ===========================================================================
+boundary:
+  may_change:
+    - "backend/app/services: order query, order list service and the new delivery-appointment predicates and dashboard service"
+    - "backend/app/api: orders route parameter and new dashboard route"
+    - "backend/app/seed/generator.py: booked windows in the standard dataset"
+    - "backend/tests: order API, seed, scope and new dashboard and parity tests"
+    - "frontend/src/pages/WorkbenchPage.tsx and frontend/src/components/workbench: dashboard in place of placeholders"
+    - "frontend/src/components/orders: badge rule, quick filter label, appointment filter"
+    - "frontend/src/components/orders/orderRules.ts and its test file"
+    - "frontend/tests/e2e: workbench and list specs whose assertions depend on the old numbers, named in Build"
+  must_not_change:
+    - "backend/app/domain/state_machine.py (pending population is read, not redefined)"
+    - "backend/app/domain/permissions.py (no new permission; view_audit_trail is reused)"
+    - "backend/app/services/audit.py and the audit writer"
+    - "backend/app/services/notification_service.py (simulator behaviour)"
+    - "The delivery-window and delivery-date write paths in order_service.py (behaviour unchanged)"
+    - "DEMO_TODAY value (2026-08-03) in backend/app/seed/lifecycle.py"
+    - "Shared data models in backend/app/domain/models.py (no field added)"
+    - "Existing order list parameters, their meanings and the other quick filters"
+    - "CI configuration and deployment files"
+  allowed_actions: [lint, unit-test, build, vcs-commit]
+  escalation:
+    - "Any change needed in a must_not_change item"
+    - "Any action outside allowed_actions, including push, deploy or migration"
+    - "Evidence that a definition in this contract conflicts with the data or with the order list (return to Amendment)"
+    - "A test not named in this contract fails because of the new numbers"
+    - "The standard seed cannot satisfy criterion 9.1 at the share set in D1"
+
+# ===========================================================================
+# Block 4 — Release and operations
+# Readers: operations, release authority
+# ===========================================================================
+release:
+  strategy: "One release. No feature flag: the change is read-only and additive, and the only data change is seed content rebuilt on start."
+  rollback: "Revert the change commit. Old clients ignore the new parameter and field. The Workbench returns to its placeholder cards."
+  rollback_data_state: "Nothing persists. The in-memory store is rebuilt on restart, so there is no data to restore. Bookmarked links with an appointment parameter will simply show the unfiltered list after rollback."
+  monitoring: "In QA: response time and error count for the two endpoints across the QA run, and the parity and oracle tests. No production monitoring exists in this environment."
+  support: "Jaden, as business owner and operations holder, takes reports of mismatched numbers. A mismatch is treated as a defect against criteria 3.1 and 7.3."
+
+# ===========================================================================
+# Cross-cutting: applicable policies and open decisions
+# ===========================================================================
+policies:
+  - ".sdlc/config.yaml data_policy: no secrets, credentials or contact data in evidence"
+  - "Common coding and testing rules: AAA tests, no silent error handling, no hardcoded thresholds outside named constants"
+
+# Gate rule: every open decision must be closed or accepted before contract approval.
+open_decisions:
+  - id: D1
+    question: "What share of pending orders with an estimated delivery date from today to 30 days ahead gets a booked window in the standard seed?"
+    status: open
+    resolution: "Recommendation: 30%. Accepted range 20% to 40%. Criterion 9.1 uses the chosen value; Build fixes it in the generator."
+    owner: "jaden"
+    deadline: "Before contract approval"
+    revisit_at: ""
+  - id: D2
+    question: "Do the four tiles mean three tiles with At-risk / overdue as one combined count (as the request lists), or four tiles with overdue and at-risk separately (as the Explore table lists)?"
+    status: open
+    resolution: "Recommendation: one combined tile, matching the request's four bullets. Criterion 2.3 and filter value at_risk_or_overdue assume this. Also confirm the reading of the boundary in 2.3: ETA before the business date counts as overdue even when a window exists."
+    owner: "jaden"
+    deadline: "Before contract approval"
+    revisit_at: ""
+  - id: D3
+    question: "Should the order list's three-day imminent badge (status- and window-blind, from the browser clock) be removed and replaced by the at-risk badge?"
+    status: open
+    resolution: "Recommendation: yes. Criterion 7.2 assumes it. Decision 11 asked for the same rule as the tiles, and this badge is not in the agreed definitions."
+    owner: "jaden"
+    deadline: "Before contract approval"
+    revisit_at: ""
+  - id: D4
+    question: "What is the response-time target for the dashboard and the filtered list?"
+    status: open
+    resolution: "Proposed: 500 ms at the 95th percentile on the standard dataset in QA. Not measured yet."
+    owner: "jaden"
+    deadline: "Before contract approval"
+    revisit_at: ""
+  - id: D5
+    question: "The order list may already show customer phone or other contact columns. Is that acceptable on the page a drill-through opens, given that criterion 6.1 applies to the dashboard only?"
+    status: open
+    resolution: "Recommendation: accept, because this change does not alter the order list's columns (scope excludes it). Confirm, or name the columns to remove, which would be a separate amendment."
+    owner: "jaden"
+    deadline: "Before contract approval"
+    revisit_at: ""
+
+# ===========================================================================
+# Role views: the renderer uses this to build one tab per role.
+# Roles are the controlled vocabulary: business owner, architecture, developer, QA, operations.
+# ===========================================================================
+role_views:
+  业务负责人: [outcomes, requirements, criteria, scope, open_decisions]
+  架构:       [design, boundary, policies, open_decisions]
+  开发:       [criteria, design, boundary, policies]
+  QA:         [criteria, scope, design.impact, design.data_contract, design.api_contract, release.rollback]
+  运维:       [release, design.nfr, design.impact]
