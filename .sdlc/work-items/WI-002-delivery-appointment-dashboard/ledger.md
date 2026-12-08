@@ -23,3 +23,14 @@ Append-only progress log. Each entry names the source, the artifact, the actor a
 - New criterion 1.4 for the split line. Criteria 26. `coverage_stats.py --phase contract`: ok, no open decisions, no failures.
 - Added `review/page-sketch.svg` and `review/page-sketch.png` (wireframe for both roles, numbers shown as nn). Re-rendered `review/contract.html`.
 - **Not done:** contract approval (no named decision recorded), seed recomputation, build. The at-risk figure will change once windows are added; the old-seed example "25 overdue · 27 at risk" is illustrative only.
+
+## 2026-12-08, Build (Stage 3)
+
+- **Build self-check complete; build commit `73f694f` (local only, not pushed).** Actor: sdlc-build-en (SDLC Builder).
+  - Source: `contract.yaml` v1 (approved by jaden), `change-scope.yaml` v1.
+  - Changed: backend predicates, dashboard service and route, order list filter and flags, seed booked windows (30%); frontend Workbench dashboard, badge rule, drill-through label, detail back link; tests.
+  - Checks: backend pytest 154 passed; frontend vitest 29 passed; tsc and vite build pass; e2e desktop-1440 serial 24 passed, 1 pre-existing failure (screenshot label, see build-evidence §5); check_scope ok.
+  - Criteria covered by Build's self-check: 1.1 1.2 1.3 1.4 2.1 2.2 2.3 2.4 2.5 3.1 3.2 3.3 3.4 4.1 4.2 5.1 5.2 6.1 7.1 7.2 7.3 8.1 9.1 9.2 9.3 10.1 _Criteria: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 4.1, 4.2, 5.1, 5.2, 6.1, 7.1, 7.2, 7.3, 8.1, 9.1, 9.2, 9.3, 10.1_
+  - **Blocked, needs decision:** the dashboard route is not registered in `app/main.py`, which is outside the change scope. One-line scope request in build-evidence §7. Live route unverified until approved; verified via a harness outside the repo.
+  - Open for jaden: keep or remove the two Workbench chart frames (build-evidence §6); criterion 10.1 wording check (manual).
+  - Remaining uncertainty: no QA run; response-time target (500 ms p95) not measured; criteria 1.2 and 4.2 have no automated test.
