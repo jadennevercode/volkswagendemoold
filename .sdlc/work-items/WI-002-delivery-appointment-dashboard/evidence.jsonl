@@ -1,0 +1,2 @@
+{"ts": "2026-12-08T07:52:30Z", "actor": "jaden", "action": "phase_reviewed", "input_refs": ["work-item.yaml"], "output_refs": [], "result": "ok", "correlation": "WI-002", "notes": "intake · 业务负责人 · ok. Intake answers provided on issue 01a25493 (comment 01a254a2); approved by jaden."}
+{"ts": "2026-12-08T07:52:30Z", "actor": "sdlc-orchestrator", "action": "status_changed", "input_refs": ["work-item.yaml"], "output_refs": ["work-item.yaml"], "result": "ok", "correlation": "WI-002", "notes": "Proposed → Exploring after intake approval"}
