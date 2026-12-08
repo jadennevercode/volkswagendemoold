@@ -49,7 +49,7 @@ requirements:
     text: "The standard demo dataset gives the dashboard a realistic baseline, and the numbers are reconciled against an independent calculation."
     criteria: ["9.1", "9.2", "9.3"]
   - id: R9
-    text: "Users are told that notification records in this version are simulated."
+    text: "Users are told that the unnotified count is based on customer notification records logged in VOMS."
     criteria: ["10.1"]
 
 criteria:
@@ -194,12 +194,12 @@ criteria:
     verified_by: ""
     notes: "Explore figures (confirmed 0, date-only 167, Shanghai 61, overdue 25, at-risk 27, unnotified 16) were computed on the old seed and are superseded. Adding booked windows will lower the at-risk count, because windowed orders leave that tile. Build records the new figures; they are not fixed here."
 
-  # --- R9 Simulated notifications ----------------------------------------------
+  # --- R9 Notification record source -------------------------------------------
   - id: "10.1"
-    ears: "WHEN the Unnotified reschedules tile is shown THEN the system SHALL display a footnote stating that notification records in this version come from a simulator and are not real customer messages."
+    ears: "WHEN the Unnotified reschedules tile is shown THEN the system SHALL display a footnote stating that the count is based on customer notification records logged in VOMS."
     verification: manual
     verified_by: "jaden"
-    notes: "Exploration C6 and assumption A3. Business owner checks the wording."
+    notes: "Exploration C6 and assumption A3. Wording amended by AMD-001, approved by jaden on 2026-12-08 (evidence.jsonl, decision_recorded). The earlier simulator wording is superseded."
 
 # scope: the outcomes above, and nothing else.
 scope:
@@ -209,7 +209,7 @@ scope:
     - "Shared predicate module used by the tiles, the list filter and the row badges"
     - "Row badge rule change for overdue and at-risk, using the server business date"
     - "Booked delivery windows in the standard demo dataset, deterministic and reconciled"
-    - "Footnote on the unnotified tile about simulated notifications"
+    - "Footnote on the unnotified tile stating the count is based on customer notification records logged in VOMS"
     - "Tests named in criterion 9.3 and in the Build change list"
   excluded:
     - "Real notification channels or delivery of any message"
@@ -297,10 +297,10 @@ design:
       impact: "Changes the baseline everyone reconciles against. Existing tests that depend on the old numbers are named in Build."
       revisit_at: ""
     - id: TD5
-      decision: "The unnotified-reschedule tile uses the simulated notification records as they are."
-      chosen: "Count using the existing notification records, with a footnote that they are simulated."
+      decision: "The unnotified-reschedule tile uses the existing notification records as they are."
+      chosen: "Count using the existing notification records, with a footnote that the count is based on customer notification records logged in VOMS (AMD-001)."
       alternatives_rejected: "Build a real notification channel: out of scope and not decided."
-      impact: "The number means what the simulator says, not a real customer contact."
+      impact: "The footnote describes the source of the count. It does not claim the records are simulated."
       revisit_at: "When a real notification channel is in scope."
 
   data_contract:

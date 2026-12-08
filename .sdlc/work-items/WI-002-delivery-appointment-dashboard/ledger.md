@@ -61,3 +61,8 @@ Append-only progress log. Each entry names the source, the artifact, the actor a
 - **QA request:** the reconciliation pack shows each persona's order-list total beside their tiles, because the sales consultant and the supervisor see the same Shanghai numbers.
 - **Checks:** tsc, vitest 29, vite build, and WI-002 realism e2e (21 per viewport, fresh API) pass; scope check clean.
 - **Next:** hand to QA.
+- **AMD-001 applied** (actor: sdlc-contract-en, trigger comment 01a25502). Criterion 10.1, R9, the scope footnote item and TD5 now say the count is based on customer notification records logged in VOMS, matching the approved decision (jaden, 09:28:41Z) and the shipped footnote. `review/contract.html` regenerated. Contract stays at version 1. Not committed. Open: jaden to decide whether to bump the version and commit.
+
+## 2026-12-08, QA approved
+
+- **QA review approved by jaden** (VGCS-35), signing as QA. 50/50 independent checks pass. Six pre-existing browser failures at 1366/1920 in the delivery-window screens accepted as known issues; criteria 4.2, 7.2 and the 500 ms p95 measurement accepted as follow-ups; contact details and the as-of date checked by hand on the build screenshots.
