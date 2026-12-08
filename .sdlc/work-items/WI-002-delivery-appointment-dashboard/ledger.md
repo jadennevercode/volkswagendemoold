@@ -66,3 +66,12 @@ Append-only progress log. Each entry names the source, the artifact, the actor a
 ## 2026-12-08, QA approved
 
 - **QA review approved by jaden** (VGCS-35), signing as QA. 50/50 independent checks pass. Six pre-existing browser failures at 1366/1920 in the delivery-window screens accepted as known issues; criteria 4.2, 7.2 and the 500 ms p95 measurement accepted as follow-ups; contact details and the as-of date checked by hand on the build screenshots.
+
+## 2026-12-08, Release (Stage 5)
+
+- **Release evidence assembled** (actor: sdlc-release-en, issue VGCS-36). Source: `qa-report.md` (QA approved by jaden, 10:18Z), `contract.yaml` v1 with AMD-001, `change-scope.yaml` v2, HEAD `0d1f324`.
+  - Artifacts: `evidence-case.md`; screenshots and reconciliation sheets in `release/` (Shanghai operations supervisor and sales consultant; four tiles and the drill-through order list with totals).
+  - Checks run: `coverage_stats --phase release` ok (26/26); `check_scope` ok (0 violations); backend pytest pass; vitest 29 pass; typecheck pass. Tile counts equal list totals for every tile and both personas.
+  - Gaps, not fixed by this agent: `validate_gate` fails (no `gates/` directory); `contract.yaml` still `status: draft` with empty approval fields; `work-item.yaml` still `Exploring`.
+  - Not done: no decision recorded, no deploy, no push, no gate file. The release decision is jaden's.
+- **Remaining uncertainty:** the consultant and supervisor show identical Shanghai figures because the seed has one Shanghai consultant; scope narrowing is covered by QA's oracle, not by the screenshots.

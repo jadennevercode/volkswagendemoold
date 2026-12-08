@@ -1,0 +1,141 @@
+{
+  "personas": {
+    "operations-supervisor": {
+      "role": "OPERATIONS_SUPERVISOR",
+      "asOf": "as of 3 Aug 2026",
+      "tiles": [
+        {
+          "label": "At-risk / overdue: 19. Open the matching orders.",
+          "href": "/orders?appointment=at_risk_or_overdue",
+          "text": "AT-RISK / OVERDUE 19 10 overdue · 9 at risk"
+        },
+        {
+          "label": "Confirmed appointments: 12. Open the matching orders.",
+          "href": "/orders?appointment=confirmed",
+          "text": "CONFIRMED APPOINTMENTS 12"
+        },
+        {
+          "label": "Date-only bookings: 49. Open the matching orders.",
+          "href": "/orders?appointment=date_only",
+          "text": "DATE-ONLY BOOKINGS 49"
+        },
+        {
+          "label": "Unnotified reschedules: 7. Open the matching orders.",
+          "href": "/orders?appointment=unnotified",
+          "text": "UNNOTIFIED RESCHEDULES 7 Based on customer notification records logged in VOMS."
+        }
+      ],
+      "drills": [
+        {
+          "tile": "At-risk / overdue",
+          "tileCountText": "AT-RISK / OVERDUE 19 10 overdue · 9 at risk",
+          "listTotal": {
+            "showingTotal": "19",
+            "filterLabel": "At-risk / overdue",
+            "filterLabelTotal": "19"
+          },
+          "href": "/orders?appointment=at_risk_or_overdue"
+        },
+        {
+          "tile": "Confirmed appointments",
+          "tileCountText": "CONFIRMED APPOINTMENTS 12",
+          "listTotal": {
+            "showingTotal": "12",
+            "filterLabel": "Confirmed appointments",
+            "filterLabelTotal": "12"
+          },
+          "href": "/orders?appointment=confirmed"
+        },
+        {
+          "tile": "Date-only bookings",
+          "tileCountText": "DATE-ONLY BOOKINGS 49",
+          "listTotal": {
+            "showingTotal": "49",
+            "filterLabel": "Date-only bookings",
+            "filterLabelTotal": "49"
+          },
+          "href": "/orders?appointment=date_only"
+        },
+        {
+          "tile": "Unnotified reschedules",
+          "tileCountText": "UNNOTIFIED RESCHEDULES 7 Based on customer notification records logged in VOMS.",
+          "listTotal": {
+            "showingTotal": "7",
+            "filterLabel": "Unnotified reschedules",
+            "filterLabelTotal": "7"
+          },
+          "href": "/orders?appointment=unnotified"
+        }
+      ],
+      "workbenchContacts": {
+        "phoneLikeFound": false,
+        "emailLikeFound": false
+      },
+      "listContacts": {
+        "phoneLikeFound": false,
+        "emailLikeFound": false
+      }
+    },
+    "sales-consultant": {
+      "role": "SALES_CONSULTANT",
+      "asOf": "as of 3 Aug 2026",
+      "tiles": [
+        {
+          "label": "At-risk / overdue: 19. Open the matching orders.",
+          "href": "/orders?appointment=at_risk_or_overdue",
+          "text": "AT-RISK / OVERDUE 19 10 overdue · 9 at risk"
+        },
+        {
+          "label": "Confirmed appointments: 12. Open the matching orders.",
+          "href": "/orders?appointment=confirmed",
+          "text": "CONFIRMED APPOINTMENTS 12"
+        },
+        {
+          "label": "Date-only bookings: 49. Open the matching orders.",
+          "href": "/orders?appointment=date_only",
+          "text": "DATE-ONLY BOOKINGS 49"
+        }
+      ],
+      "drills": [
+        {
+          "tile": "At-risk / overdue",
+          "tileCountText": "AT-RISK / OVERDUE 19 10 overdue · 9 at risk",
+          "listTotal": {
+            "showingTotal": "19",
+            "filterLabel": "At-risk / overdue",
+            "filterLabelTotal": "19"
+          },
+          "href": "/orders?appointment=at_risk_or_overdue"
+        },
+        {
+          "tile": "Confirmed appointments",
+          "tileCountText": "CONFIRMED APPOINTMENTS 12",
+          "listTotal": {
+            "showingTotal": "12",
+            "filterLabel": "Confirmed appointments",
+            "filterLabelTotal": "12"
+          },
+          "href": "/orders?appointment=confirmed"
+        },
+        {
+          "tile": "Date-only bookings",
+          "tileCountText": "DATE-ONLY BOOKINGS 49",
+          "listTotal": {
+            "showingTotal": "49",
+            "filterLabel": "Date-only bookings",
+            "filterLabelTotal": "49"
+          },
+          "href": "/orders?appointment=date_only"
+        }
+      ],
+      "workbenchContacts": {
+        "phoneLikeFound": false,
+        "emailLikeFound": false
+      },
+      "listContacts": {
+        "phoneLikeFound": false,
+        "emailLikeFound": false
+      }
+    }
+  }
+}
