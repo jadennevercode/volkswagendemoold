@@ -94,10 +94,11 @@ def test_audit_tile_is_omitted_for_roles_without_audit_permission(dashboard_clie
     assert [tile["key"] for tile in body["tiles"]] == ["confirmed", "date_only", "at_risk_or_overdue"]
 
 
-def test_audit_tile_carries_the_simulator_footnote(dashboard_client):
+def test_audit_tile_carries_the_notification_source_footnote(dashboard_client):
     body = dashboard_client.get(
         "/api/dashboard/delivery-appointments", headers=headers_for(RoleCode.OPERATIONS_SUPERVISOR)
     ).json()
+    assert _tiles_by_key(body)["unnotified"]["footnote"] == "Based on customer notification records logged in VOMS."
     assert _tiles_by_key(body)["unnotified"]["footnote"] == UNNOTIFIED_FOOTNOTE
 
 

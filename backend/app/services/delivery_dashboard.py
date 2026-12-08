@@ -25,7 +25,7 @@ from app.services.delivery_appointments import (
 
 EMPTY_SCOPE_MESSAGE = "No orders in your scope"
 UNNOTIFIED_FOOTNOTE = (
-    "Notification records in this version come from a simulator and are not real customer messages."
+    "Based on customer notification records logged in VOMS."
 )
 
 TILE_LABELS: dict[str, str] = {
