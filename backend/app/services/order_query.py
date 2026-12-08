@@ -48,6 +48,8 @@ class OrderQuery:
     eta_from: str | None = None
     eta_to: str | None = None
     quick_filter: QuickFilter = QuickFilter.ALL
+    # WI-002 API-2: one of the delivery-appointment codes, or None for no appointment filter.
+    appointment: str | None = None
     page: int = 1
     page_size: int = DEFAULT_PAGE_SIZE
     sort_by: str = DEFAULT_SORT_BY

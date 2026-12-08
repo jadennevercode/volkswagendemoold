@@ -1,5 +1,7 @@
 import type {
+  AppointmentCode,
   ChangeReason,
+  DeliveryAppointmentDashboard,
   Dictionaries,
   OrderDetailResponse,
   OrderListResponse,
@@ -72,6 +74,7 @@ export interface OrderQuery {
   etaFrom?: string;
   etaTo?: string;
   quickFilter?: QuickFilter;
+  appointment?: AppointmentCode;
   page?: number;
   pageSize?: number;
   sortBy?: string;
@@ -100,6 +103,9 @@ export const api = {
     const qs = buildOrderQuery(query);
     return request<OrderListResponse>(`/orders${qs ? `?${qs}` : ''}`);
   },
+
+  getDeliveryAppointments: () =>
+    request<DeliveryAppointmentDashboard>('/dashboard/delivery-appointments'),
 
   getOrder: (orderNo: string) => request<OrderDetailResponse>(`/orders/${orderNo}`),
 

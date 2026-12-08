@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Icon, Tooltip } from '@/components/ui';
 import { ChartFrame } from '@/components/workbench/ChartFrame';
-import { DataNotConnectedNote } from '@/components/workbench/DataNotConnectedNote';
-import { KpiCard } from '@/components/workbench/KpiCard';
+import { DeliveryAppointmentDashboard } from '@/components/workbench/DeliveryAppointmentDashboard';
 import { PLACEHOLDER_TOOLTIP } from '@/data/navigation';
 import { useSession } from '@/hooks/useSession';
 
@@ -14,29 +13,6 @@ import { useSession } from '@/hooks/useSession';
  * plainly that live data is not connected. The page also does something the
  * PRD only implies — it points the operator at the module that *is* live.
  */
-
-const KPIS = [
-  {
-    label: 'Orders This Month',
-    unit: 'orders',
-    footnote: 'Source · VOMS Order Service',
-  },
-  {
-    label: 'Pending Delivery',
-    unit: 'orders',
-    footnote: 'Locked through Ready for Delivery',
-  },
-  {
-    label: 'Delivering This Week',
-    unit: 'orders',
-    footnote: 'Estimated delivery date within 7 days',
-  },
-  {
-    label: 'Delivery Achievement Rate',
-    unit: '%',
-    footnote: 'Delivered on or before the committed date',
-  },
-] as const;
 
 const MONTHS = [
   'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb',
@@ -70,14 +46,8 @@ export function WorkbenchPage() {
         </Tooltip>
       </header>
 
-      <div className="grid grid-cols-4 gap-4">
-        {KPIS.map((kpi) => (
-          <KpiCard key={kpi.label} label={kpi.label} unit={kpi.unit} footnote={kpi.footnote} />
-        ))}
-      </div>
+      <DeliveryAppointmentDashboard />
 
-      {/* The note is centred over the chart row: the largest empty region on the
-          page, and the one a viewer will question first. */}
       <div className="relative">
         <div className="grid grid-cols-12 gap-4">
           <ChartFrame
@@ -98,7 +68,6 @@ export function WorkbenchPage() {
           />
         </div>
 
-        <DataNotConnectedNote />
       </div>
 
       <aside className="panel flex items-center justify-between gap-6 px-4 py-3">

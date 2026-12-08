@@ -1,0 +1,148 @@
+# Managed Change Area — Build boundary for WI-002.
+# Materialises contract v1 block 3 (boundary.may_change / must_not_change).
+# Edit rule: a change outside `write` means a version+1 scope and a scope-expansion gate.
+
+version: 1
+work_item: WI-002
+based_on_contract_version: 1
+
+# Revision the workspace was at when this scope was declared (git rev-parse HEAD).
+base_revision: "626abef1be563f63f06366f6abbc6ebcb084f0b6"
+
+derived_from:
+  may_change:
+    - "backend/app/services: order query, order list service and the new delivery-appointment predicates and dashboard service"
+    - "backend/app/api: orders route parameter and new dashboard route"
+    - "backend/app/seed/generator.py: booked windows in the standard dataset"
+    - "backend/tests: order API, seed, scope and new dashboard and parity tests"
+    - "frontend/src/pages/WorkbenchPage.tsx and frontend/src/components/workbench: dashboard in place of placeholders"
+    - "frontend/src/components/orders: badge rule, quick filter label, appointment filter"
+    - "frontend/src/components/orders/orderRules.ts and its test file"
+    - "frontend/tests/e2e: workbench and list specs whose assertions depend on the old numbers, named in Build"
+  must_not_change:
+    - "backend/app/domain/state_machine.py (pending population is read, not redefined)"
+    - "backend/app/domain/permissions.py (no new permission; view_audit_trail is reused)"
+    - "backend/app/services/audit.py and the audit writer"
+    - "backend/app/services/notification_service.py (simulator behaviour)"
+    - "The delivery-window and delivery-date write paths in order_service.py (behaviour unchanged)"
+    - "DEMO_TODAY value (2026-08-03) in backend/app/seed/lifecycle.py"
+    - "Shared data models in backend/app/domain/models.py (no field added)"
+    - "Existing order list parameters, their meanings and the other quick filters"
+    - "CI configuration and deployment files"
+
+# Approval: contract v1 is approved (evidence.jsonl, 2026-12-08T08:37:26Z). This scope
+# is the Build's own v1 declaration; owner acceptance is requested on the build review.
+approved_by: ""
+approved_at: null
+
+read:
+  - ".sdlc/**"
+  - "backend/app/**"
+  - "backend/tests/**"
+  - "backend/pyproject.toml"
+  - "backend/uv.lock"
+  - "frontend/src/**"
+  - "frontend/tests/**"
+  - "frontend/package.json"
+  - "frontend/package-lock.json"
+  - "docs/**"
+  - "KNOWN-LIMITATIONS.md"
+
+read_excluded:
+  - "**/*.pem"
+  - "**/*.key"
+  - "**/.env"
+  - "**/.env.*"
+  - "**/secrets*"
+  - "**/credentials*"
+  - "**/id_rsa*"
+
+write:
+  # backend — services (predicates, dashboard, order list filter and page)
+  - "backend/app/services/delivery_appointments.py"   # new: the five populations and the reschedule rule
+  - "backend/app/services/delivery_dashboard.py"      # new: tile counts for the dashboard
+  - "backend/app/services/order_query.py"             # appointment field on OrderQuery
+  - "backend/app/services/order_service.py"           # appointment filter + 403 in search; no write path touched
+  - "backend/app/services/projections.py"             # list row with server badge flags, page with asOf
+  # backend — api
+  - "backend/app/api/deps.py"                         # appointment query parameter
+  - "backend/app/api/orders.py"                       # response model with asOf
+  - "backend/app/api/dashboard.py"                    # new: GET /api/dashboard/delivery-appointments
+  # backend — seed (only the window step is added; existing draws unchanged)
+  - "backend/app/seed/generator.py"
+  # backend — tests
+  - "backend/tests/test_delivery_appointments.py"     # new: predicates and list filter
+  - "backend/tests/test_delivery_dashboard.py"        # new: dashboard API, parity, read-only, privacy
+  - "backend/tests/delivery_oracle.py"                # new: independent oracle, must not import the predicate module
+  - "backend/tests/test_orders_api.py"                # existing assertions that depend on the new numbers, named in build-evidence
+  - "backend/tests/test_seed.py"                      # window rule and determinism checks
+  # frontend — workbench
+  - "frontend/src/pages/WorkbenchPage.tsx"
+  - "frontend/src/components/workbench/DeliveryAppointmentDashboard.tsx"  # new
+  - "frontend/src/components/workbench/AppointmentTile.tsx"               # new
+  - "frontend/src/components/workbench/KpiCard.tsx"                       # removed: no longer used
+  - "frontend/src/components/workbench/DataNotConnectedNote.tsx"          # removed: contract 8.1
+  - "frontend/src/hooks/useDeliveryAppointments.ts"                      # new
+  # frontend — order list
+  - "frontend/src/components/orders/orderRules.ts"
+  - "frontend/src/components/orders/orderRules.test.ts"
+  - "frontend/src/components/orders/OrderTable.tsx"
+  - "frontend/src/components/orders/tabs/DeliveryInformationTab.tsx"   # detail delivery panel reads the server flags
+  - "frontend/src/components/orders/AppointmentFilterLabel.tsx"           # new: visible filter label
+  - "frontend/src/pages/OrderListPage.tsx"
+  - "frontend/src/pages/OrderDetailPage.tsx"                              # back link keeps the list filter (3.2)
+  - "frontend/src/hooks/useUrlState.ts"
+  - "frontend/src/hooks/useUrlState.test.ts"
+  - "frontend/src/hooks/useOrders.ts"
+  - "frontend/src/lib/apiClient.ts"
+  - "frontend/src/lib/types.ts"
+  # frontend e2e — only specs whose numbers or copy change (listed in build-evidence)
+  - "frontend/tests/e2e/realism-checklist.spec.ts"
+
+# Not written by this scope: backend/app/main.py (router registration for the dashboard
+# route). See the scope-expansion request in build-evidence §6.
+
+# Protected from the project-level rule (config.yaml protected_paths) and locally.
+protected_from_project:
+  - "infra/**"
+  - ".github/workflows/**"
+  - "**/secrets*"
+  - "**/*.pem"
+
+protected_local:
+  - ".sdlc/config.yaml"
+  - ".sdlc/work-items/WI-002-delivery-appointment-dashboard/contract.yaml"
+  - ".sdlc/work-items/WI-002-delivery-appointment-dashboard/exploration.md"
+  - ".sdlc/work-items/WI-002-delivery-appointment-dashboard/work-item.yaml"
+  - ".sdlc/work-items/WI-002-delivery-appointment-dashboard/review/**"
+  - ".sdlc/work-items/WI-002-delivery-appointment-dashboard/evidence.jsonl"
+  - "backend/app/main.py"
+  - "backend/app/domain/state_machine.py"
+  - "backend/app/domain/permissions.py"
+  - "backend/app/domain/models.py"
+  - "backend/app/domain/enums.py"
+  - "backend/app/domain/errors.py"
+  - "backend/app/services/audit.py"
+  - "backend/app/services/notification_service.py"
+  - "backend/app/services/masking.py"
+  - "backend/app/repositories/**"
+  - "backend/app/seed/lifecycle.py"
+  - "backend/app/seed/catalog.py"
+  - "backend/app/seed/history.py"
+  - "backend/uv.lock"
+  - "frontend/package.json"
+  - "frontend/package-lock.json"
+
+tool_actions:
+  allowed: [lint, unit-test, build, vcs-commit]
+  forbidden: [deploy, push, publish, network-write, db-migrate]
+  environment: local
+  credentials: none
+
+escalation:
+  - "Any change needed in a must_not_change item or a protected_local path"
+  - "Any write outside the write list above (e.g. backend/app/main.py router registration)"
+  - "Any action outside allowed_actions"
+  - "Evidence that a contract definition conflicts with data or with the order list (return to Amendment)"
+  - "A test not named in this scope fails because of the new numbers"
+  - "The standard seed cannot satisfy criterion 9.1 at 30%"

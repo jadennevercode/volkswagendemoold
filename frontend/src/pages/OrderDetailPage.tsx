@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { Link, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { BlockSkeleton, Button, EmptyState, Icon } from '@/components/ui';
 import { AddRemarkDialog } from '@/components/orders/AddRemarkDialog';
 import { ChangeDeliveryDateDialog } from '@/components/orders/ChangeDeliveryDateDialog';
@@ -13,6 +13,16 @@ import { VehicleConfigurationTab } from '@/components/orders/tabs/VehicleConfigu
 import { useOrderDetail } from '@/hooks/useOrders';
 import { useSession } from '@/hooks/useSession';
 import { classNames } from '@/lib/format';
+
+/**
+ * The list query the user came from, passed in navigation state by the order table
+ * (WI-002 3.2). Anything that is not a string is ignored.
+ */
+function readBackSearch(state: unknown): string {
+  if (typeof state !== 'object' || state === null) return '';
+  const from = (state as { from?: unknown }).from;
+  return typeof from === 'string' ? from : '';
+}
 
 /** Breadcrumb bridge published by the shell through the router outlet. */
 interface ShellOutletContext {
@@ -34,6 +44,8 @@ export function OrderDetailPage() {
   const { orderNo } = useParams<{ orderNo: string }>();
   const { dictionaries } = useSession();
   const { data, loading, error, refresh, applyDetail } = useOrderDetail(orderNo);
+  const location = useLocation();
+  const backSearch = readBackSearch(location.state);
 
   const [activeTab, setActiveTab] = useState<TabId>('basic');
   const [dateDialogOpen, setDateDialogOpen] = useState(false);
@@ -90,7 +102,7 @@ export function OrderDetailPage() {
               <Button variant="primary" icon="refresh" onClick={refresh}>
                 Try again
               </Button>
-              <Link to="/orders">
+              <Link to={{ pathname: '/orders', search: backSearch }}>
                 <Button icon="chevron-left">Back to orders</Button>
               </Link>
             </div>
@@ -105,7 +117,7 @@ export function OrderDetailPage() {
   return (
     <div className="flex flex-col gap-4 pb-10">
       <Link
-        to="/orders"
+        to={{ pathname: '/orders', search: backSearch }}
         className="inline-flex w-fit items-center gap-1 text-caption text-ink-muted transition-colors hover:text-interactive"
       >
         <Icon name="chevron-left" size={13} />
@@ -183,6 +195,8 @@ export function OrderDetailPage() {
               trackingNodes={trackingNodes}
               dictionaries={dictionaries}
               canChangeDate={permissions.changeDeliveryDate}
+              asOf={data.asOf}
+              flags={{ overdue: data.overdue, atRisk: data.atRisk }}
               onChangeDate={() => setDateDialogOpen(true)}
             />
           ) : null}

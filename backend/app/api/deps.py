@@ -16,6 +16,7 @@ from app.domain.enums import QuickFilter, RoleCode
 from app.domain.errors import UnknownRole
 from app.domain.identity import Identity
 from app.seed.personas import DEFAULT_PERSONA, persona_for
+from app.services.delivery_appointments import parse_appointment
 from app.services.order_query import DEFAULT_PAGE_SIZE, DEFAULT_SORT_BY, DEFAULT_SORT_DIR, OrderQuery
 
 
@@ -56,6 +57,7 @@ def resolve_order_query(
     etaFrom: Annotated[str | None, Query()] = None,
     etaTo: Annotated[str | None, Query()] = None,
     quickFilter: Annotated[str | None, Query()] = None,
+    appointment: Annotated[str | None, Query()] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     pageSize: Annotated[int, Query(ge=1, le=100)] = DEFAULT_PAGE_SIZE,
     sortBy: Annotated[str, Query()] = DEFAULT_SORT_BY,
@@ -75,6 +77,8 @@ def resolve_order_query(
         eta_from=etaFrom,
         eta_to=etaTo,
         quick_filter=_quick_filter(quickFilter),
+        # Unknown codes are a 400 here, before any order is read.
+        appointment=parse_appointment(appointment),
         page=page,
         page_size=pageSize,
         sort_by=sortBy,

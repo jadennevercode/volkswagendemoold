@@ -128,3 +128,24 @@ describe('active filter detection', () => {
     expect(countActiveFilters(state)).toBe(3);
   });
 });
+
+describe('appointment drill-through state (WI-002 3.1)', () => {
+  test('a known appointment code is read from and written to the query string', () => {
+    const state = parseOrderListState('appointment=at_risk_or_overdue');
+    expect(state.appointment).toBe('at_risk_or_overdue');
+    expect(serialiseOrderListState(state)).toBe('appointment=at_risk_or_overdue');
+  });
+
+  test('an unknown appointment code is dropped rather than sent to the server', () => {
+    expect(parseOrderListState('appointment=bogus').appointment).toBe('');
+  });
+
+  test('an appointment filter counts as an active filter', () => {
+    expect(hasActiveFilters(parseOrderListState('appointment=unnotified'))).toBe(true);
+    expect(countActiveFilters(parseOrderListState('appointment=confirmed'))).toBe(1);
+  });
+
+  test('the default state carries no appointment', () => {
+    expect(DEFAULT_ORDER_LIST_STATE.appointment).toBe('');
+  });
+});

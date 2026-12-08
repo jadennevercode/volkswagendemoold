@@ -114,12 +114,43 @@ export interface OrderListItem {
   createdAt: string;
 }
 
+/** A list row as the server returns it: badge flags are computed on the server (WI-002 7.1-7.3). */
+export interface OrderListRow extends OrderListItem {
+  /** Past the estimated date, pending delivery. */
+  overdue: boolean;
+  /** Due within six days from the business date, pending delivery, no window yet. */
+  atRisk: boolean;
+}
+
+/** Drill-through codes from the dashboard tiles (WI-002 API-2). */
+export type AppointmentCode = 'confirmed' | 'date_only' | 'at_risk_or_overdue' | 'unnotified';
+
+export interface DashboardTile {
+  key: AppointmentCode;
+  label: string;
+  count: number;
+  drillThrough: string;
+  footnote: string | null;
+  /** At-risk / overdue tile only: the two numbers beneath the count. */
+  overdue?: number | null;
+  atRisk?: number | null;
+}
+
+export interface DeliveryAppointmentDashboard {
+  /** Naive `YYYY-MM-DD` business date; the same value the order list uses. */
+  asOf: string;
+  emptyMessage: string | null;
+  tiles: DashboardTile[];
+}
+
 export interface OrderListResponse {
-  items: OrderListItem[];
+  items: OrderListRow[];
   total: number;
   page: number;
   pageSize: number;
   quickFilterCounts: Record<QuickFilter, number>;
+  /** Business date the badges and appointment counts were computed on. */
+  asOf: string;
 }
 
 export interface OptionPackage {
@@ -237,7 +268,15 @@ export interface VehicleTrackingNode {
   source: string;
 }
 
-export interface OrderDetailResponse {
+/** Server badge flags for one order, computed on the business date (WI-002 7.1). */
+export interface DeliveryDetailFlags {
+  overdue: boolean;
+  atRisk: boolean;
+}
+
+export interface OrderDetailResponse extends DeliveryDetailFlags {
+  /** Business date the flags were computed on. */
+  asOf: string;
   order: Order;
   payments: PaymentRecord[];
   logs: OperationLog[];

@@ -14,12 +14,20 @@ that drifts fails at import instead of on stage.
 
 from __future__ import annotations
 
+from datetime import date, datetime, time, timedelta
 from dataclasses import dataclass, field
-from datetime import date, timedelta
 from random import Random
+from zoneinfo import ZoneInfo
 
 from app.domain.enums import OrderStatus, OrderType, PaymentMethod, SourceChannel
-from app.domain.models import OperationLog, OptionPackage, OrderRecord, PaymentRecord, VehicleTrackingNode
+from app.domain.models import (
+    DeliveryWindow,
+    OperationLog,
+    OptionPackage,
+    OrderRecord,
+    PaymentRecord,
+    VehicleTrackingNode,
+)
 from app.domain.state_machine import PENDING_DELIVERY_STATUSES, validate_order_invariants
 from app.seed.catalog import (
     DEPOSIT_AMOUNTS,
@@ -45,6 +53,24 @@ ORDER_NO_START = 118
 ORDER_NO_MAX_GAP = 8
 ORDER_WINDOW_DAYS = 92
 MIN_OVERDUE_ORDERS = 4
+
+# WI-002 criterion 9.1 (decision D1): a share of pending orders due in the next
+# 30 days carries a booked window. The booking RNG is separate from `Random(SEED)`
+# so that adding windows never moves any existing draw.
+BOOKED_WINDOW_SHARE = 0.30
+BOOKING_HORIZON_DAYS = 30
+BOOKING_SEED = SEED + 1
+BOOKING_START_HOURS = (9, 10, 13, 14)
+BOOKING_LENGTH_HOURS = 2
+# IANA zones for the window offsets. Catalog keeps display labels only (GMT+8 and so on).
+STORE_TIMEZONES: dict[str, str] = {
+    "ST-SHA-01": "Asia/Shanghai",
+    "ST-SZX-01": "Asia/Shanghai",
+    "ST-SIN-01": "Asia/Singapore",
+    "ST-MUC-01": "Europe/Berlin",
+    "ST-HAM-01": "Europe/Berlin",
+    "ST-SYD-01": "Australia/Sydney",
+}
 
 # Orders per store. Shanghai carries more because the default persona alone owns
 # 72 of them (DEMO-CONTRACT §3.3); the rest are even so no store looks abandoned.
@@ -318,6 +344,34 @@ def _force_overdue(orders: list[OrderRecord], rng: Random) -> None:
             order.off_line_date = shift(order.estimated_delivery_date, -14)
 
 
+def _window_on(day: str, start_hour: int, store_id: str) -> DeliveryWindow:
+    """A window whose start date is the order's ETA, in the store's own zone."""
+    zone_name = STORE_TIMEZONES[store_id]
+    start = datetime.combine(date.fromisoformat(day), time(start_hour), tzinfo=ZoneInfo(zone_name))
+    end = start + timedelta(hours=BOOKING_LENGTH_HOURS)
+    return DeliveryWindow(
+        start_at=start.isoformat(timespec="minutes"),
+        end_at=end.isoformat(timespec="minutes"),
+        store_timezone=zone_name,
+    )
+
+
+def _book_windows(orders: list[OrderRecord]) -> None:
+    """Give the agreed share of near-term pending orders a booked window (criterion 9.1)."""
+    horizon = shift(DEMO_TODAY, BOOKING_HORIZON_DAYS)
+    candidates = [
+        order for order in orders
+        if order.order_status in PENDING_DELIVERY_STATUSES
+        and order.estimated_delivery_date
+        and DEMO_TODAY <= order.estimated_delivery_date <= horizon
+    ]
+    rng = Random(BOOKING_SEED)
+    booked_count = round(len(candidates) * BOOKED_WINDOW_SHARE)
+    for order in rng.sample(candidates, booked_count):
+        start_hour = rng.choice(BOOKING_START_HOURS)
+        order.delivery_window = _window_on(order.estimated_delivery_date, start_hour, order.store_id)
+
+
 def _assert_invariants(dataset: Dataset) -> None:
     """Fail loudly at import rather than quietly serving incoherent demo data."""
     orders = dataset.orders
@@ -376,6 +430,7 @@ def build_dataset() -> Dataset:
         serial += rng.randint(1, ORDER_NO_MAX_GAP)
 
     _force_overdue(dataset.orders, rng)
+    _book_windows(dataset.orders)
     _build_history(dataset, rng)
     _assert_invariants(dataset)
     return dataset

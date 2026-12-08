@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Pagination } from '@/components/ui';
 import { AddRemarkDialog } from '@/components/orders/AddRemarkDialog';
+import { AppointmentFilterLabel } from '@/components/orders/AppointmentFilterLabel';
 import { OrderFilters } from '@/components/orders/OrderFilters';
 import { OrderTable } from '@/components/orders/OrderTable';
+import { formatAsOf } from '@/components/orders/orderRules';
 import {
   QUICK_FILTER_PANEL_ID,
   QuickFilterTabs,
@@ -11,7 +13,7 @@ import {
 import { useOrderList } from '@/hooks/useOrders';
 import { useSession } from '@/hooks/useSession';
 import { hasActiveFilters, useOrderListUrlState } from '@/hooks/useUrlState';
-import type { OrderListItem } from '@/lib/types';
+import type { OrderListRow } from '@/lib/types';
 
 /**
  * Order Management - the only fully implemented module in the demo.
@@ -24,7 +26,7 @@ export function OrderListPage() {
   const { session, dictionaries } = useSession();
   const { state, patch, resetFilters } = useOrderListUrlState();
   const { data, loading, error, refresh } = useOrderList(state);
-  const [remarkTarget, setRemarkTarget] = useState<OrderListItem | null>(null);
+  const [remarkTarget, setRemarkTarget] = useState<OrderListRow | null>(null);
 
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
@@ -43,6 +45,7 @@ export function OrderListPage() {
               pendingDelivery={counts?.pending_delivery}
               overdue={counts?.overdue}
               scopeLabel={session?.user.scopeLabel}
+              asOf={data?.asOf}
             />
           </p>
         </div>
@@ -59,6 +62,14 @@ export function OrderListPage() {
       />
 
       <section className="panel overflow-hidden">
+        {state.appointment ? (
+          <AppointmentFilterLabel
+            value={state.appointment}
+            total={total}
+            onClear={() => patch({ appointment: '' })}
+          />
+        ) : null}
+
         <div className="px-2 pt-1">
           <QuickFilterTabs
             value={state.quickFilter}
@@ -75,6 +86,7 @@ export function OrderListPage() {
         >
           <OrderTable
             items={items}
+            asOf={data?.asOf ?? ''}
             loading={loading}
             error={error}
             hasFilters={filtersActive}
@@ -115,12 +127,14 @@ function CountSummary({
   pendingDelivery,
   overdue,
   scopeLabel,
+  asOf,
 }: {
   loading: boolean;
   total: number;
   pendingDelivery: number | undefined;
   overdue: number | undefined;
   scopeLabel: string | undefined;
+  asOf: string | undefined;
 }) {
   if (loading && total === 0) return <>Loading orders in your scope…</>;
 
@@ -142,6 +156,7 @@ function CountSummary({
           <span className="text-[var(--color-warning)]">overdue</span>
         </>
       ) : null}
+      {asOf ? <> · as of {formatAsOf(asOf)}</> : null}
     </>
   );
 }

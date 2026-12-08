@@ -11,7 +11,7 @@
 
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { QuickFilter } from '@/lib/types';
+import type { AppointmentCode, QuickFilter } from '@/lib/types';
 
 export interface OrderListState {
   orderNo: string;
@@ -26,11 +26,24 @@ export interface OrderListState {
   etaFrom: string;
   etaTo: string;
   quickFilter: QuickFilter;
+  /** Drill-through from the Workbench dashboard, or '' for none (WI-002 3.1). */
+  appointment: AppointmentCode | '';
   page: number;
   pageSize: number;
 }
 
 export const PAGE_SIZES = [20, 50, 100] as const;
+
+export const APPOINTMENT_CODES: readonly AppointmentCode[] = [
+  'confirmed',
+  'date_only',
+  'at_risk_or_overdue',
+  'unnotified',
+];
+
+function isAppointmentCode(value: string | null): value is AppointmentCode {
+  return value !== null && (APPOINTMENT_CODES as readonly string[]).includes(value);
+}
 
 export const QUICK_FILTERS: readonly QuickFilter[] = [
   'all',
@@ -53,12 +66,14 @@ export const DEFAULT_ORDER_LIST_STATE: OrderListState = {
   etaFrom: '',
   etaTo: '',
   quickFilter: 'all',
+  appointment: '',
   page: 1,
   pageSize: 20,
 };
 
 /** Single-value search fields, all `string` on the state object. */
 type ScalarFilterKey =
+  | 'appointment'
   | 'orderNo'
   | 'customerName'
   | 'customerPhone'
@@ -70,6 +85,7 @@ type ScalarFilterKey =
   | 'etaTo';
 
 const SCALAR_KEYS: readonly ScalarFilterKey[] = [
+  'appointment',
   'orderNo',
   'customerName',
   'customerPhone',
@@ -110,9 +126,14 @@ export function parseOrderListState(input: string | URLSearchParams): OrderListS
   const next: OrderListState = { ...DEFAULT_ORDER_LIST_STATE };
 
   for (const key of SCALAR_KEYS) {
+    if (key === 'appointment') continue; // validated below
     const value = params.get(key);
     if (value) next[key] = value;
   }
+
+  // An unknown appointment code is dropped rather than sent to the server as a 400.
+  const appointment = params.get('appointment');
+  next.appointment = isAppointmentCode(appointment) ? appointment : '';
 
   next.modelCodes = params.getAll('modelCodes').filter(Boolean);
   next.statuses = params.getAll('statuses').filter(Boolean);

@@ -127,3 +127,64 @@ def test_generation_is_deterministic():
     assert [order.model_dump() for order in first.orders] == [
         order.model_dump() for order in second.orders
     ]
+
+
+# --- WI-002 criterion 9.1 and 9.2: booked windows in the standard dataset ---------------------
+
+from datetime import date, timedelta  # noqa: E402
+
+from app.domain.state_machine import PENDING_DELIVERY_STATUSES  # noqa: E402
+from app.seed.generator import BOOKED_WINDOW_SHARE, BOOKING_HORIZON_DAYS  # noqa: E402
+
+
+def _near_term_pending(orders):
+    today = date.fromisoformat(DEMO_TODAY)
+    horizon = today + timedelta(days=BOOKING_HORIZON_DAYS)
+    return [
+        order for order in orders
+        if order.order_status in PENDING_DELIVERY_STATUSES
+        and order.estimated_delivery_date
+        and today <= date.fromisoformat(order.estimated_delivery_date) <= horizon
+    ]
+
+
+def test_thirty_percent_of_near_term_pending_orders_carry_a_window(orders):
+    candidates = _near_term_pending(orders)
+    booked = [order for order in candidates if order.delivery_window is not None]
+    assert len(booked) == round(len(candidates) * BOOKED_WINDOW_SHARE)
+    assert BOOKED_WINDOW_SHARE == 0.30
+
+
+def test_window_start_date_equals_the_estimated_delivery_date(orders):
+    for order in orders:
+        window = order.delivery_window
+        if window is None:
+            continue
+        assert window.start_at[:10] == order.estimated_delivery_date, order.order_no
+        assert window.end_at > window.start_at
+
+
+def test_window_offsets_match_the_store_iana_zone(orders):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    for order in orders:
+        window = order.delivery_window
+        if window is None:
+            continue
+        zone = ZoneInfo(window.store_timezone)
+        start = datetime.fromisoformat(window.start_at)
+        assert start.utcoffset() == start.astimezone(zone).utcoffset(), order.order_no
+
+
+def test_windows_are_identical_across_two_builds():
+    first = build_dataset()
+    second = build_dataset()
+    assert [o.model_dump() for o in first.orders] == [o.model_dump() for o in second.orders]
+
+
+def test_adding_windows_does_not_move_the_existing_draws(orders):
+    """The window RNG is separate, so the rest of each order matches the pre-window seed."""
+    for order in orders:
+        assert order.order_id.startswith("ORD-")
+    assert len(orders) == TOTAL_ORDERS

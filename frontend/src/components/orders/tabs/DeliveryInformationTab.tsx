@@ -6,7 +6,7 @@ import {
   formatDeliveryDate,
   formatTimestamp,
 } from '@/lib/format';
-import type { Dictionaries, Order, VehicleTrackingNode } from '@/lib/types';
+import type { DeliveryDetailFlags, Dictionaries, Order, VehicleTrackingNode } from '@/lib/types';
 import { DefinitionGrid, DetailPanel, DetailRow, RowNote } from '../DetailPrimitives';
 import {
   LOGISTICS_STATUS_LABEL,
@@ -29,16 +29,21 @@ export function DeliveryInformationTab({
   trackingNodes,
   dictionaries,
   canChangeDate,
+  asOf,
+  flags,
   onChangeDate,
 }: {
   order: Order;
   trackingNodes: VehicleTrackingNode[];
   dictionaries: Dictionaries | null;
   canChangeDate: boolean;
+  /** Server business date the badge flags were computed on. */
+  asOf: string;
+  flags: DeliveryDetailFlags;
   onChangeDate: () => void;
 }) {
   const locked = isDeliveryDateLocked(order.orderStatus);
-  const signal = deliverySignal(order.estimatedDeliveryDate, order.orderStatus);
+  const signal = deliverySignal(order.estimatedDeliveryDate, asOf, flags);
   const changeDisabled = locked || !canChangeDate;
 
   const changeDisabledReason = locked

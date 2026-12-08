@@ -32,12 +32,14 @@ CHANGED_WINDOW = {
 
 
 def _editable_order():
+    # WI-002: seeded windows make an order authoritative, so pick one without a window.
     return next(
         order
         for order in STORE.orders
         if order.delivery_advisor == DEFAULT_ADVISOR
         and not is_read_only(order.order_status)
         and order.estimated_delivery_date
+        and order.delivery_window is None
     )
 
 

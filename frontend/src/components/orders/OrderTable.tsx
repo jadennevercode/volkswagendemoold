@@ -1,8 +1,8 @@
 import type { KeyboardEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, EmptyState, StatusBadge, TableSkeleton, Tooltip } from '@/components/ui';
 import { EMPTY_PLACEHOLDER, classNames, formatDeliveryDate, formatTimestamp, phoneTail } from '@/lib/format';
-import type { OrderListItem } from '@/lib/types';
+import type { OrderListRow } from '@/lib/types';
 import { ColorSwatch } from './ColorSwatch';
 import { deliverySignal } from './orderRules';
 
@@ -56,6 +56,7 @@ const CELL = 'border-b border-line px-3 align-middle';
 
 export function OrderTable({
   items,
+  asOf,
   loading,
   error,
   hasFilters,
@@ -63,17 +64,23 @@ export function OrderTable({
   onAddRemark,
   onRetry,
 }: {
-  items: OrderListItem[];
+  items: OrderListRow[];
+  /** Server business date the badges are computed on. */
+  asOf: string;
   loading: boolean;
   error: string | null;
   hasFilters: boolean;
   onReset: () => void;
-  onAddRemark: (order: OrderListItem) => void;
+  onAddRemark: (order: OrderListRow) => void;
   onRetry: () => void;
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const openOrder = (orderNo: string) => navigate(`/orders/${orderNo}`);
+  // The current list query travels with the navigation, so the detail page's back
+  // link can return to the same filtered view (WI-002 3.2).
+  const openOrder = (orderNo: string) =>
+    navigate(`/orders/${orderNo}`, { state: { from: location.search } });
 
   const onRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, orderNo: string) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -108,7 +115,7 @@ export function OrderTable({
         {loading || error || items.length === 0 ? null : (
           <tbody>
             {items.map((item) => {
-              const signal = deliverySignal(item.estimatedDeliveryDate, item.orderStatus);
+              const signal = deliverySignal(item.estimatedDeliveryDate, asOf, item);
               return (
                 <tr
                   key={item.orderNo}
@@ -124,6 +131,7 @@ export function OrderTable({
                   <td className={CELL}>
                     <Link
                       to={`/orders/${item.orderNo}`}
+                      state={{ from: location.search }}
                       onClick={(event) => event.stopPropagation()}
                       className="tabular text-body font-medium text-interactive underline-offset-2 hover:text-interactive-hover hover:underline"
                     >
@@ -271,7 +279,7 @@ function DeliveryDateCell({
       className={classNames(
         'tabular text-body',
         tone === 'overdue' && 'font-medium text-[var(--color-warning)]',
-        tone === 'imminent' && 'text-ink',
+        tone === 'at_risk' && 'font-medium text-ink',
         (tone === 'normal' || tone === 'none') && 'text-ink-muted',
       )}
     >
@@ -284,10 +292,13 @@ function DeliveryDateCell({
   return (
     <Tooltip content={note} placement="top" delay={250}>
       <span className="inline-flex items-center gap-1.5">
-        {tone === 'overdue' ? (
+        {tone === 'overdue' || tone === 'at_risk' ? (
           <span
             aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-warning)]"
+            className={classNames(
+              'h-1.5 w-1.5 shrink-0 rounded-full',
+              tone === 'overdue' ? 'bg-[var(--color-warning)]' : 'bg-interactive',
+            )}
           />
         ) : null}
         {text}

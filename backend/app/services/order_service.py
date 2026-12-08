@@ -18,8 +18,6 @@ from app.domain.identity import Identity
 from app.domain.models import (
     DeliveryWindow,
     DetailPermissions,
-    OrderDetailResponse,
-    OrderListResponse,
     OrderRecord,
     RevealPhoneResponse,
 )
@@ -27,7 +25,9 @@ from app.repositories.notification_repo import NotificationRepository, notificat
 from app.domain.state_machine import is_read_only
 from app.repositories.log_repo import LogRepository, log_repository
 from app.repositories.order_repo import OrderRepository, order_repository
+from app.seed.lifecycle import DEMO_TODAY
 from app.services import audit
+from app.services.delivery_appointments import UNNOTIFIED, appointment_predicate, is_at_risk, is_overdue
 from app.services.notification_service import NotificationServiceSimulator, notification_service
 from app.services.order_query import (
     OrderQuery,
@@ -37,7 +37,12 @@ from app.services.order_query import (
     quick_filter_predicate,
     sort_orders,
 )
-from app.services.projections import to_list_item, to_order
+from app.services.projections import (
+    OrderDetailPageResponse,
+    OrderListPageResponse,
+    to_list_row,
+    to_order,
+)
 
 ISO_DATE_LENGTH = 10
 MAX_REMARK_LENGTH = 500
@@ -59,11 +64,20 @@ class OrderService:
 
     # --- reads ---------------------------------------------------------------
 
-    def search(self, identity: Identity, query: OrderQuery) -> OrderListResponse:
+    def search(self, identity: Identity, query: OrderQuery) -> OrderListPageResponse:
+        # Refused before any order is read: the unnotified filter reveals audit data (WI-002 3.3).
+        if query.appointment == UNNOTIFIED and not identity.can("view_audit_trail"):
+            raise PermissionDenied("Your role cannot filter by unnotified reschedules.")
+
         # Scope first, always: counting or paging before this would leak volume
         # information about orders the caller may not see (PRD §2.2).
         scoped = self._orders.visible_orders(identity)
         searched = [order for order in scoped if matches(order, query)]
+        if query.appointment:
+            keep = appointment_predicate(
+                query.appointment, self._logs.for_order, self._notifications.for_order
+            )
+            searched = [order for order in searched if keep(order)]
         counts = quick_filter_counts(searched, identity.name)
 
         bucket = quick_filter_predicate(query.quick_filter, identity.name)
@@ -71,22 +85,23 @@ class OrderService:
         ordered = sort_orders(selected, query.sort_by, query.sort_dir)
         page = paginate(ordered, query.page, query.page_size)
 
-        return OrderListResponse(
-            items=[to_list_item(order) for order in page],
+        return OrderListPageResponse(
+            items=[to_list_row(order) for order in page],
             total=len(ordered),
             page=max(query.page, 1),
             page_size=query.page_size,
             quick_filter_counts=counts,
+            as_of=DEMO_TODAY,
         )
 
-    def detail(self, identity: Identity, order_no: str) -> OrderDetailResponse:
+    def detail(self, identity: Identity, order_no: str) -> OrderDetailPageResponse:
         return self._detail_for(identity, self._require(identity, order_no))
 
     # --- mutations -----------------------------------------------------------
 
     def change_delivery_date(
         self, identity: Identity, order_no: str, new_date: str, reason: str, remark: str | None
-    ) -> OrderDetailResponse:
+    ) -> OrderDetailPageResponse:
         """PRD §7.2 R3–R6.
 
         V1.0-LIMITATION (PRD §7.2 R6): no notification is emitted here. Do not
@@ -134,7 +149,7 @@ class OrderService:
         reason: str,
         remark: str | None,
         release_manual_override: bool,
-    ) -> OrderDetailResponse:
+    ) -> OrderDetailPageResponse:
         """Accept one authoritative delivery window and record its notification result."""
         if not identity.can("change_delivery_date"):
             raise PermissionDenied("Your role cannot change the delivery window of an order.")
@@ -186,7 +201,7 @@ class OrderService:
         self._notifications.append_delivery(cleaned_change_id, records)
         return self._detail_for(identity, order)
 
-    def add_remark(self, identity: Identity, order_no: str, text: str) -> OrderDetailResponse:
+    def add_remark(self, identity: Identity, order_no: str, text: str) -> OrderDetailPageResponse:
         """Allowed even on delivered orders — §7.1 keeps remarks open by design."""
         if not identity.can("add_remark"):
             raise PermissionDenied("Your role cannot add remarks to an order.")
@@ -230,9 +245,12 @@ class OrderService:
             raise OrderNotFound(f"Order {order_no} was not found.")
         return order
 
-    def _detail_for(self, identity: Identity, order: OrderRecord) -> OrderDetailResponse:
+    def _detail_for(self, identity: Identity, order: OrderRecord) -> OrderDetailPageResponse:
         may_audit = identity.can("view_audit_trail")
-        return OrderDetailResponse(
+        return OrderDetailPageResponse(
+            as_of=DEMO_TODAY,
+            overdue=is_overdue(order),
+            at_risk=is_at_risk(order),
             order=to_order(order),
             payments=self._orders.payments_for(order),
             # Withheld server-side, not merely hidden by the UI, for roles the

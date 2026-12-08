@@ -7,7 +7,40 @@ raw values cannot leak by way of a forgotten mask call.
 
 from __future__ import annotations
 
-from app.domain.models import Order, OrderListItem, OrderRecord
+from app.domain.models import (
+    Order,
+    OrderDetailResponse,
+    OrderListItem,
+    OrderListResponse,
+    OrderRecord,
+)
+from app.services.delivery_appointments import is_at_risk, is_overdue
+
+
+class OrderListRow(OrderListItem):
+    """A list row plus the server's badge flags (WI-002 criteria 7.1 to 7.3).
+
+    The flags come from the same predicates as the dashboard tiles, so a row badge
+    and a tile cannot disagree.
+    """
+
+    overdue: bool
+    at_risk: bool
+
+
+class OrderDetailPageResponse(OrderDetailResponse):
+    """The detail bundle plus the server badge flags for the delivery panel (WI-002 7.1)."""
+
+    as_of: str
+    overdue: bool
+    at_risk: bool
+
+
+class OrderListPageResponse(OrderListResponse):
+    """The list response with `asOf`, the business date the badges were computed on."""
+
+    items: list[OrderListRow]
+    as_of: str
 
 
 def to_order(record: OrderRecord) -> Order:
@@ -30,4 +63,13 @@ def to_list_item(record: OrderRecord) -> OrderListItem:
         dealer_name=record.dealer_name,
         delivery_advisor=record.delivery_advisor,
         created_at=record.created_at,
+    )
+
+
+def to_list_row(record: OrderRecord) -> OrderListRow:
+    """A list item with the badge flags the table needs."""
+    return OrderListRow(
+        **to_list_item(record).model_dump(),
+        overdue=is_overdue(record),
+        at_risk=is_at_risk(record),
     )

@@ -58,6 +58,8 @@ export function toOrderQuery(state: OrderListState): OrderQuery {
     etaFrom: state.etaFrom,
     etaTo: state.etaTo,
     quickFilter: state.quickFilter,
+    // Empty means no drill-through; omitted from the query string.
+    appointment: state.appointment || undefined,
     page: state.page,
     pageSize: state.pageSize,
   };

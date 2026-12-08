@@ -234,7 +234,7 @@ test.describe('§11.3 realism checklist', () => {
 
 test.describe('V1.1 delivery windows and notification records', () => {
   test('window dialog requires explicit offsets, IANA zone and reason', async ({ page }) => {
-    await page.goto('/orders/SO-2026-000850');
+    await page.goto('/orders/SO-2026-000681');
     await page.getByRole('button', { name: /change delivery window/i }).click();
 
     const dialog = page.getByRole('dialog');
@@ -246,7 +246,7 @@ test.describe('V1.1 delivery windows and notification records', () => {
   });
 
   test('legacy date stays visible as date known and time pending', async ({ page }) => {
-    await page.goto('/orders/SO-2026-000850');
+    await page.goto('/orders/SO-2026-000681');
     await page.getByRole('tab', { name: 'Delivery Information' }).click();
 
     const panel = page.getByRole('tabpanel');
@@ -255,7 +255,7 @@ test.describe('V1.1 delivery windows and notification records', () => {
   });
 
   test('notification tab renders immutable per-channel content snapshots', async ({ page }) => {
-    await page.route('**/api/orders/SO-2026-000850', async (route) => {
+    await page.route('**/api/orders/SO-2026-000681', async (route) => {
       const response = await route.fetch();
       const body = await response.json();
       body.order.deliveryWindow = {
@@ -274,7 +274,7 @@ test.describe('V1.1 delivery windows and notification records', () => {
       }];
       await route.fulfill({ response, json: body });
     });
-    await page.goto('/orders/SO-2026-000850');
+    await page.goto('/orders/SO-2026-000681');
     await page.getByRole('tab', { name: /notification records/i }).click();
     const panel = page.getByRole('tabpanel');
     await expect(panel).toContainText('EMAIL');
@@ -285,7 +285,7 @@ test.describe('V1.1 delivery windows and notification records', () => {
 
 test.describe('QA Contract v1 acceptance', () => {
   test('authorized order detail shows actual per-channel notification snapshots', async ({ page }) => {
-    const orderNo = 'SO-2026-000850';
+    const orderNo = 'SO-2026-000681';
     const unique = Date.now();
     const initial = {
       startAt: '2026-09-20T09:00:00+08:00',
@@ -323,7 +323,7 @@ test.describe('QA Contract v1 acceptance', () => {
     const list = await listResponse.json();
     const historical = list.items.find(
       (item: { orderNo: string; estimatedDeliveryDate: string | null }) =>
-        item.orderNo !== 'SO-2026-000850' && item.estimatedDeliveryDate !== null,
+        item.orderNo !== 'SO-2026-000681' && item.estimatedDeliveryDate !== null,
     );
     expect(historical).toBeTruthy();
 
@@ -367,5 +367,41 @@ test.describe('layout integrity', () => {
     }
 
     expect(errors, `console errors: ${errors.join(' | ')}`).toHaveLength(0);
+  });
+});
+
+test.describe('WI-002 delivery appointment dashboard', () => {
+  test('at-risk tile comes first, and a tile opens a labelled list whose total equals its count', async ({
+    page,
+  }) => {
+    await page.goto('/workbench');
+    const tiles = page.getByRole('link', { name: /Open the matching orders/ });
+    await expect(tiles.first()).toHaveAccessibleName(/^At-risk \/ overdue: \d+\./);
+
+    const firstName = (await tiles.first().getAttribute('aria-label')) ?? '';
+    const count = Number(/: (\d+)\. Open/.exec(firstName)?.[1]);
+    expect(Number.isFinite(count)).toBe(true);
+
+    await tiles.first().click();
+    await expect(page).toHaveURL(/appointment=at_risk_or_overdue/);
+    await expect(page.getByRole('status').filter({ hasText: 'Filtered by' })).toContainText(
+      'At-risk / overdue',
+    );
+    await expect(page.getByRole('status').filter({ hasText: 'Filtered by' })).toContainText(
+      new RegExp(`· ${count} orders?`),
+    );
+  });
+
+  test('opening an order from a filtered list and going back keeps the filter and label', async ({ page }) => {
+    await page.goto('/orders?appointment=confirmed');
+    const status = page.getByRole('status').filter({ hasText: 'Filtered by' });
+    await expect(status).toContainText('Confirmed appointments');
+    await page.locator('table tbody tr').first().click();
+    await expect(page).toHaveURL(/\/orders\/SO-2026-\d+$/);
+    await page.getByRole('link', { name: /Back to Order Management/ }).click();
+    await expect(page).toHaveURL(/appointment=confirmed/);
+    await expect(page.getByRole('status').filter({ hasText: 'Filtered by' })).toContainText(
+      'Confirmed appointments',
+    );
   });
 });
