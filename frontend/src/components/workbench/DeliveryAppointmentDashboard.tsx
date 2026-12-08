@@ -65,8 +65,8 @@ export function DeliveryAppointmentDashboard() {
       ) : null}
 
       <div className="grid grid-cols-4 gap-4">
-        {tiles.map((tile, index) => (
-          <AppointmentTile key={tile.key} tile={tile} emphasis={index === 0} />
+        {tiles.map((tile) => (
+          <AppointmentTile key={tile.key} tile={tile} />
         ))}
       </div>
     </section>

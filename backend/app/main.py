@@ -20,7 +20,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import dictionaries, orders, session
+from app.api import dashboard, dictionaries, orders, session
 from app.domain.errors import ApiError
 
 API_PREFIX = "/api"
@@ -79,6 +79,7 @@ async def handle_validation_error(_: Request, exc: RequestValidationError) -> JS
 app.include_router(session.router, prefix=API_PREFIX, tags=["session"])
 app.include_router(dictionaries.router, prefix=API_PREFIX, tags=["dictionaries"])
 app.include_router(orders.router, prefix=API_PREFIX, tags=["orders"])
+app.include_router(dashboard.router, prefix=API_PREFIX, tags=["dashboard"])
 
 
 @app.get("/api/health", tags=["session"])

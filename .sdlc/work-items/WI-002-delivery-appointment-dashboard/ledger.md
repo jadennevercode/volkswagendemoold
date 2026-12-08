@@ -41,3 +41,23 @@ Append-only progress log. Each entry names the source, the artifact, the actor a
   - **Blocked, needs decision:** the dashboard route is not registered in `app/main.py`, which is outside the change scope. One-line scope request in build-evidence §7. Live route unverified until approved; verified via a harness outside the repo.
   - Open for jaden: keep or remove the two Workbench chart frames (build-evidence §6); criterion 10.1 wording check (manual).
   - Remaining uncertainty: no QA run; response-time target (500 ms p95) not measured; criteria 1.2 and 4.2 have no automated test.
+
+## 2026-12-08, Build review decisions applied
+
+- **Architecture decisions from jaden applied** (trigger comment on the build review, parent 01a254ef).
+  - Router line in `backend/app/main.py`: approved as scope expansion. Change scope **v2** moves `main.py` into `write` (approved_by jaden). Only the one import change and the one `include_router` line were added.
+  - Scope v1 accepted.
+  - Workbench chart frames removed. `ChartFrame.tsx` deleted. Open question §6 is closed.
+  - Unnotified footnote changed to "Based on customer notification records logged in VOMS." The contract text (criterion 10.1 and its EARS line) still quotes the old wording and needs an amendment.
+  - Screenshot test `screenshots.spec.ts` left unchanged, as jaden asked. To be discussed at wrap-up.
+- **Checks after decisions:** backend pytest 154 passed; vitest 29 passed; tsc and vite build pass; WI-002 realism e2e passes per viewport (21 each, fresh API per run); check_scope ok, 0 violations.
+- **Screenshots** for Shanghai operations supervisor and sales consultant captured from the real app and attached to the task.
+- **Status:** build complete, with owner decisions applied. Awaiting build acceptance by jaden. Not handed to QA.
+
+## 2026-12-08, Build review round 2
+
+- **Build review approved** by jaden, signing as developer (trigger comment 01a254f9). Two fixes applied: all four tile numbers at the same size as the sketch, and the demo banner removed (plain Order Management link kept).
+- **Criterion 10.1 amendment** approved by jaden. Wording: the footnote states that the count is based on customer notification records logged in VOMS. The shipped footnote already matches. `contract.yaml` was not edited by Build (protected in this scope); the contract owner needs to apply it.
+- **QA request:** the reconciliation pack shows each persona's order-list total beside their tiles, because the sales consultant and the supervisor see the same Shanghai numbers.
+- **Checks:** tsc, vitest 29, vite build, and WI-002 realism e2e (21 per viewport, fresh API) pass; scope check clean.
+- **Next:** hand to QA.

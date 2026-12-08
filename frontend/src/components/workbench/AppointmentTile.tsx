@@ -7,13 +7,7 @@ import { classNames } from '@/lib/format';
  * matching appointment filter applied (WI-002 3.1). The at-risk / overdue tile
  * carries its split as a line beneath the count (criterion 1.4).
  */
-export function AppointmentTile({
-  tile,
-  emphasis = false,
-}: {
-  tile: DashboardTile;
-  emphasis?: boolean;
-}) {
+export function AppointmentTile({ tile }: { tile: DashboardTile }) {
   const isAtRisk = tile.key === 'at_risk_or_overdue';
 
   return (
@@ -29,8 +23,7 @@ export function AppointmentTile({
 
       <span
         className={classNames(
-          'tabular mt-2 leading-none text-ink group-hover:text-interactive',
-          emphasis ? 'text-display' : 'text-title',
+          'tabular mt-2 text-display leading-none text-ink group-hover:text-interactive',
           isAtRisk && tile.count > 0 && 'text-[var(--color-warning)]',
         )}
       >

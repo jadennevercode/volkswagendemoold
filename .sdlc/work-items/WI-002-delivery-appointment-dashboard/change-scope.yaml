@@ -2,7 +2,7 @@
 # Materialises contract v1 block 3 (boundary.may_change / must_not_change).
 # Edit rule: a change outside `write` means a version+1 scope and a scope-expansion gate.
 
-version: 1
+version: 2
 work_item: WI-002
 based_on_contract_version: 1
 
@@ -30,10 +30,12 @@ derived_from:
     - "Existing order list parameters, their meanings and the other quick filters"
     - "CI configuration and deployment files"
 
-# Approval: contract v1 is approved (evidence.jsonl, 2026-12-08T08:37:26Z). This scope
-# is the Build's own v1 declaration; owner acceptance is requested on the build review.
-approved_by: ""
-approved_at: null
+# Approval: contract v1 is approved (evidence.jsonl, 2026-12-08T08:37:26Z).
+# v2 adds backend/app/main.py to write (one router registration line for the dashboard
+# route) and is approved by jaden, signing as architecture, on the build review (scope
+# expansion decision, build-evidence §7). Scope v1 is accepted (same review).
+approved_by: "jaden"
+approved_at: "2026-12-08"
 
 read:
   - ".sdlc/**"
@@ -64,6 +66,8 @@ write:
   - "backend/app/services/order_query.py"             # appointment field on OrderQuery
   - "backend/app/services/order_service.py"           # appointment filter + 403 in search; no write path touched
   - "backend/app/services/projections.py"             # list row with server badge flags, page with asOf
+  # backend — app entry (scope v2: one router registration line, approved by jaden)
+  - "backend/app/main.py"                             # import dashboard + include_router for /api/dashboard
   # backend — api
   - "backend/app/api/deps.py"                         # appointment query parameter
   - "backend/app/api/orders.py"                       # response model with asOf
@@ -82,6 +86,7 @@ write:
   - "frontend/src/components/workbench/AppointmentTile.tsx"               # new
   - "frontend/src/components/workbench/KpiCard.tsx"                       # removed: no longer used
   - "frontend/src/components/workbench/DataNotConnectedNote.tsx"          # removed: contract 8.1
+  - "frontend/src/components/workbench/ChartFrame.tsx"                   # removed (scope v2 decision): chart frames dropped
   - "frontend/src/hooks/useDeliveryAppointments.ts"                      # new
   # frontend — order list
   - "frontend/src/components/orders/orderRules.ts"
@@ -99,9 +104,6 @@ write:
   # frontend e2e — only specs whose numbers or copy change (listed in build-evidence)
   - "frontend/tests/e2e/realism-checklist.spec.ts"
 
-# Not written by this scope: backend/app/main.py (router registration for the dashboard
-# route). See the scope-expansion request in build-evidence §6.
-
 # Protected from the project-level rule (config.yaml protected_paths) and locally.
 protected_from_project:
   - "infra/**"
@@ -116,7 +118,6 @@ protected_local:
   - ".sdlc/work-items/WI-002-delivery-appointment-dashboard/work-item.yaml"
   - ".sdlc/work-items/WI-002-delivery-appointment-dashboard/review/**"
   - ".sdlc/work-items/WI-002-delivery-appointment-dashboard/evidence.jsonl"
-  - "backend/app/main.py"
   - "backend/app/domain/state_machine.py"
   - "backend/app/domain/permissions.py"
   - "backend/app/domain/models.py"
