@@ -5,7 +5,7 @@
 - Release candidate: `0d1f324` on `feat/delivery-appointment-dashboard` (local, not pushed)
 - Application code under test: `1ebfab1` (the QA build). Since then only `.sdlc/` records changed, so the application code is identical to the QA build.
 - Assembled by: sdlc-release-en (SDLC Release agent), 2026-12-08
-- Status: **awaiting release decision from jaden** (business owner and operations holder). No decision has been recorded.
+- Status: **release approved by jaden on 2026-12-08 13:24Z with CONCERNS** (`gates/release.yml`). Accepted open items and owners are listed in section 6 and in the gate file. Deployment and push have not been done.
 
 ## Decision needed from jaden
 
@@ -147,7 +147,7 @@ Both personas show the same Shanghai figures. The seed has one sales consultant 
 
 ## 9. Approval
 
-Not recorded. The release decision must come from jaden as the named holder of the business owner and operations roles. The agent cannot record it. The gate file will be written only after that decision.
+Recorded in `gates/release.yml`: **CONCERNS**, approved by jaden as business owner and for operations, 2026-12-08 13:24Z (comment 01a255d3). Input: HEAD `0d1f324`. Rollback: revert feature commits `73f694f`, `3ea3320`, `ec13fe7` and merge `1ebfab1`. The gate records the decision only; it does not mean the change is deployed or pushed.
 
 ## Attachments for the request
 

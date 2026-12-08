@@ -1,0 +1,30 @@
+gate: PASS
+approved_by: jaden
+decided_at: 2026-12-08T09:28:41Z
+
+approvals:
+  - by: jaden
+    roles: [开发]
+    at: 2026-12-08T09:28:41Z
+
+scope: build-review
+merged_revision: "ec13fe7"
+publish_scope: task
+reentry_conditions: null
+
+status_reason: >-
+  jaden approved the build review as developer (trigger comment 01a254f9, 2026-12-08 09:28:41Z) after two
+  fixes: equal tile number sizes, and the demo banner removed (plain Order Management link kept). Criterion
+  10.1 amendment approved in the same decision; the contract text was updated later under AMD-001. Build
+  was handed to QA after this review.
+
+deterministic_checks:
+  passed: 4
+  failed: 0
+  not_run: 0
+  not_applicable: 0
+  details: "Build round 2: tsc passed; vitest 29 passed; vite build passed; WI-002 realism e2e 21 passed per viewport on a fresh API; check_scope 0 violations."
+
+top_issues: []
+waiver: null
+history: []

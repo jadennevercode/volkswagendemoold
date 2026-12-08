@@ -1,0 +1,30 @@
+gate: PASS
+approved_by: jaden
+decided_at: 2026-12-08T08:37:26Z
+
+approvals:
+  - by: jaden
+    roles: [业务负责人, 架构, 运维]
+    at: 2026-12-08T08:37:26Z
+
+scope: contract-approval
+merged_revision: "contract v1"
+publish_scope: task
+reentry_conditions: null
+
+status_reason: >-
+  jaden approved Contract v1 as business owner, architecture and operations (comment 01a254bd, 2026-12-08
+  08:37:26Z). Agreed: the definitions, the 30% booked-window baseline, a single at-risk / overdue tile with
+  a split line, the audit-only tile, and the 500 ms p95 target. Two layout notes were carried into Build
+  without changing any definition. Recorded from the human comment; no approval was inferred by an agent.
+
+deterministic_checks:
+  passed: 26
+  failed: 0
+  not_run: 0
+  not_applicable: 0
+  details: "coverage_stats --phase contract at approval: 26 criteria, 0 open decisions, 0 failures (ledger, 2026-12-08 contract entries)."
+
+top_issues: []
+waiver: null
+history: []

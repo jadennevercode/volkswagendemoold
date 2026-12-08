@@ -2,15 +2,16 @@
 #
 # Single source of truth for what this change must do, how it is designed,
 # what it may touch, and how it is released and rolled back.
-# Status: draft (version 1). Not approved. Build does not start until jaden
-# approves it on the gate (contract-approval) with a named decision.
+# Status: approved (version 1). Approved by jaden as business owner, architecture
+# and operations on 2026-12-08 (gates/contract-approval.yml). AMD-001 applied to
+# criterion 10.1; version stays 1.
 # Basis: exploration.md (approved by jaden on issue 01a254af, 2026-12-08) and
 # the eleven decisions recorded in work-item.yaml notes.
 
 version: 1
-status: draft
-approved_by: ""
-approved_at: ""
+status: approved
+approved_by: "jaden"
+approved_at: "2026-12-08T08:37:26Z"
 
 # ===========================================================================
 # Block 1 — Business intent: what changes and how we know it is done

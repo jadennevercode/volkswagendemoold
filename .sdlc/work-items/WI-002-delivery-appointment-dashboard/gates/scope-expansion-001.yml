@@ -1,0 +1,29 @@
+gate: PASS
+approved_by: jaden
+decided_at: 2026-12-08T09:22:08Z
+
+approvals:
+  - by: jaden
+    roles: [架构]
+    at: 2026-12-08T09:22:08Z
+
+scope: scope-expansion
+merged_revision: "change-scope v2"
+publish_scope: task
+reentry_conditions: null
+
+status_reason: >-
+  jaden approved one scope expansion as architect (trigger comment 01a254ef, 2026-12-08 09:22:08Z):
+  backend/app/main.py moves from excluded to write for one import and one include_router line. No other
+  line in main.py changes. Chart frames removed in the same decision.
+
+deterministic_checks:
+  passed: 1
+  failed: 0
+  not_run: 0
+  not_applicable: 0
+  details: "check_scope v2: 0 violations after the expansion."
+
+top_issues: []
+waiver: null
+history: []

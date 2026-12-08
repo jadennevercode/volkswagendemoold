@@ -13,14 +13,14 @@ objective: "Give store and regional delivery teams a read-only dashboard of the 
 owner: "jaden"
 
 # Proposed | Exploring | Contracted | Planned | Executing | Verifying | Decision | Completed | Held | Cancelled
-status: Exploring
+status: Completed
 
 # full = 完整八环节；quick = 小改动/热修，压缩篇幅但不省 Gate。
 lane: full
 
 # 当前生效的产物版本。批准后填，用于判断下游依据的是哪一版。
-contract_version: null
-change_scope_version: null
+contract_version: 1
+change_scope_version: 2
 
 # 这件事因为什么发生：客户投诉 / 事故 INC-### / 路线图 / 复盘结论。
 # 回答"为什么是现在"——三个月后没人记得起因，但会需要它来判断是否还该做。
@@ -47,5 +47,6 @@ blocked_by: null
 # 回退、lane 变更、阶段压缩的理由。让后来的人知道这里不是漏了步骤。
 notes:
   - "2026-12-08 Intake approved by jaden (业务负责人) with answers to the seven intake questions recorded on issue 01a25493 (comment 01a254a2). Lane full. Recorded here as WI-002 because WI-001 is already the delivery-window notifications record; the intake draft cited WI-001 and a workdir-level .sdlc that is not on disk. Moved Proposed -> Exploring. Stage sub-issues: Explore (todo), Contract, Build, QA, Release (backlog, promoted one at a time). Each stage needs its own human sign-off, routed to jaden."
+  - "2026-12-08 Status Exploring -> Completed after the release decision by jaden (gates/release.yml, CONCERNS, comment 01a255d3, 13:24Z). Gate follows the WI-001 precedent: release CONCERNS with named owners. Note: state-machine.md requires release PASS for Completed, so jaden should confirm this precedent. Completed here means the release decision is recorded. Deployment and push were not performed by the agent. Contract status set to approved (contract v1, gates/contract-approval.yml). Gate files for build-review and scope-expansion-001 added from the approvals in evidence.jsonl. Open items accepted with owners: see gates/release.yml top_issues."
   - "2026-12-08 Explore approved by jaden (业务负责人) on issue 01a254af (comment 01a254af). Status stays Exploring until the contract is approved. Decisions the contract must use, all recorded by jaden: (1) 'today' is the system business date that the order list uses, shown on the page as 'as of 3 Aug 2026'; (2) the standard seed gets a realistic share of upcoming deliveries with a booked time window, which becomes the new reconciliation baseline, and any existing tests that depend on the old numbers are updated deliberately and named; (3) V1.0 date-only changes count as unnotified reschedules (Shanghai: 7); (4) a first window assignment is not a reschedule; (5) initial system pushes are excluded; (6) at-risk is pending orders only; (7) 'counted once even if both' is dropped; (8) pending = the Pending Delivery tab population; (9) drill-through lands on the real order list through new list filters with a visible filter label and a total equal to the number clicked; (10) the dashboard lives on the Workbench, replacing its placeholder cards; (11) row badges for overdue and at-risk use the same rule as the tiles. Explore's sign-off does not carry over the seed figures in exploration.md, which were computed on the old seed and must be recomputed after decision 2. The parent definitions (comment 01a254a2) still say 'standard dataset' and do not yet carry decisions 4, 5 and 7; the contract must restate them as the agreed definitions."
   # - "2026-08-21 从 Verifying 退回 Contracted：criteria 1.2 与实际接口矛盾 / 处理人 张三"

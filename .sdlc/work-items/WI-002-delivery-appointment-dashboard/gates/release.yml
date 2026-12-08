@@ -1,0 +1,100 @@
+gate: CONCERNS
+approved_by: jaden
+decided_at: 2026-12-08T13:24:00Z
+
+approvals:
+  - by: jaden
+    roles: [业务负责人, 运维]
+    at: 2026-12-08T13:24:00Z
+
+scope: release
+merged_revision: 0d1f324
+publish_scope: task
+reentry_conditions: null
+
+status_reason: >-
+  jaden approved the release of the WI-002 Workbench delivery appointment dashboard as business owner and
+  for operations (comment 01a255d3, 2026-12-08 13:24:00Z). Release input: HEAD 0d1f324. Its application
+  code is identical to the QA-verified build 1ebfab1.
+  Accepted open items: the six failures in the older delivery-window browser screens at 1366 and 1920
+  (pre-existing, outside WI-002); criterion 4.2 (empty scope), 7.2 (imminent badge removal) and the 500 ms
+  p95 target (measured in-process only, not over HTTP); and the checks still manual or not automated
+  (1.2 browser clock, 5.2 and 6.1 DOM checks). Rollback: revert the feature commits 73f694f, 3ea3320,
+  ec13fe7 and merge 1ebfab1. This gate records the decision only. It does not mean the change is deployed
+  or pushed; deploy and push are outside the agent's permissions and were not done.
+  The accepted open items must not be described as a full regression pass.
+
+deterministic_checks:
+  passed: 5
+  failed: 0
+  not_run: 0
+  not_applicable: 0
+  details: >-
+    coverage_stats --phase release: ok, 26/26 criteria, 0 open decisions.
+    check_scope: ok, scope v2, 0 violations.
+    backend pytest on HEAD: passed.
+    vitest on HEAD: 29 passed.
+    typecheck on HEAD: passed.
+    Screenshots and reconciliation read from the running app on HEAD: every tile count equals its linked
+    order list total for both personas (supervisor 19/12/49/7; consultant 19/12/49, unnotified hidden).
+
+top_issues:
+  - id: QA-PREEXIST-001
+    kind: SUGGEST
+    severity: medium
+    introduced_by: existing
+    text: "Six browser failures in the older delivery-window screens (V1.1 window and QA notification blocks) at 1366 and 1920. Outside WI-002 and failing before this change. Accepted by jaden. Owner: jaden (QA). Do not describe the browser suite as fully green."
+    location: "frontend/tests/e2e/realism-checklist.spec.ts (desktop-1366, desktop-1920)"
+    suggested_owner: qa
+  - id: CRIT-4.2
+    kind: SUGGEST
+    severity: low
+    introduced_by: this-change
+    text: "Criterion 4.2 (empty-scope message) is not automated and was not run. Accepted by jaden as a follow-up. Owner: jaden (QA)."
+    location: "contract criterion 4.2"
+    suggested_owner: qa
+  - id: CRIT-7.2
+    kind: SUGGEST
+    severity: low
+    introduced_by: this-change
+    text: "Criterion 7.2 (imminent badge removed) has no test asserting its absence; verified by code reading only. Accepted by jaden as a follow-up. Owner: jaden (QA)."
+    location: "contract criterion 7.2"
+    suggested_owner: qa
+  - id: D4-P95-HTTP
+    kind: SUGGEST
+    severity: medium
+    introduced_by: this-change
+    text: "The 500 ms p95 target was measured in-process only (about 11.5 ms). HTTP latency was not measured. Accepted by jaden as a follow-up. Owner: jaden (operations). Do not describe it as verified over HTTP."
+    location: "contract NFR performance (D4)"
+    suggested_owner: operate
+  - id: CRIT-1.2-5.2-6.1
+    kind: SUGGEST
+    severity: low
+    introduced_by: this-change
+    text: "Criterion 1.2 (browser-clock independence) is not automated. Criteria 5.2 (no write controls on page) and 6.1 (no contact fields in DOM) are not automated for the DOM. Screenshot review by jaden covered the as-of date and contact details only. Owner: jaden (QA)."
+    location: "contract criteria 1.2, 5.2, 6.1"
+    suggested_owner: qa
+  - id: OPS-NO-MONITOR
+    kind: SUGGEST
+    severity: medium
+    introduced_by: this-change
+    text: "No production monitoring exists in this environment, so there is no post-release observation. Owner: jaden (operations)."
+    location: "contract release.monitoring"
+    suggested_owner: operate
+  - id: SCOPE-SEED-CONSULTANT
+    kind: SUGGEST
+    severity: low
+    introduced_by: existing
+    text: "The seed has one Shanghai sales consultant, so the supervisor and consultant see identical figures. The screenshots cannot show scope narrowing; the QA oracle covers it. Owner: jaden (QA)."
+    location: "backend/app/seed/catalog.py (SALES_CONSULTANTS)"
+    suggested_owner: qa
+  - id: PUSH-LOCAL-ONLY
+    kind: SUGGEST
+    severity: low
+    introduced_by: this-change
+    text: "The feature commits exist only locally and have not been pushed. Pushing and deploying are outside the agent's permissions. Owner: jaden."
+    location: "branch feat/delivery-appointment-dashboard"
+    suggested_owner: release
+
+waiver: null
+history: []
