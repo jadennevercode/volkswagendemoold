@@ -26,7 +26,7 @@ outcomes:
 requirements:
   - id: R1
     text: "The dashboard shows the agreed tiles, dated and scoped to the viewer's own orders, and hides the audit-only tile from people without audit permission."
-    criteria: ["1.1", "1.2", "1.3", "4.1", "4.2"]
+    criteria: ["1.1", "1.2", "1.3", "1.4", "4.1", "4.2"]
   - id: R2
     text: "Each tile counts orders by the agreed definitions, using one business date for every tile, the list and the row badges."
     criteria: ["2.1", "2.2", "2.3", "2.4", "2.5"]
@@ -69,6 +69,11 @@ criteria:
     verification: automated
     verified_by: ""
     notes: "Parent definition 6."
+  - id: "1.4"
+    ears: "WHEN the At-risk / overdue tile is shown THEN the system SHALL display beneath its count the line \"<overdue> overdue · <at risk> at risk\", where the two numbers are the counts defined in the first and second clauses of criterion 2.3, and the tile's count SHALL link to the at_risk_or_overdue order list filter."
+    verification: automated
+    verified_by: ""
+    notes: "Decision D2, answered by jaden: one tile, with the split shown as a small line so the morning call can still discuss the two separately. The two sets cannot overlap, so the two numbers add up to the tile count. Example at the old seed figures: 25 overdue · 27 at risk. These figures will change once the booked windows of criterion 9.1 are added."
   - id: "4.1"
     ears: "WHEN a user requests the dashboard THEN the system SHALL compute every count only over the same order set that the order list returns to that user, so each tile equals the list total for the same user and the same filter."
     verification: automated
@@ -95,7 +100,7 @@ criteria:
     ears: "WHEN counting At-risk / overdue THEN the system SHALL count each order in the Pending Delivery population once if either its estimated delivery date is before the business date, or its estimated delivery date is from the business date to the business date plus 6 days inclusive and it has no delivery window."
     verification: automated
     verified_by: ""
-    notes: "Parent definition 4, decisions 6 and 7. Overdue applies whether or not a window exists. Boundary examples with business date 3 Aug: ETA 2 Aug with a window is counted (overdue); ETA 5 Aug with a window is not counted (not overdue, and it has a window); ETA 9 Aug with no window is counted (at-risk); ETA 10 Aug with no window is not counted. Reading confirmed with jaden in open decision D2."
+    notes: "Parent definition 4, decisions 6 and 7. Overdue applies whether or not a window exists. Boundary examples with business date 3 Aug: ETA 2 Aug with a window is counted (overdue); ETA 5 Aug with a window is not counted (not overdue, and it has a window); ETA 9 Aug with no window is counted (at-risk); ETA 10 Aug with no window is not counted. Reading confirmed by jaden in decision D2."
   - id: "2.4"
     ears: "WHEN counting Unnotified reschedules THEN the system SHALL count each order in the Pending Delivery population whose latest reschedule has no matching notification record, where a reschedule is a delivery-date change with a recorded old value or a delivery-window change where a previous window existed, and the first window assignment and initial system pushes with no old value are not reschedules."
     verification: automated
@@ -146,7 +151,7 @@ criteria:
     ears: "WHEN the dashboard API response or page is produced THEN the system SHALL NOT include any customer name, phone number, email address or postal address."
     verification: automated
     verified_by: ""
-    notes: "Response schema is counts, labels, the as-of date and drill-through query strings only. Open decision D5 covers the order list itself."
+    notes: "Response schema is counts, labels, the as-of date and drill-through query strings only. Decision D5, answered by jaden: the order list keeps its current masking and columns in this change."
 
   # --- R6 Row badges --------------------------------------------------------
   - id: "7.1"
@@ -158,7 +163,7 @@ criteria:
     ears: "WHEN the order list renders an at-risk badge THEN the system SHALL show it only for orders that meet the at-risk rule in criterion 2.3 and SHALL remove the existing three-day imminent badge that ignores status and window."
     verification: automated
     verified_by: ""
-    notes: "Removing the imminent badge is my reading of decision 11 (same rule as the tiles). Open decision D3 asks jaden to confirm."
+    notes: "Removing the imminent badge is my reading of decision 11 (same rule as the tiles). Decision D3, answered by jaden: remove the three-day badge and use at-risk, one rule everywhere."
   - id: "7.3"
     ears: "WHEN the order list response is produced THEN the system SHALL include the server business date as asOf, and every badge and tile on the same screen SHALL agree for the same order."
     verification: automated
@@ -174,10 +179,10 @@ criteria:
 
   # --- R8 Standard dataset baseline -------------------------------------------
   - id: "9.1"
-    ears: "WHEN the standard demo dataset is built THEN the system SHALL give a delivery window to the share of pending orders with an estimated delivery date from the business date to 30 days ahead that is set in open decision D1, and SHALL set each window's start date equal to the order's estimated delivery date in the store's timezone."
+    ears: "WHEN the standard demo dataset is built THEN the system SHALL give a delivery window to the share of pending orders with an estimated delivery date from the business date to 30 days ahead at 30% (decision D1, answered by jaden), and SHALL set each window's start date equal to the order's estimated delivery date in the store's timezone."
     verification: automated
     verified_by: ""
-    notes: "Decision 2, option B. Keeping window start date equal to ETA preserves the invariant that setting a window also sets the ETA (Explore fact F9)."
+    notes: "Decision 2, option B; share of 30% set by jaden (D1). Keeping window start date equal to ETA preserves the invariant that setting a window also sets the ETA (Explore fact F9)."
   - id: "9.2"
     ears: "WHEN the standard demo dataset is built twice THEN the system SHALL produce identical orders, windows and notification records, and SHALL keep the existing 260 orders and invariants that test_seed.py checks."
     verification: automated
@@ -187,7 +192,7 @@ criteria:
     ears: "WHEN the dashboard is verified on the standard dataset THEN each tile count SHALL equal the value from an independent oracle written from the definitions in criteria 2.1 to 2.5, and SHALL NOT reuse the predicate module, and the new baseline figures SHALL be recorded in the QA test plan."
     verification: automated
     verified_by: ""
-    notes: "Explore figures (confirmed 0, date-only 167, Shanghai 61, overdue 25, at-risk 27, unnotified 16) were computed on the old seed and are superseded. Build records the new figures; they are not fixed here."
+    notes: "Explore figures (confirmed 0, date-only 167, Shanghai 61, overdue 25, at-risk 27, unnotified 16) were computed on the old seed and are superseded. Adding booked windows will lower the at-risk count, because windowed orders leave that tile. Build records the new figures; they are not fixed here."
 
   # --- R9 Simulated notifications ----------------------------------------------
   - id: "10.1"
@@ -287,7 +292,7 @@ design:
       revisit_at: "When the system gains a real business-date setting."
     - id: TD4
       decision: "Booked windows are added to the standard seed by a deterministic rule, not in a separate scenario dataset."
-      chosen: "A fixed share of pending orders with ETA in the next 30 days receives a window whose start date equals the ETA."
+      chosen: "30% of pending orders with ETA in the next 30 days receive a window whose start date equals the ETA (decision D1)."
       alternatives_rejected: "A separate scenario dataset for screenshots (decision 2 option C): not what jaden asked for."
       impact: "Changes the baseline everyone reconciles against. Existing tests that depend on the old numbers are named in Build."
       revisit_at: ""
@@ -331,7 +336,7 @@ design:
       breaking: "No. New endpoint."
       consumers: []
       request: "No body. Authenticated viewer. Scope and permission come from the session."
-      response: "asOf (date, required); tiles (array, each with key, label, count integer, drillThrough query string, footnote or null). Tile unnotified present only when view_audit_trail is held."
+      response: "asOf (date, required); tiles (array, each with key, label, count integer, drillThrough query string, footnote or null). The at-risk / overdue tile also carries overdue and atRisk integers for the line beneath the count. Tile unnotified present only when view_audit_trail is held."
       errors: "401 unauthenticated. Other errors follow the existing API envelope."
       compat: ""
     - id: API-2
@@ -346,12 +351,12 @@ design:
 
   impact:
     interfaces: "新增：GET /api/dashboard/delivery-appointments (API-1). 新增：GET /api/orders parameter appointment and response field asOf (API-2, non-breaking). 行为变更：order list rows — the overdue and at-risk badges follow the tile rule instead of the browser clock; consumers: the order list page only."
-    data: "新增：delivery windows in the seed (booked share per D1). No schema or persisted data changes; in-memory only."
+    data: "新增：delivery windows in the seed (30% of upcoming pending orders, decision D1). No schema or persisted data changes; in-memory only."
     dependencies: "None new. Uses existing React and FastAPI code paths."
     operations: "No monitoring in the demo environment. Build records response times and error counts for the two endpoints in its QA evidence."
 
   nfr:
-    performance: "Not yet set. Proposed target in open decision D4: dashboard response within 500 ms at the 95th percentile on the standard dataset in the QA environment."
+    performance: "Dashboard response within 500 ms at the 95th percentile on the standard dataset in the QA environment (decision D4, answered by jaden). Not measured yet."
     availability: "Not applicable: in-memory demo environment with no availability commitment. Jaden to confirm."
     security: "Scope and permission enforced server-side in the dashboard and in the appointment filter. The response carries no contact fields (criterion 6.1). The audit tile is never sent to non-holders."
     capacity: "Not applicable at demo scale (260 orders). The predicates are linear in the number of visible orders; revisit if the dataset grows past 10,000 orders."
@@ -389,7 +394,7 @@ boundary:
     - "Any action outside allowed_actions, including push, deploy or migration"
     - "Evidence that a definition in this contract conflicts with the data or with the order list (return to Amendment)"
     - "A test not named in this contract fails because of the new numbers"
-    - "The standard seed cannot satisfy criterion 9.1 at the share set in D1"
+    - "The standard seed cannot satisfy criterion 9.1 at 30%"
 
 # ===========================================================================
 # Block 4 — Release and operations
@@ -413,38 +418,38 @@ policies:
 open_decisions:
   - id: D1
     question: "What share of pending orders with an estimated delivery date from today to 30 days ahead gets a booked window in the standard seed?"
-    status: open
-    resolution: "Recommendation: 30%. Accepted range 20% to 40%. Criterion 9.1 uses the chosen value; Build fixes it in the generator."
+    status: closed
+    resolution: "30%. Answered by jaden: '30% is fine. It's close to what we see in stores that have started booking slots.' Used in criterion 9.1."
     owner: "jaden"
-    deadline: "Before contract approval"
+    deadline: ""
     revisit_at: ""
   - id: D2
-    question: "Do the four tiles mean three tiles with At-risk / overdue as one combined count (as the request lists), or four tiles with overdue and at-risk separately (as the Explore table lists)?"
-    status: open
-    resolution: "Recommendation: one combined tile, matching the request's four bullets. Criterion 2.3 and filter value at_risk_or_overdue assume this. Also confirm the reading of the boundary in 2.3: ETA before the business date counts as overdue even when a window exists."
+    question: "One combined At-risk / overdue tile, or two separate tiles?"
+    status: closed
+    resolution: "One tile, as in the request. Answered by jaden: show the split as a small line under the number ('25 overdue · 27 at risk'), and the tile's number links to the combined list. Criteria 1.4 and 2.3 and the at_risk_or_overdue filter in API-2 implement this."
     owner: "jaden"
-    deadline: "Before contract approval"
+    deadline: ""
     revisit_at: ""
   - id: D3
-    question: "Should the order list's three-day imminent badge (status- and window-blind, from the browser clock) be removed and replaced by the at-risk badge?"
-    status: open
-    resolution: "Recommendation: yes. Criterion 7.2 assumes it. Decision 11 asked for the same rule as the tiles, and this badge is not in the agreed definitions."
+    question: "Remove the three-day imminent badge in favour of the at-risk badge?"
+    status: closed
+    resolution: "Yes. Answered by jaden: 'remove the three-day badge and use at-risk. One rule everywhere.' Criterion 7.2 implements this."
     owner: "jaden"
-    deadline: "Before contract approval"
+    deadline: ""
     revisit_at: ""
   - id: D4
-    question: "What is the response-time target for the dashboard and the filtered list?"
-    status: open
-    resolution: "Proposed: 500 ms at the 95th percentile on the standard dataset in QA. Not measured yet."
+    question: "Response-time target for the dashboard and the filtered list?"
+    status: closed
+    resolution: "500 ms at the 95th percentile on the standard dataset in QA. Answered by jaden: '500 ms is fine.' Recorded in the NFR performance entry."
     owner: "jaden"
-    deadline: "Before contract approval"
+    deadline: ""
     revisit_at: ""
   - id: D5
-    question: "The order list may already show customer phone or other contact columns. Is that acceptable on the page a drill-through opens, given that criterion 6.1 applies to the dashboard only?"
-    status: open
-    resolution: "Recommendation: accept, because this change does not alter the order list's columns (scope excludes it). Confirm, or name the columns to remove, which would be a separate amendment."
+    question: "Are the order list's existing contact columns acceptable on the page a drill-through opens?"
+    status: closed
+    resolution: "Accepted. Answered by jaden: 'My rule is about this page. The order list keeps its current masking and we leave its columns alone in this change.' Columns are out of scope."
     owner: "jaden"
-    deadline: "Before contract approval"
+    deadline: ""
     revisit_at: ""
 
 # ===========================================================================

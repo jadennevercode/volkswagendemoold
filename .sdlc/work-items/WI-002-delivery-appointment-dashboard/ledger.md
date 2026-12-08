@@ -16,3 +16,10 @@ Append-only progress log. Each entry names the source, the artifact, the actor a
   - D4: response-time target (proposed 500 ms p95).
   - D5: whether contact columns on the order list, reached through drill-through, are acceptable.
 - **Remaining uncertainty:** the seed figures in `exploration.md` are superseded by decision 2 and must be recomputed by Build; criterion 9.3 requires an independent oracle.
+
+## 2026-12-08, later
+
+- **Decisions D1–D5 answered by jaden** (issue comment 01a254b8) and reflected in `contract.yaml`: D1 30% of upcoming pending orders get a window; D2 one combined at-risk/overdue tile with a split line and a link to the combined list; D3 remove the three-day imminent badge; D4 500 ms p95; D5 order-list columns and masking unchanged.
+- New criterion 1.4 for the split line. Criteria 26. `coverage_stats.py --phase contract`: ok, no open decisions, no failures.
+- Added `review/page-sketch.svg` and `review/page-sketch.png` (wireframe for both roles, numbers shown as nn). Re-rendered `review/contract.html`.
+- **Not done:** contract approval (no named decision recorded), seed recomputation, build. The at-risk figure will change once windows are added; the old-seed example "25 overdue · 27 at risk" is illustrative only.
