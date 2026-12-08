@@ -46,3 +46,11 @@ Append-only progress log. Each entry names the source, the artifact, the actor a
 - **Checks after decisions:** backend pytest 154 passed; vitest 29 passed; tsc and vite build pass; WI-002 realism e2e passes per viewport (21 each, fresh API per run); check_scope ok, 0 violations.
 - **Screenshots** for Shanghai operations supervisor and sales consultant captured from the real app and attached to the task.
 - **Status:** build complete, with owner decisions applied. Awaiting build acceptance by jaden. Not handed to QA.
+
+## 2026-12-08, Build review round 2
+
+- **Build review approved** by jaden, signing as developer (trigger comment 01a254f9). Two fixes applied: all four tile numbers at the same size as the sketch, and the demo banner removed (plain Order Management link kept).
+- **Criterion 10.1 amendment** approved by jaden. Wording: the footnote states that the count is based on customer notification records logged in VOMS. The shipped footnote already matches. `contract.yaml` was not edited by Build (protected in this scope); the contract owner needs to apply it.
+- **QA request:** the reconciliation pack shows each persona's order-list total beside their tiles, because the sales consultant and the supervisor see the same Shanghai numbers.
+- **Checks:** tsc, vitest 29, vite build, and WI-002 realism e2e (21 per viewport, fresh API) pass; scope check clean.
+- **Next:** hand to QA.

@@ -3,7 +3,7 @@
 - Contract: v1, approved by jaden (evidence.jsonl, 2026-12-08T08:37:26Z)
 - Change scope: **v2** (`change-scope.yaml`), base `626abef`. v1 accepted by jaden; v2 adds `backend/app/main.py` (approved by jaden, architecture, 2026-12-08)
 - Build commit: `73f694f` (code), `87db325` (SDLC records), plus the decision follow-up commit on local branch `agent/sdlc-builder-en/958b27af22c2` (not pushed)
-- Status: build complete with owner decisions applied. Ready for **build acceptance** (jaden). Not handed to QA.
+- Status: build review **approved** by jaden (signing as developer), with the review-round fixes in §12 applied. Handed to QA as the next step. QA has not run.
 
 ## 1. What changed, in plain terms
 
@@ -42,7 +42,7 @@
 | 9.1 | `seed/generator.py` `_book_windows` | `test_seed.py::test_thirty_percent_of_near_term_pending_orders_carry_a_window`, `::test_window_start_date_equals_the_estimated_delivery_date` |
 | 9.2 | Seed is deterministic | `test_seed.py::test_windows_are_identical_across_two_builds`, `::test_adding_windows_does_not_move_the_existing_draws` (weak: see §6) |
 | 9.3 | Independent oracle | `backend/tests/delivery_oracle.py` shares no predicate code with the app; compared for all six personas |
-| 10.1 | Footnote in `delivery_dashboard.py` (`UNNOTIFIED_FOOTNOTE`) | `test_audit_tile_carries_the_notification_source_footnote` asserts the approved text exactly. Wording decided by jaden (§10). |
+| 10.1 | Footnote in `delivery_dashboard.py` (`UNNOTIFIED_FOOTNOTE`). Amended in §12: the footnote states that the count is based on customer notification records logged in VOMS. | `test_audit_tile_carries_the_notification_source_footnote` asserts the approved text exactly. Amendment approved by jaden (§12). |
 
 Criteria without a dedicated automated test: 1.2 (formatter), 4.2 (UI message). Both are implemented and listed in §6.
 
@@ -140,4 +140,17 @@ Captured from the real app (API on the real `main.py`, Vite dev server), 1440 ×
 - `workbench-shanghai-operations-supervisor.png` — Han Yifei, Delivery Operations Supervisor, Shanghai Pudong Delivery Center. Four tiles: at-risk / overdue 19 (10 overdue · 9 at risk), confirmed 12, date-only 49, unnotified 7 with the new footnote.
 - `workbench-sales-consultant.png` — Wu Jiaming, Sales Consultant, Shanghai Pudong Delivery Center. Three tiles (no unnotified tile, as designed): at-risk / overdue 19, confirmed 12, date-only 49.
 
-Both screenshots are kept in the workdir outside the repository and attached to the Enact task.
+Both screenshots are kept in the workdir outside the repository and attached to the Enact task. The **v1** captures are the ones reviewed in §10. The **v2** captures, taken after the §12 changes, are the current view.
+
+## 12. Review round 2 (jaden, trigger comment 01a254f9)
+
+jaden approved the build review with two fixes, and approved a criterion amendment. Changes:
+
+1. **Number sizes.** All four tile counts now use the same size (`text-display`, the 44 px bold size in the sketch). Before, only the at-risk tile was large. The `emphasis` prop is removed. Files: `components/workbench/AppointmentTile.tsx`, `components/workbench/DeliveryAppointmentDashboard.tsx`.
+2. **Banner removed.** The demo-only banner under the tiles is removed. A plain "Open Order Management" link stays in its place. File: `pages/WorkbenchPage.tsx`.
+3. **Criterion 10.1 amendment (approved by jaden).** The criterion now reads: "the footnote states that the count is based on customer notification records logged in VOMS." The shipped footnote text already matches this wording. **`contract.yaml` is not edited by Build.** It is a protected file in the change scope, and the contract text (criterion 10.1 and its EARS line) still shows the older wording. The contract owner needs to apply the amendment so the contract and the build match.
+4. **Order list totals beside the tiles (no code change).** jaden asked that QA and the final reconciliation pack show each person's order list total next to their tiles. The reason: the sales consultant (Wu Jiaming) sold all 100 Shanghai orders, so his tiles (19 / 12 / 49) match the supervisor's. This is correct and not a leak, but a reader comparing the two screenshots needs the list totals to see why. **QA test plan:** for each persona, record the order-list total under the Order Management link and confirm each tile's count equals the list total it opens.
+
+Checks after the round-2 changes: `tsc --noEmit` pass; vitest 29 passed; `vite build` pass; WI-002 realism e2e passes per viewport (desktop-1440 21, desktop-1366 21, desktop-1920 21, each run on a fresh API); scope check 0 violations.
+
+Screenshots (v2, 1440 × 900): `workbench-v2-shanghai-operations-supervisor.png` and `workbench-v2-sales-consultant.png`, in the workdir outside the repository.

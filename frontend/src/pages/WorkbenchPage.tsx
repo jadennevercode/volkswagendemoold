@@ -40,24 +40,15 @@ export function WorkbenchPage() {
 
       <DeliveryAppointmentDashboard />
 
-      <aside className="panel flex items-center justify-between gap-6 px-4 py-3">
-        <div className="min-w-0">
-          <p className="text-body font-medium text-ink">
-            Order Management is the live module in this demo
-          </p>
-          <p className="mt-0.5 text-caption text-ink-muted">
-            Search and filter the order book across six delivery centres, open an order, review its
-            audit trail, and change a delivery date.
-          </p>
-        </div>
+      <p>
         <Link
           to="/orders"
-          className="inline-flex h-8 shrink-0 items-center gap-2 rounded border border-line-strong bg-canvas px-3 text-body font-medium text-ink no-underline transition-colors duration-[var(--duration-fast)] hover:border-interactive hover:text-interactive"
+          className="inline-flex items-center gap-1.5 text-body text-interactive no-underline hover:underline"
         >
           Open Order Management
           <Icon name="chevron-right" size={14} />
         </Link>
-      </aside>
+      </p>
     </div>
   );
 }
