@@ -13,7 +13,7 @@ objective: "Advisors see and resolve customer-agreed delivery windows that the p
 owner: "jaden"
 
 # Proposed | Exploring | Contracted | Planned | Executing | Verifying | Decision | Completed | Held | Cancelled
-status: Proposed
+status: Exploring
 
 # full = 完整八环节；quick = 小改动/热修，压缩篇幅但不省 Gate。
 lane: full
