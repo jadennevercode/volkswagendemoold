@@ -168,10 +168,10 @@ tr.urgent{background:#fffafa}
 .actions{margin-left:auto;display:flex;gap:8px}
 .cpanel{margin-top:16px;border:1px solid var(--color-danger);border-left-width:5px;border-radius:6px;background:#fff}
 .cpanel.soon{border-color:var(--color-warning)}
-.cpanel.read{border-color:var(--color-border-strong)}
+.cpanel.read,.cpanel.norm{border-color:var(--color-border-strong)}
 .cpanel.done{border-color:var(--color-success)}
 .cp-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--color-danger-wash);border-bottom:1px solid var(--color-border)}
-.cpanel.soon .cp-h{background:var(--color-warning-wash)}.cpanel.read .cp-h{background:var(--color-neutral-wash)}.cpanel.done .cp-h{background:var(--color-success-wash)}
+.cpanel.soon .cp-h{background:var(--color-warning-wash)}.cpanel.read .cp-h,.cpanel.norm .cp-h{background:var(--color-neutral-wash)}.cpanel.done .cp-h{background:var(--color-success-wash)}
 .cp-h b{font-size:14px}
 .cp-body{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;padding:16px}
 .cp-body .k{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--color-text-faint);font-weight:600}
@@ -214,6 +214,6 @@ tr.urgent{background:#fffafa}
 <div class="tabs"><span class="on">Basic Information</span><span>Vehicle Configuration</span><span>Payment Information</span><span>Delivery Information</span><span>Notification Records</span><span>Audit Trail</span></div><section class="cpanel read"><div class="cp-h"><b>⚠ Plant schedule can no longer support this delivery window</b><span class="badge b-neutral">View only</span></div>
 <div class="cp-body"><div><div class="k">Promised to customer</div><div class="v">Sat 15 Aug<small>10:00–12:00 · Asia/Shanghai · set by Zhang Li</small></div></div>
 <div><div class="k">Plant says</div><div class="v">Mon 17 Aug<small>09:00–11:00 · car reaches the store</small></div></div>
-<div><div class="k">Time left</div><div class="v" style="color:var(--color-danger)">289 h<small>12 days at 3 Aug 09:00</small></div></div>
+<div><div class="k">Time left</div><div class="v">12 days<small>until Sat 15 Aug 10:00</small></div></div>
 <div><div class="k">Open for</div><div class="v">1 working day<small>raised Fri 31 Jul</small></div></div></div>
-<div class="cp-foot"><span class="caption">Only delivery advisors and supervisors can decide a conflict. Owner: Zhang Li.</span></div></section></main></div></body></html>
+<div class="cp-foot"><span class="caption">Only delivery advisors and supervisors can decide a conflict. Delivery advisor: Zhang Li.</span></div></section></main></div></body></html>

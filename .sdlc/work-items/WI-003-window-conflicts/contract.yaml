@@ -2,7 +2,7 @@
 #
 # Single source of truth for what this change must do, how it is designed,
 # what it may touch, and how it is released and rolled back.
-# Status: draft (version 1), waiting for approval by jaden as business owner,
+# Status: draft (version 1, revised 2026-12-09 after jaden's answers D1-D4 and two screen comments), waiting for approval by jaden as business owner,
 # architecture and operations. Not approved until gates/contract-approval.yml exists.
 # Basis: exploration.md and the seven decisions jaden gave on issue 01a25964
 # (comment 01a25970, 2026-12-09), plus the extra request to demo the result on
@@ -40,7 +40,7 @@ requirements:
     text: "For each conflict the advisor takes one of two decisions: move the customer to a new window (the customer gets today's change notice), or keep the promise with a recorded reason (nothing is sent)."
     criteria: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6"]
   - id: R5
-    text: "Delivery Operations Supervisors see the open count, the number inside 24 hours and the age of the oldest conflict, and can decide or reassign. Regional Managers can look but not act."
+    text: "Delivery Operations Supervisors see the open count, the number inside 24 hours and the age of the oldest conflict, and can decide or hand a conflict to a colleague. Regional Managers can look but not act."
     criteria: ["5.1", "5.2", "5.3", "5.4"]
   - id: R6
     text: "Everything that happens to a conflict stays on the order's history with who, when and why."
@@ -68,10 +68,10 @@ criteria:
     verified_by: ""
     notes: "Decision 1, answered by jaden. Example, customer window Sat 15 Aug 10:00-12:00 Asia/Shanghai: plant start Fri 14 Aug 08:00 is no conflict; Sat 15 Aug 06:00 is a conflict; Mon 17 Aug 09:00 is a conflict. Boundary: plant start Fri 14 Aug 23:59 is no conflict, Sat 15 Aug 00:00 is a conflict. Time of day is ignored; only the calendar date counts."
   - id: "1.3"
-    ears: "WHEN a refused plant update is classified as a conflict and the order has no open conflict THEN the system SHALL open one conflict for the order, owned by the order's delivery advisor, storing the customer window, the plant window, the derived arrival date and the moment it was raised."
+    ears: "WHEN a refused plant update is classified as a conflict and the order has no open conflict THEN the system SHALL open one conflict for the order, belonging to the order's delivery advisor, with no separate handler, storing the customer window, the plant window, the derived arrival date and the moment it was raised."
     verification: automated
     verified_by: ""
-    notes: "Decision 2: only advisor-set windows are watched. The owner is the advisor on the order, who is also the person who sees the order under the existing own-orders scope."
+    notes: "Decision 2: only advisor-set windows are watched. The conflict belongs to the order's delivery advisor, who sees the order under the existing own-orders scope. A supervisor can later hand the conflict (not the order) to a colleague, see 5.3."
   - id: "1.4"
     ears: "WHEN a refused plant update is classified as no conflict THEN the system SHALL record it in the order history and SHALL NOT open a conflict or change any tile count."
     verification: automated
@@ -122,22 +122,22 @@ criteria:
     verified_by: ""
     notes: "Same drill-through pattern as WI-002 3.1: a new filter value on the existing list, not a separate screen. Ties are broken by order number so the order is stable."
   - id: "3.4"
-    ears: "WHEN the filtered list shows a conflict THEN the system SHALL show on its row the customer window, the plant's arrival date, the time left as hours, the number of working days the conflict has been open, and the owner, and SHALL mark a row inside 24 hours as urgent, a row inside 48 hours as soon, and any conflict open for more than one working day as waiting."
+    ears: "WHEN the filtered list shows a conflict THEN the system SHALL show on its row the customer window, the plant's arrival date, the time left, the number of working days the conflict has been open, the delivery advisor and, when one is set, the handler, and SHALL show time left as whole hours up to and including 48 hours and as whole days (rounded down, for example \"12 days\") beyond 48 hours, SHALL colour a row inside 24 hours red, inside 48 hours amber and every other row neutral, and SHALL mark any conflict open for more than one working day as waiting."
     verification: automated
     verified_by: ""
-    notes: "Intake clarification C3 and C6. Time left is whole hours rounded down, never negative: a window that has already started shows \"started\". Working days are counted Monday to Friday with no holidays (decision 5): open since Fri 31 Jul, business date Mon 3 Aug is 1 working day, not waiting; open since Thu 30 Jul is 2 working days, waiting."
+    notes: "Intake clarification C3 and C6. Revised after jaden's review: red means inside 24 hours, amber inside 48 hours, everything else neutral, and the same rule applies on the tile, the list and the order panel (4.1). Hours only matter when close: 5 h, 24 h, 30 h, 48 h, then 53 h shows as 2 days, 101 h as 4 days and 289 h as 12 days. Hours are rounded down and never negative: a window that has already started shows \"started\". Working days are counted Monday to Friday with no holidays (decision 5): open since Fri 31 Jul, business date Mon 3 Aug is 1 working day, not waiting; open since Thu 30 Jul is 2 working days, waiting."
   - id: "3.5"
-    ears: "WHEN the same user opens the list with the window_conflict filter THEN the system SHALL return only open conflicts for orders in that user's existing visibility scope, and SHALL return a total equal to the Workbench tile for the same user."
+    ears: "WHEN the same user opens the list with the window_conflict filter THEN the system SHALL return only open conflicts for orders in that user's existing visibility scope plus open conflicts handed to that user (criterion 5.3), and SHALL return a total equal to the Workbench tile for the same user."
     verification: automated
     verified_by: ""
-    notes: "Scope comes from the existing visible_orders function (WI-002 4.1). An advisor sees only own orders' conflicts; a supervisor sees the store; a regional manager the region."
+    notes: "Scope comes from the existing visible_orders function (WI-002 4.1). An advisor sees only own orders' conflicts plus any handed to them; a supervisor sees the store; a regional manager the region."
 
   # --- R4 The two decisions -----------------------------------------------------
   - id: "4.1"
-    ears: "WHEN a user holding the view_order_detail permission opens an order with an open conflict THEN the system SHALL show at the top of the order a conflict panel stating the promised window, the plant's new window, the derived arrival date, the time left and the days open, and SHALL show the two actions Move customer to a new window and Keep the promise only to users holding change_delivery_date."
+    ears: "WHEN a user holding the view_order_detail permission opens an order with an open conflict THEN the system SHALL show at the top of the order a conflict panel stating the promised window, the plant's new window, the derived arrival date, the time left and the days open, SHALL show the time left in the same format and colour as the list (criterion 3.4: hours up to 48, then days; red inside 24 hours, amber inside 48 hours, otherwise neutral, including the panel's border and header), and SHALL show the two actions Move customer to a new window and Keep the promise only to users holding change_delivery_date."
     verification: automated
     verified_by: ""
-    notes: "Example, SO-2026-001165: Customer window Sat 15 Aug 10:00-12:00. Plant says Mon 17 Aug 09:00-11:00, arrival Mon 17 Aug. Time left 289 hours (12 days 1 hour) at the reference moment of Mon 3 Aug 09:00."
+    notes: "Example, SO-2026-001165: Customer window Sat 15 Aug 10:00-12:00. Plant says Mon 17 Aug 09:00-11:00, arrival Mon 17 Aug. Time left reads \"12 days\" in neutral colour at the reference moment of Mon 3 Aug 09:00 (289 hours), exactly as in the list. The same order inside 24 hours would read \"5 h\" in red on both."
   - id: "4.2"
     ears: "WHEN an advisor chooses Move customer to a new window THEN the system SHALL open the existing Change Delivery Window dialog for that order with the conflict shown, and WHEN the advisor confirms THEN the system SHALL apply the new window through the existing window change, with its reason from the five fixed reasons, the audit entry and the email and SMS change notice exactly as today."
     verification: automated
@@ -162,7 +162,7 @@ criteria:
     ears: "IF two users decide the same conflict at nearly the same moment THEN the system SHALL apply the first decision and SHALL refuse the second with the message \"This conflict was already decided by <name>.\" without changing anything."
     verification: automated
     verified_by: ""
-    notes: "Concurrency. Applies to keep, reassign and the closing of the conflict by a move."
+    notes: "Concurrency. Applies to keep, hand-over and the closing of the conflict by a move."
 
   # --- R5 Store supervisors and regional managers ------------------------------
   - id: "5.1"
@@ -176,19 +176,19 @@ criteria:
     verified_by: ""
     notes: "Decision 4: the supervisor is the store manager and can act."
   - id: "5.3"
-    ears: "WHEN a Delivery Operations Supervisor or System Administrator reassigns an open conflict to another delivery advisor of the same store THEN the system SHALL change the order's delivery advisor to that person, SHALL keep the conflict open, and SHALL record who reassigned it, from whom, to whom and when."
+    ears: "WHEN a Delivery Operations Supervisor or System Administrator hands an open conflict to another delivery advisor of the same store THEN the system SHALL set that advisor as the conflict's handler, SHALL keep the conflict open, SHALL NOT change the order's delivery advisor or any other order field, SHALL let the handler see that one order and decide that one conflict, and SHALL record who handed it over, from whom, to whom and when."
     verification: automated
     verified_by: ""
-    notes: "Decision D1 (recommended): reassigning changes the order's delivery advisor so that the existing own-orders visibility rule keeps working unchanged; a separate conflict owner would need a new visibility rule. Example, Pudong: Zhang Li to the second Pudong advisor. A reassignment to an advisor of another store or to a non-advisor is refused."
+    notes: "Decision D1, answered by jaden: No. The customer knows their advisor and that relationship stays put. When Zhang Li is on leave the supervisor hands the conflict to a colleague, and the order is still Zhang Li's. Changing the advisor itself stays the existing, separate action. Example: Han Yifei hands SO-2026-001131 to Chen Yuwen; the order still shows Delivery Advisor Zhang Li, and both Zhang Li and Chen Yuwen can decide that conflict. The handler's access ends as soon as the conflict is no longer open. A hand-over to an advisor of another store, to a non-advisor, or to the current handler is refused. Consequence for access, see 8.1."
   - id: "5.4"
-    ears: "IF the user holds view_order_detail but not change_delivery_date (Regional Manager, Customer Service) THEN the system SHALL show the conflict panel, tile and list without action buttons, SHALL state \"Only delivery advisors and supervisors can decide a conflict\", and SHALL refuse any decision or reassignment sent to the API with the existing permission-denied error."
+    ears: "IF the user holds view_order_detail but not change_delivery_date (Regional Manager, Customer Service) THEN the system SHALL show the conflict panel, tile and list without action buttons, SHALL state \"Only delivery advisors and supervisors can decide a conflict\", and SHALL refuse any decision or hand-over sent to the API with the existing permission-denied error."
     verification: automated
     verified_by: ""
-    notes: "Decision 4: the Regional Manager can look, not act. Customer Service has view_audit_trail but not change_delivery_date, so the same rule applies. Reassignment additionally requires the Supervisor or System Administrator role, so an Advisor cannot reassign."
+    notes: "Decision 4: the Regional Manager can look, not act. Customer Service has view_audit_trail but not change_delivery_date, so the same rule applies. Handing a conflict over additionally requires the Supervisor or System Administrator role, so an Advisor cannot hand one over."
 
   # --- R6 History ---------------------------------------------------------------
   - id: "6.1"
-    ears: "WHEN a conflict is decided, reassigned or closed by the system THEN the system SHALL add an entry to the order's history with the type Window Conflict Resolved, Window Conflict Reassigned or Window Conflict Closed, showing who, when, the decision and the reason or note, using the existing audit write path."
+    ears: "WHEN a conflict is decided, handed over or closed by the system THEN the system SHALL add an entry to the order's history with the type Window Conflict Resolved, Window Conflict Handed Over or Window Conflict Closed, showing who, when, the decision and the reason or note, and for a closing by the system SHALL show the actor as \"System\" rather than a person, using the existing audit write path."
     verification: automated
     verified_by: ""
     notes: "A move also produces today's Delivery Date Changed entry and the notification records; the new resolved entry points to them by timestamp. Example text: \"Moved to Tue 18 Aug 10:00-12:00 after plant date Mon 17 Aug. Reason: Production Reschedule. Notice sent by email and SMS.\""
@@ -210,10 +210,10 @@ criteria:
     verified_by: ""
     notes: "Intake clarification C4: the same date does not reopen. The advisor's recorded reason stands."
   - id: "7.3"
-    ears: "WHEN a refused plant update on an order with an open conflict is classified as no conflict THEN the system SHALL close the conflict as superseded, record a Window Conflict Closed entry stating the new plant date, and leave the customer's window unchanged."
+    ears: "WHEN a refused plant update on an order with an open conflict is classified as no conflict THEN the system SHALL close the conflict as superseded, record a Window Conflict Closed entry stating the new plant date and showing the actor as System, and leave the customer's window unchanged."
     verification: automated
     verified_by: ""
-    notes: "Decision D2 (recommended). The reason for the conflict has gone, so a stale open item would only add noise. This is a status change on our own record, not a move of the customer, so it stays inside 'no automatic window moves'."
+    notes: "Decision D2, answered by jaden: Yes, and the history must show that the system closed it, not a person. The reason for the conflict has gone, so a stale open item would only add noise. This is a status change on our own record, not a move of the customer, so it stays inside 'no automatic window moves'."
   - id: "7.4"
     ears: "WHEN the customer's window is changed by anybody other than through the conflict dialog, or the plant replaces it with releaseManualOverride, and the order has an open conflict THEN the system SHALL close the conflict as moved, record a Window Conflict Closed entry, and SHALL NOT change the window on its own account."
     verification: automated
@@ -222,10 +222,10 @@ criteria:
 
   # --- R8 Access and data ---------------------------------------------------------
   - id: "8.1"
-    ears: "IF a user cannot see an order under the existing scope rules THEN the system SHALL NOT reveal that order's conflict through the tile count, the list, the order detail or the decision endpoints, and SHALL answer as for an order that does not exist."
+    ears: "IF a user cannot see an order under the existing scope rules and is not the handler of its open conflict THEN the system SHALL NOT reveal that order's conflict through the tile count, the list, the order detail or the decision endpoints, and SHALL answer as for an order that does not exist."
     verification: automated
     verified_by: ""
-    notes: "Same behaviour as find_visible today. Example: Zhang Li cannot see or decide a Shenzhen order's conflict."
+    notes: "Same behaviour as find_visible today, with one narrow addition from decision D1: the handler of an open conflict can open that one order and decide that conflict, with the order detail shown as it is to any delivery advisor, and loses the access when the conflict is no longer open. Example: Zhang Li cannot see or decide a Shenzhen order's conflict; Chen Yuwen can open SO-2026-001131 only while the conflict handed to them is open."
   - id: "8.2"
     ears: "WHEN a conflict panel, tile or list is shown THEN the system SHALL show order number, customer name and window fields only as the order list and detail already show them to that role, and SHALL NOT show a phone number or ID number on any new element."
     verification: automated
@@ -234,12 +234,12 @@ criteria:
 
   # --- R9 Demo data -------------------------------------------------------------
   - id: "9.1"
-    ears: "WHEN the standard demo dataset is built THEN the system SHALL contain, for the Shanghai Pudong Delivery Center, exactly 7 open conflicts on pending orders that carry an advisor-set window: 5 for Zhang Li and 2 for the second Pudong advisor, with customer windows starting 5 h, 24 h, 30 h, 48 h, 53 h, 101 h and 289 h after the reference moment (Mon 3 Aug 2026 09:00), so that 2 are inside 24 hours, 2 more are inside 48 hours and 3 are further out."
+    ears: "WHEN the standard demo dataset is built THEN the system SHALL contain, for the Shanghai Pudong Delivery Center, exactly 7 open conflicts on pending orders that carry an advisor-set window: 5 on Zhang Li's orders and 2 on the second Pudong advisor's orders, one of Zhang Li's handed over to the second advisor, with customer windows starting 5 h, 24 h, 30 h, 48 h, 53 h, 101 h and 289 h after the reference moment (Mon 3 Aug 2026 09:00), so that 2 are inside 24 hours, 2 more are inside 48 hours and 3 are further out."
     verification: automated
     verified_by: ""
-    notes: "jaden's extra request: a handful of conflicts at different urgency on real-looking Pudong orders like Zhang Li's, not one. Windows: Mon 3 Aug 14:00 (5 h), Tue 4 Aug 09:00 (24 h, exactly on the boundary, counts as inside 24 h), Tue 4 Aug 15:00 (30 h), Wed 5 Aug 09:00 (48 h, exactly on the boundary, counts as inside 48 h), Wed 5 Aug 14:00 (53 h), Fri 7 Aug 14:00 (101 h) and Sat 15 Aug 10:00 (289 h). Zhang Li holds 5 h, 30 h, 53 h, 101 h and 289 h (one inside 24 h, one inside 48 h, three further out); the second advisor holds 24 h and 48 h. The 289 h case is the Saturday case SO-2026-001165 (plant Mon 17 Aug). Raised dates run from Tue 28 Jul to Mon 3 Aug, so open time is 0 to 4 working days: 5 h and 48 h rows 0, 24 h and 289 h rows 1, 30 h row 2, 53 h row 3, 101 h row 4. Three rows show the waiting marker. The supervisor's tile therefore reads 7 open, 2 inside 24 h, oldest 4 working days; Zhang Li's reads 5 open, 1 inside 24 h, oldest 4 working days."
+    notes: "jaden's extra request: a handful of conflicts at different urgency on real-looking Pudong orders like Zhang Li's, not one. Windows: Mon 3 Aug 14:00 (5 h), Tue 4 Aug 09:00 (24 h, exactly on the boundary, counts as inside 24 h), Tue 4 Aug 15:00 (30 h), Wed 5 Aug 09:00 (48 h, exactly on the boundary, counts as inside 48 h), Wed 5 Aug 14:00 (53 h), Fri 7 Aug 14:00 (101 h) and Sat 15 Aug 10:00 (289 h). Zhang Li holds 5 h, 30 h, 53 h, 101 h and 289 h (one inside 24 h, one inside 48 h, three further out); the second advisor holds 24 h and 48 h on their own orders. The 30 h conflict (SO-2026-001131) has been handed by Han Yifei to Chen Yuwen while Zhang Li is on leave; the order stays Zhang Li's. The 289 h case is the Saturday case SO-2026-001165 (plant Mon 17 Aug). Raised dates run from Tue 28 Jul to Mon 3 Aug, so open time is 0 to 4 working days: 5 h and 48 h rows 0, 24 h and 289 h rows 1, 30 h row 2, 53 h row 3, 101 h row 4. Three rows show the waiting marker. The supervisor's tile therefore reads 7 open, 2 inside 24 h, oldest 4 working days; Zhang Li's reads 5 open, 1 inside 24 h, oldest 4 working days; Chen Yuwen's reads 3 open (his two plus the one handed to him), 1 inside 24 h, oldest 2 working days. Shown to the user as 5 h, 24 h, 30 h, 48 h, 2 days, 4 days and 12 days."
   - id: "9.2"
-    ears: "WHEN the standard demo dataset is built THEN the system SHALL also contain, for Pudong, one conflict decided as kept (reason Car is being expedited), one decided as moved (notice sent on two channels), one conflict closed as superseded, and two orders whose refused plant update was recorded as no conflict, and SHALL build all of them through the same domain functions the live decisions use, not by writing records directly."
+    ears: "WHEN the standard demo dataset is built THEN the system SHALL also contain, for Pudong, one conflict decided as kept (reason Car is being expedited), one decided as moved (notice sent on two channels), one conflict closed as superseded by the system, and two orders whose refused plant update was recorded as no conflict, and SHALL build all of them through the same domain functions the live decisions use, not by writing records directly."
     verification: automated
     verified_by: ""
     notes: "Shows the history and the three end states without a live demo. Building through the real functions keeps the audit trail, notification records and tile counts consistent with what a live decision would produce. The functions take the event time as a parameter so the fixtures can be dated from 28 Jul to 3 Aug."
@@ -253,10 +253,10 @@ criteria:
 scope:
   included:
     - "Recording every refused plant update on an advisor-set window and judging it against the one-day rule"
-    - "Opening, deciding (move, keep), reassigning and closing window conflicts"
+    - "Opening, deciding (move, keep), handing over to a colleague and closing window conflicts"
     - "A Window conflicts tile on the Workbench with open count, inside-24-hours count and age of the oldest"
     - "A new window_conflict filter on the existing order list, ordered by time left, with conflict columns"
-    - "A conflict panel on the order detail page, a keep-the-promise dialog, a conflict banner in the existing change-window dialog and a reassign control for supervisors"
+    - "A conflict panel on the order detail page, a keep-the-promise dialog, a conflict banner in the existing change-window dialog and a hand-over control for supervisors"
     - "New order-history entry types for refused plant updates and conflict decisions"
     - "Demo data: seven open Pudong conflicts and four resolved or noted cases"
   excluded:
@@ -295,7 +295,7 @@ design:
     MANUAL, so the audit entry, the idempotent change id and the email and SMS
     notice stay exactly as today; the conflict service only hooks the end of
     that call to close the conflict as moved and write the resolved entry.
-    "Keep" and "Reassign" are two new audited endpoints.
+    "Keep" and "Hand over" are two new audited endpoints.
 
     Counting uses the same pattern as the dashboard of WI-002: one predicate,
     is_window_conflict, used by the tile, by the new appointment=window_conflict
@@ -325,18 +325,18 @@ design:
           E -->|yes, no conflict| F[Close open conflict as superseded, if any]
           E -->|no, conflict| G{Already open or kept for this plant date?}
           G -->|yes| H[No change]
-          G -->|no| I[Open conflict, owner is the advisor]
+          G -->|no| I[Open conflict, belongs to the order's advisor]
           I --> J{Advisor decides}
           J -->|move| K[Existing change window + customer notice, conflict closed as moved]
           J -->|keep + reason| L[Conflict closed as kept, nothing sent]
-          J -->|supervisor reassigns| M[Order advisor changes, conflict stays open]
+          J -->|supervisor hands over| M[Handler set to a colleague, order advisor unchanged, conflict stays open]
           D --> N[422 returned to plant exactly as today]
     - title: "Who can see and who can act"
       relates_to: ["3.1", "5.2", "5.3", "5.4", "8.1"]
       mermaid: |
         flowchart LR
           A[Advisor: own orders] -->|decide| X[Move / Keep]
-          S[Supervisor: own store] -->|decide, reassign| X
+          S[Supervisor: own store] -->|decide, hand over| X
           R[Regional Manager: own region] -.->|look only| X
           C[Customer Service: own store] -.->|look only| X
           W[Sales Consultant] -.->|no tile, no panel| X
@@ -367,11 +367,11 @@ design:
       impact: "In a live deployment the constant would be replaced by the real clock, as with the business date in WI-002."
       revisit_at: "When the business date becomes a live clock."
     - id: TD5
-      decision: "Reassign"
-      chosen: "Change the order's delivery advisor (open decision D1)."
-      alternatives_rejected: "A separate conflict owner that overrides visibility (needs a new scope rule and widens who can see an order)."
-      impact: "The order detail shows the new advisor immediately and the Audit Trail records the change."
-      revisit_at: ""
+      decision: "Hand over a conflict"
+      chosen: "A handler field on the conflict. The order's delivery advisor never changes. The handler gets access to that one order only while the conflict is open (decision D1, answered by jaden)."
+      alternatives_rejected: "Changing the order's delivery advisor (rejected by jaden: the customer's relationship stays put; the existing separate action does that)."
+      impact: "Visibility gains one narrow exception beside the own-orders scope, so the handler can open the order; it must be removed when the conflict closes. Tests assert both."
+      revisit_at: "If more roles need to cover for each other, or the exception should be limited to the conflict panel only."
 
   data_contract:
     - object: "WindowConflict (in-memory store, new)"
@@ -423,6 +423,11 @@ design:
           nullable: "null unless KEPT. note required when OTHER"
           semantics: "Recorded reason for keeping the promise. For MOVED the reason is the existing change reason on the audit entry."
           legacy_value: "n/a"
+        - name: "handler, handedOverBy, handedOverAt"
+          type: "string (advisor name), string, string"
+          nullable: "null until a supervisor hands the conflict over"
+          semantics: "Colleague who decides this conflict while the order's advisor is away. Never changes the order's delivery advisor. Gives that person access to this one order while the conflict is OPEN."
+          legacy_value: "n/a"
         - name: "supersedesConflictId"
           type: "string"
           nullable: "null unless reopened after a KEPT conflict"
@@ -437,19 +442,19 @@ design:
           nullable: "n/a"
           semantics: "One per distinct refused plant window. Remark carries plant window, window kept, arrival date and conflict or no conflict."
           legacy_value: "n/a; existing entries unchanged"
-        - name: "WINDOW_CONFLICT_RESOLVED, WINDOW_CONFLICT_REASSIGNED, WINDOW_CONFLICT_CLOSED"
-          type: "enum values, labels Window Conflict Resolved, Reassigned, Closed"
+        - name: "WINDOW_CONFLICT_RESOLVED, WINDOW_CONFLICT_HANDED_OVER, WINDOW_CONFLICT_CLOSED"
+          type: "enum values, labels Window Conflict Resolved, Handed Over, Closed"
           nullable: "n/a"
-          semantics: "Decision, reassignment and system closing."
+          semantics: "Decision, hand-over and system closing. For a closing by the system the operator shown is System."
           legacy_value: "n/a"
     - object: "Order (response)"
       change: "改造 (additive fields)"
       relates_to: ["3.4", "4.1"]
       fields:
         - name: "windowConflict"
-          type: "object or null: conflictId, status, plantWindow, plantArrivalDate, hoursLeft, workingDaysOpen, owner, canDecide, canReassign"
+          type: "object or null: conflictId, status, plantWindow, plantArrivalDate, hoursLeft, workingDaysOpen, handler, timeLeftLabel, band, canDecide, canHandOver"
           nullable: "null when the order has no open conflict"
-          semantics: "What the conflict panel needs. canDecide and canReassign are computed for the caller so the screen never guesses."
+          semantics: "What the conflict panel needs. timeLeftLabel (hours up to 48, days beyond), band (urgent, soon, normal) and canDecide and canHandOver are computed for the caller so the screen never guesses."
           legacy_value: "null on every existing order"
 
   api_contract:
@@ -468,7 +473,7 @@ design:
       breaking: "no"
       consumers: ["Order list page"]
       request: "appointment accepts window_conflict besides the four existing codes. When it is set the sort is time left, soonest first."
-      response: "Rows gain optional windowConflict summary (plantArrivalDate, hoursLeft, workingDaysOpen, owner, band urgent|soon|normal, waiting flag)."
+      response: "Rows gain optional windowConflict summary (plantArrivalDate, hoursLeft, workingDaysOpen, handler, timeLeftLabel, band urgent|soon|normal, waiting flag)."
       errors: "400 UNKNOWN_APPOINTMENT for any other value, as today."
       compat: "Additive; rows without a conflict omit the field."
     - id: "API-3"
@@ -490,13 +495,13 @@ design:
       errors: "403 permission denied without change_delivery_date; 404 for an order outside scope; 409 CONFLICT_ALREADY_DECIDED; 422 on a missing reason or note."
       compat: "New endpoint."
     - id: "API-5"
-      operation: "POST /api/orders/{orderNo}/window-conflict/reassign"
+      operation: "POST /api/orders/{orderNo}/window-conflict/hand-over"
       change: "新增"
       breaking: "no"
-      consumers: ["Reassign control on the order detail (supervisor)"]
-      request: "conflictId, advisorName (a delivery advisor of the same store)"
-      response: "The order detail response showing the new advisor."
-      errors: "403 for roles other than Supervisor and System Admin; 404 outside scope; 409 already decided; 422 for an advisor not in the store or not an advisor."
+      consumers: ["Hand-over control on the order detail (supervisor)"]
+      request: "conflictId, advisorName (a delivery advisor of the same store, not the current handler)"
+      response: "The order detail response; the delivery advisor is unchanged and the conflict shows the new handler."
+      errors: "403 for roles other than Supervisor and System Admin; 404 outside scope; 409 already decided; 422 for an advisor not in the store, not an advisor, or already the handler."
       compat: "New endpoint."
 
   impact:
@@ -508,11 +513,11 @@ design:
   nfr:
     performance: "Tile, list filter and detail panel are computed over the viewer's visible orders in memory like WI-002; the Workbench and list stay within the existing response behaviour (no new target is set; Build records response time on the standard dataset)."
     availability: "Not applicable beyond the existing service: no new component or dependency."
-    security: "Conflict data is shown only to users who already see the order and hold view_audit_trail; actions need change_delivery_date; reassignment needs the Supervisor or System Admin role. Scope is enforced on the server (criteria 8.1, 5.4). No new personal data (8.2)."
+    security: "Conflict data is shown only to users who already see the order and hold view_audit_trail; actions need change_delivery_date; hand-over needs the Supervisor or System Admin role, and the handler gets access to that one order only while the conflict is open. Scope is enforced on the server (criteria 8.1, 5.4). No new personal data (8.2)."
     capacity: "Tens of conflicts per store at most; one record per conflict and one audit entry per distinct plant date. Not a capacity concern."
-    concurrency: "The first decision on a conflict wins; the second is refused with 409 (criterion 4.6). Reassign and keep check status and version in one critical section."
+    concurrency: "The first decision on a conflict wins; the second is refused with 409 (criterion 4.6). Hand-over and keep check status and version in one critical section."
     consistency: "The audit entry, the conflict record and (for a move) the notification records are written in one call in this order: audit, window, notification, conflict, as the existing window change does. In this in-memory store a partial failure cannot persist half a decision; a persistent store must make it one transaction (revisit then)."
-    auditability: "Every refused update, decision, reassignment and system closing is an audit entry, kept as long as audit entries are kept, readable by holders of view_audit_trail (criteria 2.1, 6.1, 6.2)."
+    auditability: "Every refused update, decision, hand-over and system closing is an audit entry, kept as long as audit entries are kept, readable by holders of view_audit_trail (criteria 2.1, 6.1, 6.2)."
 
 # ===========================================================================
 # Block 3 — Change boundary
@@ -522,16 +527,18 @@ boundary:
   may_change:
     - "backend/app/services/order_service.py: call the conflict service in the protected-window branch and after a manual window change"
     - "backend/app/services/ (new window_conflicts.py), delivery_appointments.py and delivery_dashboard.py (one new predicate and one new tile)"
+    - "backend/app/repositories/order_repo.py: only the narrow handler-of-an-open-conflict addition to order visibility"
     - "backend/app/domain/enums.py (four new OperationType values), models.py (new conflict model, additive order and row fields), permissions.py only to read existing roles"
     - "backend/app/repositories/ (a conflict collection beside the existing stores)"
     - "backend/app/api/orders.py (two new endpoints) and the list query for the new filter value"
     - "backend/app/seed/ (conflict fixtures using a separate random source)"
-    - "frontend/src/components/workbench, components/orders (tile, filter label, row columns, conflict panel, keep dialog, change dialog banner, reassign control) and the matching types and API client"
+    - "frontend/src/components/workbench, components/orders (tile, filter label, row columns, conflict panel, keep dialog, change dialog banner, hand-over control) and the matching types and API client"
     - "backend and frontend tests for the new behaviour; documentation of the new history entry types"
   must_not_change:
     - "The plant-facing request, status code and message of PATCH /api/orders/{orderNo}/delivery-window for a refused update"
     - "The customer notice: wording, channels, reasons, notification service and records"
-    - "Role and permission definitions (permissions.py matrix) and the visible_orders scope rule"
+    - "Role and permission definitions (permissions.py matrix); the visible_orders scope rule except for the one narrow addition that lets the handler of an open conflict open that order (criteria 5.3, 8.1)"
+    - "The order's delivery advisor field: no conflict action may change it"
     - "The definitions of the four existing dashboard tiles and their numbers' meaning"
     - "estimatedDeliveryDate, estimatedArrivalDate and any V1.0 limitation in KNOWN-LIMITATIONS.md"
     - "The business-date constant and the existing seed draws"
@@ -539,7 +546,7 @@ boundary:
   allowed_actions: [lint, unit-test, build, vcs-commit]
   escalation:
     - "Any need to change what the plant sends, or the plant-facing response"
-    - "Any need to add a role, permission, customer message or notification channel"
+    - "Any need to add a role, permission, customer message or notification channel, or to widen order visibility beyond the handler exception"
     - "Any need to change the meaning of an existing tile or window rule"
     - "Any need for an action outside allowed_actions"
     - "A fixture cannot be placed without changing an existing order's number, status or amount"
@@ -566,30 +573,30 @@ policies:
 
 open_decisions:
   - id: D1
-    question: "When a supervisor reassigns a conflict, should the order's delivery advisor change (so the other advisor sees and owns the whole order), or should only the conflict get a new owner?"
-    status: open
-    resolution: "Recommended: change the order's delivery advisor. It keeps the own-orders visibility rule unchanged. Example: Han Yifei reassigns SO-2026-001165 from Zhang Li to the second Pudong advisor, who then sees the order and the conflict."
+    question: "When a supervisor reassigns a conflict, should the order's delivery advisor change?"
+    status: closed
+    resolution: "No (jaden, 2026-12-09). The customer knows their advisor, so the relationship stays put. The supervisor hands the conflict, not the order, to a colleague; the order stays with the original advisor. Changing the advisor is the existing, separate action. See criterion 5.3."
     owner: "jaden"
     deadline: "At contract approval"
     revisit_at: ""
   - id: D2
-    question: "If the plant later sends a date that no longer conflicts while a conflict is open, should the conflict close by itself (history entry, window untouched) or stay open until someone decides?"
-    status: open
-    resolution: "Recommended: close it by itself as superseded. Example: plant said Mon 17 Aug for a Sat 15 Aug window, then on Thursday says Thu 13 Aug; the open item goes away and the history shows why."
+    question: "If the plant later sends a date that no longer conflicts while a conflict is open, should the conflict close by itself?"
+    status: closed
+    resolution: "Yes (jaden, 2026-12-09), and the history must show that the system closed it, not a person. See criterion 7.3 and 6.1."
     owner: "jaden"
     deadline: "At contract approval"
     revisit_at: ""
   - id: D3
     question: "Should the move dialog refuse a new window that is itself not at least one day after the plant's arrival date?"
-    status: open
-    resolution: "Recommended: yes, refuse it with a clear message; advisors who think the plant date is wrong use Keep the promise. Example: arrival Mon 17 Aug, Mon 17 Aug 15:00 is refused, Tue 18 Aug 10:00 is accepted."
+    status: closed
+    resolution: "Yes (jaden, 2026-12-09). See criterion 4.3."
     owner: "jaden"
     deadline: "At contract approval"
     revisit_at: ""
   - id: D4
     question: "For hours left and the inside-24-hours number, which moment counts as now?"
-    status: open
-    resolution: "Recommended: 09:00 on the business date (3 Aug 2026) in the window's store time zone, so the demo gives the same numbers every time. A live deployment would use the real clock."
+    status: closed
+    resolution: "09:00 on the business date, 3 Aug 2026, in the window's store time zone (jaden, 2026-12-09: yes to the recommendation)."
     owner: "jaden"
     deadline: "At contract approval"
     revisit_at: ""
