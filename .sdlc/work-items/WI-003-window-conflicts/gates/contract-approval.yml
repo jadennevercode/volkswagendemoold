@@ -1,0 +1,34 @@
+gate: PASS
+approved_by: jaden
+decided_at: 2026-12-09T07:29:13Z
+
+approvals:
+  - by: jaden
+    roles: [业务负责人, 架构, 运维]
+    at: 2026-12-09T07:29:13Z
+
+scope: contract-approval
+merged_revision: "contract v1"
+publish_scope: task
+reentry_conditions: null
+
+status_reason: >-
+  jaden approved Contract v1 as revised in the issue thread, signed as business owner, architecture and
+  operations (comment 01a259b3, 2026-12-09). Decisions: D1 No (a supervisor hands over the conflict, never the
+  order's advisor), D2 Yes, D3 Yes, D4 Yes. Colour by band (red inside 24 h, amber inside 48 h, otherwise
+  neutral) and days beyond 48 h are criteria. jaden accepted the one access change: a handler of a handed-over
+  conflict can see that single order only while the conflict is open. Recorded from the human comment; no
+  approval was inferred by an agent.
+
+review_mode: independent
+
+deterministic_checks:
+  passed: 35
+  failed: 0
+  not_run: 0
+  not_applicable: 0
+  details: "coverage_stats --phase contract after revision: 35 criteria, 0 open decisions."
+
+top_issues: []
+waiver: null
+history: []

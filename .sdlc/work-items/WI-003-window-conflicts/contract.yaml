@@ -2,16 +2,15 @@
 #
 # Single source of truth for what this change must do, how it is designed,
 # what it may touch, and how it is released and rolled back.
-# Status: draft (version 1, revised 2026-12-09 after jaden's answers D1-D4 and two screen comments), waiting for approval by jaden as business owner,
-# architecture and operations. Not approved until gates/contract-approval.yml exists.
+# Status: approved (version 1, revised 2026-12-09), approved by jaden as business owner, architecture and operations (gates/contract-approval.yml).
 # Basis: exploration.md and the seven decisions jaden gave on issue 01a25964
 # (comment 01a25970, 2026-12-09), plus the extra request to demo the result on
 # realistic Pudong orders at different urgency.
 
 version: 1
-status: draft
-approved_by: ""
-approved_at: ""
+status: approved
+approved_by: "jaden"
+approved_at: "2026-12-09T07:29:13Z"
 
 # ===========================================================================
 # Block 1 — Business intent: what changes and how we know it is done

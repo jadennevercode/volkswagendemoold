@@ -4,7 +4,7 @@
 id: WI-003
 slug: window-conflicts
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 
 # 要改变什么结果，一到两句。不是任务清单——任务属于 contract 和 build。
 objective: "Advisors see and resolve customer-agreed delivery windows that the plant schedule no longer supports, before the customer finds out; managers see the open backlog and its age."
@@ -13,13 +13,13 @@ objective: "Advisors see and resolve customer-agreed delivery windows that the p
 owner: "jaden"
 
 # Proposed | Exploring | Contracted | Planned | Executing | Verifying | Decision | Completed | Held | Cancelled
-status: Exploring
+status: Contracted
 
 # full = 完整八环节；quick = 小改动/热修，压缩篇幅但不省 Gate。
 lane: full
 
 # 当前生效的产物版本。批准后填，用于判断下游依据的是哪一版。
-contract_version: null
+contract_version: 1
 change_scope_version: null
 
 # 这件事因为什么发生：客户投诉 / 事故 INC-### / 路线图 / 复盘结论。
