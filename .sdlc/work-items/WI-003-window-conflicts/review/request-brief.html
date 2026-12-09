@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request brief – Plant schedule conflicts with promised delivery windows</title>
+<style>
+  :root {
+    --ink: #14213d; --ink-2: #4a5568; --ink-3: #718096;
+    --paper: #ffffff; --wash: #f5f7fa; --line: #e2e8f0;
+    --accent: #1f5fbf; --accent-wash: #e8f0fc;
+    --good: #1c7c54; --good-wash: #e6f4ee;
+    --warn: #a15c00; --warn-wash: #fdf3e2;
+    --bad: #b42318; --bad-wash: #fdecea;
+    --radius: 10px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--wash); color: var(--ink); font: 15px/1.55 var(--sans); }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 28px 64px; }
+  header.page { margin-bottom: 28px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 10px; letter-spacing: -.01em; }
+  .meta { color: var(--ink-3); font-size: 13px; }
+  .verdict { display: flex; gap: 16px; align-items: flex-start; padding: 18px 20px; border-radius: var(--radius);
+             background: var(--accent-wash); border-left: 5px solid var(--accent); margin: 0 0 28px; }
+  .verdict.good { background: var(--good-wash); border-color: var(--good); }
+  .verdict.warn { background: var(--warn-wash); border-color: var(--warn); }
+  .verdict.bad  { background: var(--bad-wash);  border-color: var(--bad); }
+  .verdict strong { display: block; font-size: 17px; margin-bottom: 2px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 32px; }
+  .kpi { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi .n { font-size: 28px; font-weight: 650; letter-spacing: -.02em; }
+  .kpi .l { color: var(--ink-2); font-size: 13px; }
+  section { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; margin: 0 0 18px; }
+  section h2 { font-size: 18px; margin: 0 0 12px; }
+  section h3 { font-size: 15px; margin: 18px 0 6px; }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 10px; padding-left: 22px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.good { background: var(--good-wash); color: var(--good); }
+  .pill.warn { background: var(--warn-wash); color: var(--warn); }
+  .pill.bad  { background: var(--bad-wash);  color: var(--bad); }
+  .pill.info { background: var(--accent-wash); color: var(--accent); }
+  .decision { border: 1px dashed var(--accent); border-radius: var(--radius); padding: 14px 16px; margin: 10px 0; }
+  .decision .q { font-weight: 600; }
+  .decision .rec { color: var(--ink-2); font-size: 14px; }
+  figure { margin: 14px 0; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; display: block; }
+  figcaption { color: var(--ink-3); font-size: 13px; margin-top: 6px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } main { padding: 24px 16px; } }
+  footer { color: var(--ink-3); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="page">
+    <div class="eyebrow">Request brief · WI-003</div>
+    <h1>Advisors must see, before the customer does, when the plant schedule can no longer meet a delivery window we promised</h1>
+    <div class="meta">Prepared by SDLC Intake (EN) · lane: full · owner: jaden · 2026-12-09</div>
+  </header>
+
+  <div class="verdict warn">
+    <div><strong>Needs your confirmation before Explore starts</strong>
+    Please confirm this brief says what you meant, and answer the six questions below. Nothing has been built or designed yet.</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">1</div><div class="l">blind spot: later plant dates are silently turned away</div></div>
+    <div class="kpi"><div class="n">4</div><div class="l">things you asked for</div></div>
+    <div class="kpi"><div class="n">6</div><div class="l">open questions</div></div>
+  </div>
+
+  <section>
+    <h2>The problem, in your words</h2>
+    <p>Since delivery windows were introduced, the window an advisor agrees with the customer is protected: the nightly plant schedule can no longer overwrite it. That ended the silent date changes, but created a new blind spot. When the plant schedule moves a car to a date <em>later</em> than the promised window, the update is simply turned away and nobody sees it. The advisor finds out on the day, when the car is not in the bay and the customer is.</p>
+    <p><strong>Example.</strong> We agree Saturday 10:00–12:00 with a customer at Shanghai Pudong. On Tuesday night the plant schedule says the car will now reach the store on Monday. VOMS keeps showing Saturday, the customer takes the morning off, and we apologise in person.</p>
+    <p><strong>What we checked.</strong> The order service does reject plant-schedule (APS) window writes while a manual window is in force (the rule is in the delivery-window change code). It records no conflict and raises no alert. We have not yet checked whether the rejected date is kept anywhere; that is an Explore question.</p>
+  </section>
+
+  <section>
+    <h2>Who is affected</h2>
+    <table>
+      <thead><tr><th>Who</th><th>Today</th><th>What they need</th></tr></thead>
+      <tbody>
+        <tr><td>Delivery advisors</td><td>Learn of a conflict on the day; keep side spreadsheets</td><td>A morning list of their own promised windows the plant schedule no longer supports</td></tr>
+        <tr><td>Store managers</td><td>No view of how many promises are at risk</td><td>Open conflicts and how long each has waited, next to the other delivery numbers on the Workbench</td></tr>
+        <tr><td>Customers</td><td>Take time off for a window that cannot be met</td><td>A change notice before the day, or an explicit decision to keep the promise</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>What you asked for</h2>
+    <ol>
+      <li><strong>Advisors see conflicts first.</strong> Each morning, the customer-agreed windows the plant schedule no longer supports.</li>
+      <li><strong>One decision per conflict.</strong> The advisor either moves the customer to a new window (the usual change notice goes out) or keeps the promise and gives a reason, for example that the car is being expedited.</li>
+      <li><strong>Managers see the backlog.</strong> Number of open conflicts and their age, on the Workbench.</li>
+      <li><strong>Everything stays on record.</strong> Each decision stays in the order history, so we can show later what we knew and when.</li>
+    </ol>
+    <h3>Out of scope (as you stated)</h3>
+    <ul><li>Changing the plant schedule itself.</li><li>Moving a customer's window automatically without an advisor deciding.</li></ul>
+  </section>
+
+  <section>
+    <h2>How we will know it works</h2>
+    <ul>
+      <li>No customer turns up for a window the plant schedule had already told us we could not meet.</li>
+      <li>Advisors stop keeping their own spreadsheets.</li>
+    </ul>
+    <p>Explore and Contract will turn these into checkable criteria. The first is only measurable if we also record when a conflict was seen and when the customer was told; the second is a behaviour we can only confirm by asking advisors.</p>
+  </section>
+
+  <section>
+    <h2>Lane</h2>
+    <p><span class="pill info">full lane</span> This adds a new record, a decision flow, a customer notice path and a Workbench view. It is not a single-point fix, so the quick lane does not apply.</p>
+  </section>
+
+  <section>
+    <h2>Questions only you can answer</h2>
+    <div class="decision"><div class="q">1. How much later must the plant date be before it counts as a conflict?</div>
+      <div class="rec">Recommended: any plant date after the end of the promised window counts. Example: window Saturday 10:00–12:00, plant says Saturday 15:00 → conflict; plant says Friday → no conflict (the car is early).</div></div>
+    <div class="decision"><div class="q">2. Who sees a conflict at a store with several advisors?</div>
+      <div class="rec">Recommended: the advisor who agreed the window sees and decides it; the store manager sees all of them, and can reassign. Example: Li agreed the window and Wang is on leave; the manager sees it and can pass it to Zhao.</div></div>
+    <div class="decision"><div class="q">3. Is an unresolved conflict an alarm that gets louder as the window approaches?</div>
+      <div class="rec">Recommended: yes, order the morning list by hours left to the window and mark windows within 48 hours. Example: a conflict on Saturday's 10:00 window is flagged red from Thursday 10:00.</div></div>
+    <div class="decision"><div class="q">4. If the plant date moves again after the advisor decided, does the decision stand?</div>
+      <div class="rec">Recommended: a new, different plant date reopens the conflict; the same date does not. Example: advisor keeps Saturday because the car is expedited; the plant later says Tuesday → reopened.</div></div>
+    <div class="decision"><div class="q">5. Should "keep the promise" require a reason from a fixed list or free text?</div>
+      <div class="rec">Recommended: a short list (expedited, customer accepts later delivery, plant date wrong) plus an optional note. Example: reason "expedited" plus note "approved by logistics hub".</div></div>
+    <div class="decision"><div class="q">6. What is "old" for the manager's backlog?</div>
+      <div class="rec">Recommended: show age in days and highlight conflicts open more than 1 day. Example: "7 open, 2 older than 1 day".</div></div>
+  </section>
+
+  <footer>Checked: the parent request, the project's role configuration (jaden holds all roles), prior work items WI-001 and WI-002, and the order service's window rules. Not checked: production data volumes, how often the plant schedule moves a date later, or how many advisors keep side spreadsheets.</footer>
+</main>
+</body>
+</html>
