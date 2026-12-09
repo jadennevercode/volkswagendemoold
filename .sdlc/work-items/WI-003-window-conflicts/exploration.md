@@ -75,3 +75,21 @@
 | Operations & SLA | Open | Thresholds from C3; nightly timing from A2. |
 | Acceptance & rollout | Open | Starts with next nightly sync (A2) if owner agrees. |
 | Constraints & decisions | Confirmed | V1.0 limitations stay documented; this item changes the window-conflict behavior only. |
+
+## 7. Owner decisions on the open questions (jaden, issue 01a25964, comment 01a25970)
+
+All seven questions in section 5 are closed. Recorded from the human comment, not inferred.
+
+| # | Decision | Effect on scope |
+|---|---|---|
+| Q1 | Do not change what the plant sends. The start of the plant's new window is treated as the day the car reaches the store. If that day is not at least one day before the customer's window day, it is a conflict. Refine later if the plant sends a real arrival date. | Closes A3: no interface change. Conflict when plant window start date >= customer window start date (store timezone). Example: customer Sat 15 Aug; plant start Fri 14 Aug is fine; Sat 15 Aug or later is a conflict. |
+| Q2 | Advisor-set (manual) windows only. Plant-set windows already notify the customer today. | Closes A1. |
+| Q3 | Keep every refused update and show it in the order history. The same plant date repeated night after night is one entry, not many. | Entry only when the date differs from the last recorded one. |
+| Q4 | Store manager = Delivery Operations Supervisor, who can act and reassign. Regional Manager can look, not act. | No new role. |
+| Q5 | Working days are Monday to Friday; holidays later. | Closes C6 calendar. |
+| Q6 | Reuse today's customer notice and the five change reasons unchanged. Keeping the promise sends nothing to the customer. | No new notice. |
+| Q7 | A Workbench tile that opens the list, like the existing tiles. The tile also states how many conflicts are inside 24 hours. | Tile shows total and inside-24h count. |
+
+Additional requirement (demo evidence, carried to Contract): the working result must be shown on realistic Pudong orders like Zhang Li's, with a handful of conflicts at different urgency levels (not one), so the seed data needs several advisor-set windows with refused plant updates, spread across beyond-48h, inside-48h and inside-24h. Contract must say how seeding respects the documented V1.0 limitations and the deterministic seed.
+
+Still unverified: A2 (the nightly full sync resends every date), A4, A5; how often this happens in production; side-spreadsheet use. Carry A2 and A4 into Contract as stated assumptions.
