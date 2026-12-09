@@ -24,7 +24,7 @@ change_scope_version: null
 
 # 这件事因为什么发生：客户投诉 / 事故 INC-### / 路线图 / 复盘结论。
 # 回答"为什么是现在"——三个月后没人记得起因，但会需要它来判断是否还该做。
-trigger: ""
+trigger: "Parent request VGCS-38: plant-schedule updates later than a promised delivery window are silently rejected (follow-on from WI-001)."
 
 # 依赖的其他 WI。与 blocked_by 不同：这里记结构性先后（A 完成前 B 做不了），
 # blocked_by 记当前实际卡在谁那里。多 WI 并行时，这一项决定推进顺序。
